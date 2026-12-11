@@ -68,11 +68,31 @@ export function Vesting({ provider, wallet }: { provider: Provider; wallet?: Wal
     }
   }, [settings, script, provider]);
 
+  // Read the chain on load and every 30 s, so the page never shows a stale state for long.
   useEffect(() => {
     void refresh();
+    const timer = setInterval(() => void refresh(), 30_000);
+    return () => clearInterval(timer);
   }, [refresh]);
 
-  /** Build, sign and submit; report the hash or the error. */
+  /** Poll until `txHash` is on chain (up to 5 min), then refresh. */
+  const waitAndRefresh = async (label: string, txHash: string) => {
+    const deadline = Date.now() + 300_000;
+    while (Date.now() < deadline) {
+      await new Promise((r) => setTimeout(r, 5_000));
+      const onChain = await provider.fetchUTxOs(txHash).then((u) => u.length > 0, () => false);
+      if (onChain) {
+        // The address index can trail the tx by a moment: read now and again shortly.
+        await refresh();
+        setTimeout(() => void refresh(), 10_000);
+        setStatus(`${label} confirmed: ${txHash}.`);
+        return;
+      }
+    }
+    setStatus(`${label} submitted: ${txHash}, not seen on chain after 5 minutes. Press Refresh later.`);
+  };
+
+  /** Build, sign and submit; then wait for the tx and refresh on its own. */
   const submit = async (label: string, build: () => Promise<any>) => {
     setBusy(true);
     setStatus(`${label}: building…`);
@@ -80,7 +100,8 @@ export function Vesting({ provider, wallet }: { provider: Provider; wallet?: Wal
       const built = await build();
       await built.sign();
       await built.submit();
-      setStatus(`${label} submitted: ${built.txHash}. Refresh in about a minute.`);
+      setStatus(`${label} submitted: ${built.txHash}. Waiting for it to be on chain…`);
+      await waitAndRefresh(label, built.txHash);
     } catch (e) {
       setStatus(`${label} failed: ${e instanceof Error ? e.message : JSON.stringify(e)}`);
     } finally {
