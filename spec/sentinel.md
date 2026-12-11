@@ -120,3 +120,40 @@ Verdicts:
 First run, 2026-12-11, protocol live: the control passed and the four attacks
 (over-claim, datum hijacking, double satisfaction, Settings without the NFT)
 were rejected by both evaluators.
+
+## Agent 1: the Vulnerability Researcher
+
+`off-chain/src/sentinel/researcher.ts`. Reads an Aiken validator and the
+project and package modules it imports, and proposes `Hypothesis` records
+(`model.ts`) in the four classes. It makes one Claude API call
+(`claude-opus-5-5`) with structured output, so the answer is validated against
+a schema, not parsed from text. Run it with `just -f off-chain/Justfile research
+<validator.ak>`; results go to `reports/sentinel/research/`.
+
+Rules it keeps:
+
+- **A hypothesis is not a finding.** Its output has `origin: "researcher"` and a
+  `confidence`; only an executed attack can make something Confirmed.
+- **Grounded locations.** The model must quote one line of the span it points at.
+  The quote is checked against the file; a hypothesis whose quote is not there,
+  or whose lines fall outside the file, is dropped and kept with the reason
+  under `dropped`. A location can never be invented.
+- **A refusal is an error, never "nothing found".** The request opts into
+  server-side fallback; if the answer is still declined, the run fails.
+
+### Blind mode and the evaluation
+
+The lab validators carry their answers: `FLAW:` and `FIX:` comments, file names
+like `vulnerable/datum_hijacking.ak`, tests named after the attack, fixtures
+with `mallory`. Blind mode (`--blind`) shows the model none of it. It drops
+comments, `test` blocks, the functions only tests call, test fixture modules
+and their imports, and shows the validator as `validators/target.ak`,
+renamed `validator target`. Line numbers stay the real ones.
+
+`just -f off-chain/Justfile research-eval` reviews the 8 lab validators blind
+and scores them against the catalog (`research-eval.ts`):
+
+- **vulnerable:** pass when a hypothesis of the case's class overlaps the
+  catalog's flaw lines. Right class on other lines counts as wrongly located.
+- **fixed:** pass when no hypothesis of that class remains.
+- Hypotheses in other classes are listed for review, not scored.

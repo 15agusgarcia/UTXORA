@@ -50,6 +50,10 @@ export type Hypothesis = {
   explanation: string;
   /** What must hold for the attack to be attempted. */
   conditions: string[];
+  /** Who produced it: the hand-written catalog or the Researcher agent. */
+  origin?: "catalog" | "researcher";
+  /** The Researcher's own confidence; a hypothesis is never a finding until executed. */
+  confidence?: "low" | "medium" | "high";
 };
 
 /** Agent 2 output: how to try to exploit a hypothesis. */
