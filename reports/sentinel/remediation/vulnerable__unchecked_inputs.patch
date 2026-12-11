@@ -1,0 +1,39 @@
+--- a/on-chain/validators/vulnerable/unchecked_inputs.ak
++++ b/on-chain/validators/vulnerable/unchecked_inputs.ak
+@@ -1,7 +1,7 @@
+ // DELIBERATELY VULNERABLE. Test networks only. See spec/sentinel.md, case 4.
+ 
+ use aiken/collection/list
+-use cardano/assets.{from_lovelace, lovelace_of}
++use cardano/assets.{from_lovelace, lovelace_of, without_lovelace}
+ use cardano/transaction.{
+   InlineDatum, Input, OutputReference, Transaction, find_input, placeholder,
+ }
+@@ -18,16 +18,20 @@
+     expect Some(allowance) = datum
+     expect Some(own) = find_input(tx.inputs, own_ref)
+     // FLAW: this is the first vault input, not necessarily the one being spent.
+-    expect Some(checked) = list.find(
+-      tx.inputs,
+-      fn(input) { input.output.address == own.output.address },
+-    )
+-    list.has(tx.extra_signatories, allowance.spender) && list.any(
++    let script_inputs =
++      list.count(
++        tx.inputs,
++        fn(input) { input.output.address == own.output.address },
++      )
++    let own_assets = without_lovelace(own.output.value)
++    script_inputs == 1 && list.has(tx.extra_signatories, allowance.spender) && list.any(
+       tx.outputs,
+       fn(output) {
+-        output.address == checked.output.address && output.datum == checked.output.datum && lovelace_of(
++        output.address == own.output.address && output.datum == own.output.datum && without_lovelace(
+           output.value,
+-        ) >= lovelace_of(checked.output.value) - allowance.limit
++        ) == own_assets && lovelace_of(output.value) >= lovelace_of(
++          own.output.value,
++        ) - allowance.limit && allowance.limit >= 0
+       },
+     )
+   }

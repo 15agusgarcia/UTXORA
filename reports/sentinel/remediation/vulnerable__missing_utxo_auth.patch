@@ -1,0 +1,26 @@
+--- a/on-chain/validators/vulnerable/missing_utxo_auth.ak
++++ b/on-chain/validators/vulnerable/missing_utxo_auth.ak
+@@ -8,7 +8,7 @@
+ use sentinel/fixtures.{alice, config_input, config_name, config_policy, ref}
+ use sentinel/types.{ConfigDatum, ReleaseDatum}
+ 
+-validator missing_utxo_auth(_config_policy: PolicyId, _config_name: AssetName) {
++validator missing_utxo_auth(config_policy: PolicyId, config_name: AssetName) {
+   spend(
+     datum: Option<ReleaseDatum>,
+     _redeemer: Data,
+@@ -17,7 +17,13 @@
+   ) {
+     expect Some(release) = datum
+     // FLAW: whoever builds the transaction chooses which config is read.
+-    expect [config_utxo, ..] = tx.reference_inputs
++    expect Some(config_utxo) =
++      list.find(
++        tx.reference_inputs,
++        fn(i: Input) {
++          assets.quantity_of(i.output.value, config_policy, config_name) == 1
++        },
++      )
+     expect InlineDatum(raw) = config_utxo.output.datum
+     expect config: ConfigDatum = raw
+     !config.paused && list.has(tx.extra_signatories, release.beneficiary)

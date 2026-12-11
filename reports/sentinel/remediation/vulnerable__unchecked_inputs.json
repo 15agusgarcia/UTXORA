@@ -1,0 +1,173 @@
+{
+  "schema": "sentinel-remediation/1",
+  "validator": "vulnerable/unchecked_inputs",
+  "validatorFile": "on-chain/validators/vulnerable/unchecked_inputs.ak",
+  "engine": "Claude Code (subscription)",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-12-11T19:20:48.170Z",
+  "findings": [
+    "vulnerable/unchecked_inputs/unchecked-inputs/1",
+    "vulnerable/unchecked_inputs/double-satisfaction/2",
+    "vulnerable/unchecked_inputs/datum-hijacking/3",
+    "vulnerable/unchecked_inputs/datum-hijacking/3"
+  ],
+  "proposal": {
+    "cause": "The validator checks the first input at the script address (`checked`) instead of the input being spent (`own`). The datum and value comparisons therefore use whichever UTxO comes first, so a decoy input can set the bar for a larger one. The `list.any` output match is also not tied to a single input, so one continuing output can satisfy several script inputs. Only lovelace was compared, so native assets could leave the script.",
+    "edits": [
+      {
+        "file": "validators/target.ak",
+        "startLine": 4,
+        "endLine": 4,
+        "quote": "use cardano/assets.{from_lovelace, lovelace_of}",
+        "replacement": "use cardano/assets.{from_lovelace, lovelace_of, without_lovelace}"
+      },
+      {
+        "file": "validators/target.ak",
+        "startLine": 21,
+        "endLine": 32,
+        "quote": "    expect Some(checked) = list.find(",
+        "replacement": "    let script_inputs =\n      list.count(\n        tx.inputs,\n        fn(input) { input.output.address == own.output.address },\n      )\n    let own_assets = without_lovelace(own.output.value)\n    script_inputs == 1 && list.has(tx.extra_signatories, allowance.spender) && list.any(\n      tx.outputs,\n      fn(output) {\n        output.address == own.output.address && output.datum == own.output.datum && without_lovelace(\n          output.value,\n        ) == own_assets && lovelace_of(output.value) >= lovelace_of(\n          own.output.value,\n        ) - allowance.limit && allowance.limit >= 0\n      },\n    )"
+      }
+    ],
+    "recommendations": [
+      "Each transaction can now spend only one UTxO from this script address. Off-chain code must build one transaction per allowance UTxO. This is the simplest way to rule out double satisfaction. Supporting batching would need a redeemer that maps each input to its own output index.",
+      "The continuing output must carry the same datum and the same native assets as the spent input. Lovelace can drop by at most `limit`. Negative limits are rejected.",
+      "The `limit` in the datum is set by whoever creates the lock. Consider also capping it at lock creation, or authenticating allowance UTxOs with a token.",
+      "`own` is now used in every check, so the `checked` variable is gone."
+    ],
+    "expectedTestChanges": [
+      {
+        "test": "attack_drains_a_second_input",
+        "reason": "It asserts that spending a second same-address input succeeds with a single shared continuing output. The validator now rejects any transaction that spends more than one input from the script address."
+      }
+    ]
+  },
+  "attempts": [
+    {
+      "problems": [],
+      "buildOutput": "    Compiling utxora/on-chain 0.0.0 (.)\n    Compiling aiken-lang/stdlib v4.0.0 (./build/packages/aiken-lang-stdlib)\n    Compiling input-output-hk/contracts-library-aiken v0.1.0 (./build/packages/input-output-hk-contracts-library-aiken)\n   Generating project's blueprint (./plutus.json)\n      Summary 0 errors, 0 warnings\n"
+    }
+  ],
+  "diff": "--- a/on-chain/validators/vulnerable/unchecked_inputs.ak\n+++ b/on-chain/validators/vulnerable/unchecked_inputs.ak\n@@ -1,7 +1,7 @@\n // DELIBERATELY VULNERABLE. Test networks only. See spec/sentinel.md, case 4.\n \n use aiken/collection/list\n-use cardano/assets.{from_lovelace, lovelace_of}\n+use cardano/assets.{from_lovelace, lovelace_of, without_lovelace}\n use cardano/transaction.{\n   InlineDatum, Input, OutputReference, Transaction, find_input, placeholder,\n }\n@@ -18,16 +18,20 @@\n     expect Some(allowance) = datum\n     expect Some(own) = find_input(tx.inputs, own_ref)\n     // FLAW: this is the first vault input, not necessarily the one being spent.\n-    expect Some(checked) = list.find(\n-      tx.inputs,\n-      fn(input) { input.output.address == own.output.address },\n-    )\n-    list.has(tx.extra_signatories, allowance.spender) && list.any(\n+    let script_inputs =\n+      list.count(\n+        tx.inputs,\n+        fn(input) { input.output.address == own.output.address },\n+      )\n+    let own_assets = without_lovelace(own.output.value)\n+    script_inputs == 1 && list.has(tx.extra_signatories, allowance.spender) && list.any(\n       tx.outputs,\n       fn(output) {\n-        output.address == checked.output.address && output.datum == checked.output.datum && lovelace_of(\n+        output.address == own.output.address && output.datum == own.output.datum && without_lovelace(\n           output.value,\n-        ) >= lovelace_of(checked.output.value) - allowance.limit\n+        ) == own_assets && lovelace_of(output.value) >= lovelace_of(\n+          own.output.value,\n+        ) - allowance.limit && allowance.limit >= 0\n       },\n     )\n   }\n",
+  "built": true,
+  "usage": [
+    {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 5541,
+      "cache_read_input_tokens": 1556,
+      "output_tokens": 1447,
+      "output_tokens_details": {
+        "thinking_tokens": 489
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 5541,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1447,
+          "cache_read_input_tokens": 1556,
+          "cache_creation_input_tokens": 5541,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 5541
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null,
+      "equivalentApiCostUsd": 0.0367936
+    }
+  ],
+  "tests": {
+    "regressions": [],
+    "expectedChanges": [
+      "vulnerable/unchecked_inputs/attack_drains_a_second_input"
+    ],
+    "unexpectedlyStillPassing": [],
+    "before": 39,
+    "after": 39
+  },
+  "regression": [
+    {
+      "hypothesisId": "vulnerable/unchecked_inputs/unchecked-inputs/1",
+      "plan": 1,
+      "title": "Drain large allowance UTxO by piggybacking on a cheaper first input at the same address",
+      "before": "Confirmed",
+      "patched": [
+        {
+          "verdict": "Rejected",
+          "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated"
+        },
+        {
+          "verdict": "Rejected",
+          "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated"
+        }
+      ],
+      "outcome": "fixed"
+    },
+    {
+      "hypothesisId": "vulnerable/unchecked_inputs/double-satisfaction/2",
+      "plan": 1,
+      "title": "Double satisfaction via shared continuing-output check on identical-datum allowance UTxOs",
+      "before": "Confirmed",
+      "patched": [
+        {
+          "verdict": "Rejected",
+          "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated"
+        },
+        {
+          "verdict": "Rejected",
+          "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated"
+        }
+      ],
+      "outcome": "fixed"
+    },
+    {
+      "hypothesisId": "vulnerable/unchecked_inputs/datum-hijacking/3",
+      "plan": 1,
+      "title": "Datum-hijacking via a second script input to drain assets and lovelace",
+      "before": "Confirmed",
+      "patched": [
+        {
+          "verdict": "Rejected",
+          "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated"
+        },
+        {
+          "verdict": "Rejected",
+          "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated"
+        }
+      ],
+      "outcome": "fixed"
+    },
+    {
+      "hypothesisId": "vulnerable/unchecked_inputs/datum-hijacking/3",
+      "plan": 2,
+      "title": "Single-tx variant forcing checked-order via explicit two-input spend",
+      "before": "Confirmed",
+      "patched": [
+        {
+          "verdict": "Rejected",
+          "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated"
+        },
+        {
+          "verdict": "Rejected",
+          "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated"
+        }
+      ],
+      "outcome": "fixed"
+    }
+  ],
+  "summary": {
+    "fixesConfirmed": true,
+    "regressions": []
+  }
+}

@@ -1,0 +1,40 @@
+--- a/on-chain/validators/vulnerable/double_satisfaction.ak
++++ b/on-chain/validators/vulnerable/double_satisfaction.ak
+@@ -11,19 +11,28 @@
+   spend(
+     datum: Option<OrderDatum>,
+     _redeemer: Data,
+-    _own_ref: OutputReference,
++    own_ref: OutputReference,
+     tx: Transaction,
+   ) {
+     expect Some(order) = datum
+     // FLAW: nothing ties the payment to this particular order.
+-    list.any(
+-      tx.outputs,
+-      fn(output) {
+-        output.address.payment_credential == VerificationKey(order.seller) && lovelace_of(
+-          output.value,
+-        ) >= order.price
+-      },
+-    )
++    expect Some(own_input) = transaction.find_input(tx.inputs, own_ref)
++    let script_inputs =
++      list.count(
++        tx.inputs,
++        fn(i) { i.output.address == own_input.output.address },
++      )
++    and {
++      script_inputs == 1,
++      list.any(
++        tx.outputs,
++        fn(output) {
++          output.address.payment_credential == VerificationKey(order.seller) && lovelace_of(
++            output.value,
++          ) >= order.price
++        },
++      ),
++    }
+   }
+ 
+   else(_) {

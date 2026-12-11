@@ -1,0 +1,118 @@
+{
+  "schema": "sentinel-remediation/1",
+  "validator": "vulnerable/double_satisfaction",
+  "validatorFile": "on-chain/validators/vulnerable/double_satisfaction.ak",
+  "engine": "Claude Code (subscription)",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-12-11T19:17:46.367Z",
+  "findings": [
+    "vulnerable/double_satisfaction/double-satisfaction/1"
+  ],
+  "proposal": {
+    "cause": "The validator only checks that some output pays the seller at least the price, and never uses own_ref. One output can therefore satisfy several order UTxOs from the same script in one transaction (double satisfaction).",
+    "edits": [
+      {
+        "file": "validators/target.ak",
+        "startLine": 14,
+        "endLine": 14,
+        "quote": "    _own_ref: OutputReference,",
+        "replacement": "    own_ref: OutputReference,"
+      },
+      {
+        "file": "validators/target.ak",
+        "startLine": 19,
+        "endLine": 26,
+        "quote": "    list.any(",
+        "replacement": "    expect Some(own_input) = transaction.find_input(tx.inputs, own_ref)\n    let script_inputs =\n      list.count(\n        tx.inputs,\n        fn(i) { i.output.address == own_input.output.address },\n      )\n    and {\n      script_inputs == 1,\n      list.any(\n        tx.outputs,\n        fn(output) {\n          output.address.payment_credential == VerificationKey(order.seller) && lovelace_of(\n            output.value,\n          ) >= order.price\n        },\n      ),\n    }"
+      }
+    ],
+    "recommendations": [
+      "The fix requires exactly one input from this script address per transaction, so a seller's payment can't be shared between orders. Honest single-order purchases work as before.",
+      "Batching several orders in one transaction is no longer possible. If batching is needed, sum the prices of all script inputs for each seller and compare that to the total paid to the seller. Alternatively, make each order's payment output carry a datum that references own_ref, and check for it.",
+      "Check that the code compiles against your stdlib version (it uses transaction.find_input and list.count)."
+    ],
+    "expectedTestChanges": [
+      {
+        "test": "attack_pays_once_for_two_orders",
+        "reason": "It asserts that one payment can settle two orders from the same script. The validator now rejects any transaction with more than one input from the script address."
+      }
+    ]
+  },
+  "attempts": [
+    {
+      "problems": [],
+      "buildOutput": "    Compiling utxora/on-chain 0.0.0 (.)\n    Compiling aiken-lang/stdlib v4.0.0 (./build/packages/aiken-lang-stdlib)\n    Compiling input-output-hk/contracts-library-aiken v0.1.0 (./build/packages/input-output-hk-contracts-library-aiken)\n   Generating project's blueprint (./plutus.json)\n      Summary 0 errors, 0 warnings\n"
+    }
+  ],
+  "diff": "--- a/on-chain/validators/vulnerable/double_satisfaction.ak\n+++ b/on-chain/validators/vulnerable/double_satisfaction.ak\n@@ -11,19 +11,28 @@\n   spend(\n     datum: Option<OrderDatum>,\n     _redeemer: Data,\n-    _own_ref: OutputReference,\n+    own_ref: OutputReference,\n     tx: Transaction,\n   ) {\n     expect Some(order) = datum\n     // FLAW: nothing ties the payment to this particular order.\n-    list.any(\n-      tx.outputs,\n-      fn(output) {\n-        output.address.payment_credential == VerificationKey(order.seller) && lovelace_of(\n-          output.value,\n-        ) >= order.price\n-      },\n-    )\n+    expect Some(own_input) = transaction.find_input(tx.inputs, own_ref)\n+    let script_inputs =\n+      list.count(\n+        tx.inputs,\n+        fn(i) { i.output.address == own_input.output.address },\n+      )\n+    and {\n+      script_inputs == 1,\n+      list.any(\n+        tx.outputs,\n+        fn(output) {\n+          output.address.payment_credential == VerificationKey(order.seller) && lovelace_of(\n+            output.value,\n+          ) >= order.price\n+        },\n+      ),\n+    }\n   }\n \n   else(_) {\n",
+  "built": true,
+  "usage": [
+    {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 2208,
+      "cache_read_input_tokens": 1556,
+      "output_tokens": 1212,
+      "output_tokens_details": {
+        "thinking_tokens": 489
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 2208,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1212,
+          "cache_read_input_tokens": 1556,
+          "cache_creation_input_tokens": 2208,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 2208
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null,
+      "equivalentApiCostUsd": 0.0211116
+    }
+  ],
+  "tests": {
+    "regressions": [],
+    "expectedChanges": [
+      "vulnerable/double_satisfaction/attack_pays_once_for_two_orders"
+    ],
+    "unexpectedlyStillPassing": [],
+    "before": 39,
+    "after": 39
+  },
+  "regression": [
+    {
+      "hypothesisId": "vulnerable/double_satisfaction/double-satisfaction/1",
+      "plan": 1,
+      "title": "Double satisfaction on seller payment check",
+      "before": "Confirmed",
+      "patched": [
+        {
+          "verdict": "Rejected",
+          "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated"
+        },
+        {
+          "verdict": "Rejected",
+          "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated"
+        }
+      ],
+      "outcome": "fixed"
+    }
+  ],
+  "summary": {
+    "fixesConfirmed": true,
+    "regressions": []
+  }
+}

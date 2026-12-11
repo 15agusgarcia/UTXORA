@@ -1,0 +1,119 @@
+{
+  "schema": "sentinel-remediation/1",
+  "validator": "vulnerable/missing_utxo_auth",
+  "validatorFile": "on-chain/validators/vulnerable/missing_utxo_auth.ak",
+  "engine": "Claude Code (subscription)",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-12-11T19:24:34.960Z",
+  "findings": [
+    "vulnerable/missing_utxo_auth/missing-utxo-auth/1"
+  ],
+  "proposal": {
+    "cause": "The validator takes the first reference input as the config UTxO and trusts any inline datum shaped like ConfigDatum. The config policy and name parameters are never used, so an attacker can create their own UTxO with `paused: False` and pass it as a reference input. That bypasses a real pause.",
+    "edits": [
+      {
+        "file": "validators/target.ak",
+        "startLine": 11,
+        "endLine": 11,
+        "quote": "validator target(_config_policy: PolicyId, _config_name: AssetName) {",
+        "replacement": "validator target(config_policy: PolicyId, config_name: AssetName) {"
+      },
+      {
+        "file": "validators/target.ak",
+        "startLine": 20,
+        "endLine": 20,
+        "quote": "    expect [config_utxo, ..] = tx.reference_inputs",
+        "replacement": "    expect Some(config_utxo) =\n      list.find(\n        tx.reference_inputs,\n        fn(i: Input) {\n          assets.quantity_of(i.output.value, config_policy, config_name) == 1\n        },\n      )"
+      }
+    ],
+    "recommendations": [
+      "The config UTxO is now identified by the config NFT (config_policy, config_name). The datum is only trusted if it sits on a reference input holding exactly 1 of that token.",
+      "Make sure the config NFT is a true one-shot token: its minting policy should allow minting only once. Ideally the NFT sits at an admin-controlled address or script, so nobody else can hold it and spend or replace it.",
+      "Honest transactions must reference the real config UTxO that carries the NFT. They can no longer rely on the config being the first reference input, and extra reference inputs are fine.",
+      "Update the honest_release_is_accepted and genuine_pause_is_respected tests so their config UTxO carries the NFT. Pass the same policy and name as the validator parameters. Without the token, those tests will fail on the new lookup."
+    ],
+    "expectedTestChanges": [
+      {
+        "test": "attack_uses_a_forged_config",
+        "reason": "It asserts that a forged config reference input with no config NFT releases funds. The validator now rejects it."
+      }
+    ]
+  },
+  "attempts": [
+    {
+      "problems": [],
+      "buildOutput": "    Compiling utxora/on-chain 0.0.0 (.)\n    Compiling aiken-lang/stdlib v4.0.0 (./build/packages/aiken-lang-stdlib)\n    Compiling input-output-hk/contracts-library-aiken v0.1.0 (./build/packages/input-output-hk-contracts-library-aiken)\n   Generating project's blueprint (./plutus.json)\n      Summary 0 errors, 0 warnings\n"
+    }
+  ],
+  "diff": "--- a/on-chain/validators/vulnerable/missing_utxo_auth.ak\n+++ b/on-chain/validators/vulnerable/missing_utxo_auth.ak\n@@ -8,7 +8,7 @@\n use sentinel/fixtures.{alice, config_input, config_name, config_policy, ref}\n use sentinel/types.{ConfigDatum, ReleaseDatum}\n \n-validator missing_utxo_auth(_config_policy: PolicyId, _config_name: AssetName) {\n+validator missing_utxo_auth(config_policy: PolicyId, config_name: AssetName) {\n   spend(\n     datum: Option<ReleaseDatum>,\n     _redeemer: Data,\n@@ -17,7 +17,13 @@\n   ) {\n     expect Some(release) = datum\n     // FLAW: whoever builds the transaction chooses which config is read.\n-    expect [config_utxo, ..] = tx.reference_inputs\n+    expect Some(config_utxo) =\n+      list.find(\n+        tx.reference_inputs,\n+        fn(i: Input) {\n+          assets.quantity_of(i.output.value, config_policy, config_name) == 1\n+        },\n+      )\n     expect InlineDatum(raw) = config_utxo.output.datum\n     expect config: ConfigDatum = raw\n     !config.paused && list.has(tx.extra_signatories, release.beneficiary)\n",
+  "built": true,
+  "usage": [
+    {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 351,
+      "cache_read_input_tokens": 3648,
+      "output_tokens": 1246,
+      "output_tokens_details": {
+        "thinking_tokens": 478
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 351,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1246,
+          "cache_read_input_tokens": 3648,
+          "cache_creation_input_tokens": 351,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 351
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null,
+      "equivalentApiCostUsd": 0.0142328
+    }
+  ],
+  "tests": {
+    "regressions": [],
+    "expectedChanges": [
+      "vulnerable/missing_utxo_auth/attack_uses_a_forged_config"
+    ],
+    "unexpectedlyStillPassing": [],
+    "before": 39,
+    "after": 39
+  },
+  "regression": [
+    {
+      "hypothesisId": "vulnerable/missing_utxo_auth/missing-utxo-auth/1",
+      "plan": 1,
+      "title": "Forged ConfigDatum reference input bypasses pause",
+      "before": "Confirmed",
+      "patched": [
+        {
+          "verdict": "Rejected",
+          "observed": "spend: script evaluation failed: Spend[1] failed: Error evaluated"
+        },
+        {
+          "verdict": "Rejected",
+          "observed": "spend: script evaluation failed: Spend[1] failed: Error evaluated"
+        }
+      ],
+      "outcome": "fixed"
+    }
+  ],
+  "summary": {
+    "fixesConfirmed": true,
+    "regressions": []
+  }
+}

@@ -114,3 +114,11 @@ attack *args: _install
 # It can only make a verdict more cautious. e.g. just verify --engine claude-code --model claude-sonnet-5-5
 verify *args: _install
     npx tsx src/sentinel/verify-cli.ts {{args}}
+
+# Agent 5, Remediation & Regression: propose a fix for each validator with a
+# Confirmed attack (after `verify`), build and test it in an isolated copy of
+# on-chain/, and re-run every attack against it on the devnet. The fix is a
+# suggestion: reports/sentinel/remediation/*.patch; on-chain/ is not changed.
+remediate *args: _install
+    @npm run --silent bundle-blueprint
+    npx tsx src/sentinel/remediate-cli.ts {{args}}

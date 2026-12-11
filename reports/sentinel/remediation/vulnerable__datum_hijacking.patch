@@ -1,0 +1,31 @@
+--- a/on-chain/validators/vulnerable/datum_hijacking.ak
++++ b/on-chain/validators/vulnerable/datum_hijacking.ak
+@@ -21,14 +21,20 @@
+       Withdraw -> list.has(tx.extra_signatories, vault.owner)
+       Deposit ->
+         // FLAW: the continuing datum is never compared.
+-        list.any(
+-          tx.outputs,
+-          fn(output) {
+-            output.address == own.output.address && lovelace_of(output.value) >= lovelace_of(
+-              own.output.value,
+-            )
+-          },
+-        )
++        and {
++          list.count(
++            tx.inputs,
++            fn(input) { input.output.address == own.output.address },
++          ) == 1,
++          list.any(
++            tx.outputs,
++            fn(output) {
++              output.address == own.output.address && output.datum == own.output.datum && lovelace_of(
++                output.value,
++              ) >= lovelace_of(own.output.value)
++            },
++          ),
++        }
+     }
+   }
+ 

@@ -1,0 +1,147 @@
+{
+  "schema": "sentinel-remediation/1",
+  "validator": "vulnerable/datum_hijacking",
+  "validatorFile": "on-chain/validators/vulnerable/datum_hijacking.ak",
+  "engine": "Claude Code (subscription)",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-12-11T19:15:52.711Z",
+  "findings": [
+    "vulnerable/datum_hijacking/datum-hijacking/1",
+    "vulnerable/datum_hijacking/double-satisfaction/2"
+  ],
+  "proposal": {
+    "cause": "Deposit only checks that some output goes to the script address with at least as much lovelace. It never compares the continuing datum, so an attacker can change the owner. It also never ties an output to this input, so one output can satisfy several vault inputs spent in the same transaction.",
+    "edits": [
+      {
+        "file": "validators/target.ak",
+        "startLine": 24,
+        "endLine": 31,
+        "quote": "        list.any(",
+        "replacement": "        and {\n          list.count(\n            tx.inputs,\n            fn(input) { input.output.address == own.output.address },\n          ) == 1,\n          list.any(\n            tx.outputs,\n            fn(output) {\n              output.address == own.output.address && output.datum == own.output.datum && lovelace_of(\n                output.value,\n              ) >= lovelace_of(own.output.value)\n            },\n          ),\n        }"
+      }
+    ],
+    "recommendations": [
+      "Deposit now requires the continuing output to keep the exact input datum, so the owner can't change.",
+      "Deposit now requires that exactly one input comes from the script address. This stops one output from satisfying several vault inputs. Transactions that spend several vault UTxOs together must use separate transactions.",
+      "The check compares lovelace only. If vaults hold native tokens, also require the output to contain the input's tokens, for example by comparing assets.without_lovelace of both values.",
+      "The fix assumes the honest deposit keeps the datum unchanged and has an output datum in the same form as the input (inline or hash)."
+    ],
+    "expectedTestChanges": [
+      {
+        "test": "attack_rewrites_the_owner",
+        "reason": "It asserts that Deposit succeeds with a continuing output whose datum names a different owner. That now fails."
+      }
+    ]
+  },
+  "attempts": [
+    {
+      "problems": [],
+      "buildOutput": "    Compiling utxora/on-chain 0.0.0 (.)\n    Compiling aiken-lang/stdlib v4.0.0 (./build/packages/aiken-lang-stdlib)\n    Compiling input-output-hk/contracts-library-aiken v0.1.0 (./build/packages/input-output-hk-contracts-library-aiken)\n   Generating project's blueprint (./plutus.json)\n      Summary 0 errors, 0 warnings\n"
+    }
+  ],
+  "diff": "--- a/on-chain/validators/vulnerable/datum_hijacking.ak\n+++ b/on-chain/validators/vulnerable/datum_hijacking.ak\n@@ -21,14 +21,20 @@\n       Withdraw -> list.has(tx.extra_signatories, vault.owner)\n       Deposit ->\n         // FLAW: the continuing datum is never compared.\n-        list.any(\n-          tx.outputs,\n-          fn(output) {\n-            output.address == own.output.address && lovelace_of(output.value) >= lovelace_of(\n-              own.output.value,\n-            )\n-          },\n-        )\n+        and {\n+          list.count(\n+            tx.inputs,\n+            fn(input) { input.output.address == own.output.address },\n+          ) == 1,\n+          list.any(\n+            tx.outputs,\n+            fn(output) {\n+              output.address == own.output.address && output.datum == own.output.datum && lovelace_of(\n+                output.value,\n+              ) >= lovelace_of(own.output.value)\n+            },\n+          ),\n+        }\n     }\n   }\n \n",
+  "built": true,
+  "usage": [
+    {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 4782,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 1241,
+      "output_tokens_details": {
+        "thinking_tokens": 590
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 4782,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1241,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 4782,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 4782
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null,
+      "equivalentApiCostUsd": 0.031542
+    }
+  ],
+  "tests": {
+    "regressions": [],
+    "expectedChanges": [
+      "vulnerable/datum_hijacking/attack_rewrites_the_owner"
+    ],
+    "unexpectedlyStillPassing": [],
+    "before": 39,
+    "after": 39
+  },
+  "regression": [
+    {
+      "hypothesisId": "vulnerable/datum_hijacking/datum-hijacking/1",
+      "plan": 1,
+      "title": "Datum-hijacking re-owner via Deposit continuing output",
+      "before": "Confirmed",
+      "patched": [
+        {
+          "verdict": "Rejected",
+          "observed": "spend: script evaluation failed: Spend[1] failed: Error evaluated"
+        },
+        {
+          "verdict": "Rejected",
+          "observed": "spend: script evaluation failed: Spend[1] failed: Error evaluated"
+        }
+      ],
+      "outcome": "fixed"
+    },
+    {
+      "hypothesisId": "vulnerable/datum_hijacking/double-satisfaction/2",
+      "plan": 1,
+      "title": "Double-satisfaction on vault Deposit check",
+      "before": "Confirmed",
+      "patched": [
+        {
+          "verdict": "Rejected",
+          "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated"
+        },
+        {
+          "verdict": "Rejected",
+          "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated"
+        }
+      ],
+      "outcome": "fixed"
+    },
+    {
+      "hypothesisId": "vulnerable/datum_hijacking/unchecked-inputs/3",
+      "plan": 1,
+      "title": "Drop native tokens from vault on Deposit",
+      "before": "Inconclusive",
+      "patched": [
+        {
+          "verdict": "Rejected",
+          "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated"
+        },
+        {
+          "verdict": "Rejected",
+          "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated"
+        }
+      ],
+      "outcome": "rejected"
+    }
+  ],
+  "summary": {
+    "fixesConfirmed": true,
+    "regressions": []
+  }
+}

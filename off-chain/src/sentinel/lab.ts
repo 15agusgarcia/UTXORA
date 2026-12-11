@@ -104,11 +104,13 @@ export function labScript(
   variant: Variant,
   name: string,
   params: string[] = [],
+  /** Compiled code to use instead of the blueprint's (a proposed patch). */
+  compiledCode?: string,
 ): LabScript {
   const title = `${variant}/${name}.${name}.spend`;
   const validator = bundledBlueprint?.validators.find((v) => v.title === title);
-  if (!validator) throw new Error(`"${title}" not in the blueprint: run \`just build\``);
-  const code = applyParamsToScript(validator.compiledCode, params);
+  if (!compiledCode && !validator) throw new Error(`"${title}" not in the blueprint: run \`just build\``);
+  const code = applyParamsToScript(compiledCode ?? validator!.compiledCode, params);
   return {
     code,
     version: LANGUAGE_VERSION,

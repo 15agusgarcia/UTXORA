@@ -38,7 +38,14 @@ const lovelaceOf = (utxo: UTxO) => totalLovelace([utxo]);
  * Run one plan against one variant of a lab validator (`name` as in the
  * blueprint: on-chain/validators/<variant>/<name>.ak).
  */
-export async function executePlan(lab: Lab, variant: Variant, name: string, plan: AttackPlan): Promise<PlanResult> {
+export async function executePlan(
+  lab: Lab,
+  variant: Variant,
+  name: string,
+  plan: AttackPlan,
+  /** Compiled code to attack instead of the blueprint's (a proposed patch). */
+  compiledCode?: string,
+): Promise<PlanResult> {
   const problems = validatePlan(plan);
   if (problems.length) {
     return {
@@ -75,7 +82,7 @@ export async function executePlan(lab: Lab, variant: Variant, name: string, plan
 
   let script: ReturnType<typeof labScript>;
   try {
-    script = labScript(lab, variant, name, plan.params.map((p) => toData(p, ctx)) as string[]);
+    script = labScript(lab, variant, name, plan.params.map((p) => toData(p, ctx)) as string[], compiledCode);
   } catch (error) {
     return {
       verdict: "Execution Error",

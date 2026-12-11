@@ -322,3 +322,66 @@ UTxOs in separate transactions get a random order on each run. One
 execution of such a plan is therefore not enough to call the validator safe.
 Two possible fixes: lock both UTxOs in one transaction, so that output order
 decides, or run the attack several times.
+
+## Agent 5: Remediation & Regression
+
+`remediation.ts`, run with `just -f off-chain/Justfile remediate [--engine …]
+[--model …] [--runs N] [validator …]` after `verify`. For each validator with a
+Confirmed attack (final verdict), a model proposes a fix for all its confirmed
+vulnerabilities, and deterministic steps check it. **The fix is a suggestion:
+it is never applied to the repository.** It is written to
+`reports/sentinel/remediation/<validator>.patch`, with the whole record in
+`<validator>.json`.
+
+1. **Edits.** The proposal edits whole line ranges, each with a verbatim
+   quote that is checked against the file, like the Researcher's
+   locations. Only the validator's file and the project's own modules can
+   change; package modules cannot. Overlapping edits are refused.
+2. **Isolated build.** The edits are applied to a temporary copy of
+   `on-chain/`, which `aiken build` compiles. If an edit doesn't apply or the
+   code doesn't compile, the problems or the compiler output go back to the
+   model once.
+3. **Aiken tests.** `aiken check` runs on the copy before and after. A test
+   that passed and no longer does is a regression, unless the proposal named
+   it beforehand as a test that encoded the flaw (an attack test that
+   asserts success). A declared change that didn't happen is reported too.
+4. **Attacks again.** Every attack plan of the validator, confirmed or not,
+   runs against the patched code on the devnet, `--runs` times each
+   (default 2, because input order can change an outcome). The outcome is
+   one of:
+   - **fixed:** was Confirmed, now always Rejected;
+   - **still vulnerable:** was Confirmed and is Confirmed again;
+   - **now vulnerable:** was not Confirmed, and now is;
+   - **honest use broken:** the plan's honest control is rejected;
+   - **rejected**, or **unclear**.
+
+The summary holds `fixesConfirmed` (every confirmed attack is fixed) and the
+list of regressions: failing tests, broken honest uses, new vulnerabilities.
+
+### First run
+
+2026-12-11, `claude-code` engine, `claude-sonnet-5-5`, on the 8 Confirmed
+attacks of the first verification. Each plan ran twice against each patch.
+
+| Validator | Confirmed | Builds | Aiken regressions | Confirmed attacks fixed | Honest use |
+|---|---|---|---|---|---|
+| datum_hijacking | 2 | yes | 0 | 2/2 | kept |
+| double_satisfaction | 1 | yes | 0 | 1/1 | kept |
+| missing_utxo_auth | 1 | yes | 0 | 1/1 | kept |
+| unchecked_inputs | 4 | yes | 0 | 4/4 | kept |
+
+In every case the only test that changed was the one asserting the attack
+succeeds, which the proposal had declared beforehand.
+
+The first `missing_utxo_auth` patch did not compile, because of a blind-mode
+bug in the pipeline: the model rewrote the validator's signature with its
+blind name, `validator target`, so the file's tests no longer found
+`missing_utxo_auth`. Edits now get the real name back. The rerun built and
+fixed the attack, by finding the config by its token instead of taking the
+first reference input.
+
+For the reviewer: the vault and sale patches fix double satisfaction by
+allowing a single input from the script per transaction. That is correct
+but rules out batching, and it differs from the lab's reference fix for the
+sale, which ties each payment to its order through the payment's datum.
+Either way the patches are proposals to review, not changes to apply as-is.
