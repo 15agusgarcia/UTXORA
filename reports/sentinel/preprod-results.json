@@ -1,0 +1,98 @@
+{
+  "executedAt": "2026-12-11T17:45:37.627Z",
+  "environment": "Cardano Preprod via Demeter",
+  "evaluators": [
+    "MeshJS local (Scalus)",
+    "Preprod node via Ogmios (Demeter)"
+  ],
+  "note": "Nothing was signed or submitted; the attacked positions are hypothetical UTxOs, the Settings UTxO is real.",
+  "vestingScriptHash": "1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04",
+  "settingsUtxo": "a3fb8264b6ae1e6534e2e433a4bd8979d90dc36cd29147c776bda44e50d7dc5e#0",
+  "protocolPaused": false,
+  "results": [
+    {
+      "id": "preprod-honest-claim",
+      "title": "Honest claim (control)",
+      "property": "A beneficiary can claim what has vested while the protocol is live.",
+      "expect": "accepted",
+      "expected": "accepted",
+      "local": {
+        "result": "accepted",
+        "detail": ""
+      },
+      "node": {
+        "result": "accepted",
+        "detail": ""
+      },
+      "verdict": "Control OK"
+    },
+    {
+      "id": "preprod-over-claim",
+      "title": "Unchecked Inputs: claim more than has vested",
+      "category": "unchecked-inputs",
+      "property": "A claim never removes more than what has vested.",
+      "expect": "rejected",
+      "expected": "rejected",
+      "local": {
+        "result": "rejected",
+        "detail": "spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04\nspent budget: { mem: 230286, steps: 89267479 }\nSPEND[0]: Spend[0] failed: Error evaluated\nscript: 1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04\nspent budget: { mem: 230286, steps: 89267479 }"
+      },
+      "node": {
+        "result": "rejected",
+        "detail": "spend: script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s).\nSPEND[0]: An error has occurred:\nThe machine terminated because of an error, either from a built-in function or from an explicit use of 'error'.\nCaused by: (error)"
+      },
+      "verdict": "Rejected"
+    },
+    {
+      "id": "preprod-datum-hijacking",
+      "title": "Datum Hijacking: shorten the schedule on a claim",
+      "category": "datum-hijacking",
+      "property": "A claim never changes the datum of what stays locked.",
+      "expect": "rejected",
+      "expected": "rejected",
+      "local": {
+        "result": "rejected",
+        "detail": "spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04\nspent budget: { mem: 163338, steps: 67270404 }\nSPEND[0]: Spend[0] failed: Error evaluated\nscript: 1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04\nspent budget: { mem: 163338, steps: 67270404 }"
+      },
+      "node": {
+        "result": "rejected",
+        "detail": "spend: script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s).\nSPEND[0]: An error has occurred:\nThe machine terminated because of an error, either from a built-in function or from an explicit use of 'error'.\nCaused by: (error)"
+      },
+      "verdict": "Rejected"
+    },
+    {
+      "id": "preprod-double-satisfaction",
+      "title": "Double Satisfaction: one remainder for two positions",
+      "category": "double-satisfaction",
+      "property": "Each spent position keeps its own remainder.",
+      "expect": "rejected",
+      "expected": "rejected",
+      "local": {
+        "result": "rejected",
+        "detail": "spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04\nspent budget: { mem: 174922, steps: 75215329 }\nSPEND[0]: Spend[0] failed: Error evaluated\nscript: 1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04\nspent budget: { mem: 174922, steps: 75215329 }"
+      },
+      "node": {
+        "result": "rejected",
+        "detail": "script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s).\nSPEND[0]: An error has occurred:\nThe machine terminated because of an error, either from a built-in function or from an explicit use of 'error'.\nCaused by: (error)\nSPEND[1]: An error has occurred:\nThe machine terminated because of an error, either from a built-in function or from an explicit use of 'error'.\nCaused by: (error)"
+      },
+      "verdict": "Rejected"
+    },
+    {
+      "id": "preprod-forged-settings",
+      "title": "Missing UTxO Authentication: a Settings UTxO without the NFT",
+      "category": "missing-utxo-auth",
+      "property": "A Settings UTxO without the NFT is never accepted.",
+      "expect": "rejected",
+      "expected": "rejected",
+      "local": {
+        "result": "rejected",
+        "detail": "spend: script evaluation failed: Spend[0] failed: Builtin error: HeadList Apply(Force(Builtin(HeadList)), Const(List(Data,List()))), caused by java.util.NoSuchElementException: head of empty list\nscript: 1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04\nspent budget: { mem: 52145, steps: 16936932 }\nSPEND[0]: Spend[0] failed: Builtin error: HeadList Apply(Force(Builtin(HeadList)), Const(List(Data,List()))), caused by java.util.NoSuchElementException: head of empty list\nscript: 1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04\nspent budget: { mem: 52145, steps: 16936932 }"
+      },
+      "node": {
+        "result": "rejected",
+        "detail": "spend: script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s).\nSPEND[0]: An error has occurred:\nThe machine terminated because of an error, either from a built-in function or from an explicit use of 'error'.\nCaused by: [ (force (builtin headList)) (con (list data) []) ] (traces: Expected a non-empty list but got an empty one)"
+      },
+      "verdict": "Rejected"
+    }
+  ]
+}

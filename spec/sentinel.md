@@ -97,3 +97,26 @@ Severity levels:
 - **medium:** a security control is defeated, but funds still go to their
   rightful owner.
 - **low:** no direct effect on funds or controls.
+
+## Preprod audit with node evaluation
+
+`just -f off-chain/Justfile sentinel-preprod <payer>` attacks the vesting
+validator deployed on Preprod. Each transaction is judged by two evaluators:
+Mesh's local one and the Preprod node itself, through Ogmios (a Demeter port,
+or `OGMIOS_URL`). Nothing is signed or submitted, and no funds are locked.
+The attacked positions are hypothetical UTxOs handed to the evaluation; the
+Settings UTxO is the real one on chain. Results go to
+`reports/sentinel/preprod-results.json`.
+
+Verdicts:
+
+- **Rejected:** both evaluators report a failed script for the attack.
+- **Control OK:** the honest claim passes both.
+- **Evaluators disagree:** one accepts and the other rejects. This is a finding
+  about the evaluators, to investigate before trusting either.
+- **Execution Error:** an evaluation failed for any reason other than a script
+  (network, unknown inputs). It is never counted as a rejection.
+
+First run, 2026-12-11, protocol live: the control passed and the four attacks
+(over-claim, datum hijacking, double satisfaction, Settings without the NFT)
+were rejected by both evaluators.

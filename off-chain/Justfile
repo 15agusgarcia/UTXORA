@@ -76,6 +76,14 @@ sentinel: _install
     @npm run --silent bundle-blueprint
     npx tsx src/sentinel/run.ts
 
+# Attack the deployed vesting validator on Preprod with hypothetical positions,
+# judged by Mesh's local evaluator and by the Preprod node via Ogmios (Demeter
+# ports in ../.env.demeter). Never signs or submits; <payer> only funds the
+# drafts' fee and collateral. Writes ../reports/sentinel/preprod-results.json.
+sentinel-preprod payer: _install
+    @npm run --silent bundle-blueprint
+    npx tsx src/sentinel/preprod-audit.ts {{payer}}
+
 # Build reports/sentinel/security-report.{json,md} from the last `sentinel` run.
 # Needs no devnet.
 sentinel-report: _install
