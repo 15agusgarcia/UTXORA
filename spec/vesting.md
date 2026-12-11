@@ -64,5 +64,19 @@ The pause was proposed in tx
 `e93539b7552bc9ed66d5350a9b479320fc4d414ccb01dd098bff5ccd9af1b5a3` and applied in
 tx `ee7cbf5879aa1f9c0e2bb6384dd9e35058ffeae1342b8fbe9c9a479ab98fc726`.
 
-Still unchecked on Preprod: `Cancel` while paused. That needs a position past its
-`recovery_time`. The Sentinel audit covers both cases on the devnet.
+After unpausing, the same claim evaluated successfully again, and the
+position was then claimed in full.
+
+Invariant 1 for `Cancel` was checked the same way, the same day, with
+`just -f off-chain/Justfile paused-cancel <locker>`. The position
+`e0cc065399f6ce14ae679a3bc7e14437889e1adcde039ab7052ed6a1f7952a0d#0` was locked
+with a 1-minute vesting and a 1-minute recovery delay, so it was past its
+`recovery_time` when tested:
+
+| Protocol | Result |
+|----------|--------|
+| Live (control) | The cancel evaluates successfully. |
+| Paused | `PASS`: the cancel fails evaluation in script `1368ee61…`, the vesting validator. |
+
+That pause was applied in tx
+`9601801f6f3fdc31bfb01f3ea5b788de881c828637ad35850d3cdd583f2cfa4b`.
