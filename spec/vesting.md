@@ -80,3 +80,41 @@ with a 1-minute vesting and a 1-minute recovery delay, so it was past its
 
 That pause was applied in tx
 `9601801f6f3fdc31bfb01f3ea5b788de881c828637ad35850d3cdd583f2cfa4b`.
+
+## Pre-Transaction Security Gate
+
+`off-chain/src/gate.ts`. Before the wallet is asked to sign a lock, claim or
+cancel, the app runs the Gate. It checks the transaction against the
+invariants above **before** the validator ever sees it, and it reads the
+transaction **decoded from its bytes** (`TxBuilder.fromCbor`), not the parts
+the app meant to build, so a tampered builder or wallet is caught too. A
+transaction with a failed check is never sent to the wallet.
+
+| Check | Invariant | Blocks |
+|---|---|---|
+| Protocol state, read again just before signing | 1 | a claim or cancel while paused (a lock only warns: the funds would stay frozen) |
+| The Settings reference input holds this deployment's NFT | 2 | a forged Settings |
+| Exactly the chosen position is spent | 5 | several positions sharing one remainder |
+| No more than what has vested leaves | 3 | a remainder under `requiredRemainder` at the validity start |
+| The remainder's datum is the spent datum, byte for byte | 4 | a rewritten beneficiary, locker or schedule |
+| The lock is what was asked for | | another datum, or less than the datum's total |
+| Signed by the beneficiary (claim) or locker (cancel) | | |
+| Funds go only to the wallet and the script | | an output to a third party |
+| The wallet's balance changes as expected | | any difference from the expected net flow |
+| Fee | | (warns above 3 ADA) |
+| Evaluated by a Preprod node (Ogmios via Demeter) | | a script failure; an unreachable node only warns |
+
+The Gate is a second line of defence. The validator still enforces every rule,
+and a transaction the Gate passes can still fail on chain.
+
+Checked 2026-12-11:
+
+- **Unit tests:** 13 tests on hand-made transactions. Honest claim, cancel and
+  lock pass; each of the attacks above is blocked.
+- **Preprod:** with `just -f off-chain/Justfile gate-check <address> [--tamper
+  beneficiary|amount|recipient]`, which builds a real lock and never signs or
+  submits it. The honest lock was allowed. All three tampered ones were
+  blocked: another beneficiary in the datum; 2 ADA locked instead of 5; an
+  extra 3 ADA output to a stranger.
+- **Not yet checked on Preprod:** the claim, cancel and node-evaluation paths.
+  They need an open position and a signature from the app.

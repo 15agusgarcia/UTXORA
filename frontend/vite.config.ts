@@ -45,9 +45,29 @@ export default defineConfig(({ mode }) => {
     };
   }
 
+  // The Security Gate asks a Preprod node (Ogmios) to evaluate a transaction
+  // before it is signed. Same pattern: this server adds the port's key.
+  const ogmios = demeterPort("../.env.demeter", "OGMIOS");
+  if (ogmios) {
+    proxy["/ogmios"] = {
+      target: ogmios.url,
+      changeOrigin: true,
+      rewrite: () => "/",
+      configure: (p) => {
+        p.on("proxyReq", (request) => {
+          request.setHeader("dmtr-api-key", ogmios.key);
+          request.removeHeader("origin");
+        });
+      },
+    };
+  }
+
   return {
-    // Not a secret: only which provider the app should use.
-    define: { __CHAIN_SOURCE__: JSON.stringify(demeter ? "demeter" : "koios") },
+    // Not secrets: only which services the app should use.
+    define: {
+      __CHAIN_SOURCE__: JSON.stringify(demeter ? "demeter" : "koios"),
+      __OGMIOS__: JSON.stringify(Boolean(ogmios)),
+    },
     plugins: [react(), wasm(), nodePolyfills()],
     // The off-chain package is linked from ../off-chain: keep one copy of these.
     resolve: { dedupe: ["@meshsdk/core", "@contracts-library/meshjs"] },
@@ -60,7 +80,7 @@ export default defineConfig(({ mode }) => {
 });
 
 /** The Preprod Blockfrost port in a Demeter agent-registration file, if any. */
-function demeterPort(path: string): { url: string; key: string } | undefined {
+function demeterPort(path: string, kind: "BLOCKFROST" | "OGMIOS" = "BLOCKFROST"): { url: string; key: string } | undefined {
   if (!existsSync(path)) return undefined;
   const vars = Object.fromEntries(
     readFileSync(path, "utf-8")
@@ -69,7 +89,8 @@ function demeterPort(path: string): { url: string; key: string } | undefined {
       .filter((m): m is RegExpMatchArray => m !== null)
       .map((m) => [m[1], m[2]!.trim().replace(/^"(.*)"$/, "$1")]),
   );
-  const url = vars.DEMETER_BLOCKFROST_PREPROD_URL;
-  const key = vars.DEMETER_BLOCKFROST_PREPROD_KEY;
-  return url && key ? { url, key } : undefined;
+  const url = vars[`DEMETER_${kind}_PREPROD_URL`];
+  const key = vars[`DEMETER_${kind}_PREPROD_KEY`];
+  // Ogmios answers JSON-RPC over HTTP too: the Security Gate only needs that.
+  return url && key ? { url: url.replace(/^ws/, "http"), key } : undefined;
 }

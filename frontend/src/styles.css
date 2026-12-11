@@ -26,3 +26,17 @@ dd { margin: 0 0 8px; }
 .verdict { padding: 2px 8px; border-radius: 4px; border: 1px solid var(--line); font-size: 0.85rem; }
 .verdict.bad { color: #c0392b; border-color: #c0392b; }
 .verdict.good { color: #1e8449; border-color: #1e8449; }
+
+/* Security Gate */
+.gate { border-left: 4px solid; padding-left: 1rem; }
+.gate-allowed { border-color: #10b981; }
+.gate-blocked { border-color: #ef4444; }
+.gate ul { list-style: none; padding: 0; }
+.gate .check { margin: 0.4rem 0; }
+.gate .mark { display: inline-block; width: 1.4rem; font-weight: bold; }
+.gate .check-pass .mark { color: #10b981; }
+.gate .check-fail .mark { color: #ef4444; }
+.gate .check-warn .mark { color: #f59e0b; }
+.gate .check-skip .mark { color: #888; }
+.gate .invariant { margin-left: 0.5rem; font-size: 0.8em; opacity: 0.7; }
+.gate .detail { margin-left: 1.4rem; font-size: 0.9em; opacity: 0.85; }

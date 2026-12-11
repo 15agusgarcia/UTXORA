@@ -5,6 +5,9 @@ import {
   cancelParts,
   claimParts,
   findSettingsUtxo,
+  gate,
+  type GateResult,
+  type Intent,
   launchSettings,
   lockParts,
   pausableVestingScript,
@@ -13,8 +16,9 @@ import {
   type VestingDatum,
 } from "utxora-off-chain";
 
-import { chainNow, fetchPositions, NETWORK, type Position, type Provider, type Wallet } from "./chain.js";
+import { chainNow, fetchPositions, NETWORK, nodeEvaluator, type Position, type Provider, type Wallet } from "./chain.js";
 import committed from "./deployment.json";
+import { GatePanel } from "./Gate.js";
 
 const STORAGE = "utxora.settings";
 const ADA = 1_000_000n;
@@ -36,6 +40,7 @@ export function Vesting({ provider, wallet }: { provider: Provider; wallet?: Wal
   const [status, setStatus] = useState("");
   const [readError, setReadError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [gateResult, setGateResult] = useState<{ label: string; result: GateResult }>();
   const [beneficiary, setBeneficiary] = useState("");
   const [amount, setAmount] = useState("10");
   const [minutes, setMinutes] = useState("60");
@@ -100,12 +105,46 @@ export function Vesting({ provider, wallet }: { provider: Provider; wallet?: Wal
     setStatus(`${label} submitted: ${txHash}, not seen on chain after 5 minutes. Press Refresh later.`);
   };
 
-  /** Build, sign and submit; then wait for the tx and refresh on its own. */
-  const submit = async (label: string, build: () => Promise<any>) => {
+  /**
+   * The Security Gate: decode the built transaction from its bytes, read the
+   * protocol state again, and check both against the protocol's rules.
+   */
+  const check = async (txCbor: string, intent: Intent): Promise<GateResult> => {
+    const decoded = await new TxBuilder({ network: NETWORK, provider }).fromCbor(txCbor);
+    const state = await settings!.read();
+    setPaused(state.paused);
+    return gate({
+      tx: decoded,
+      intent,
+      script: { address: script!.address, hash: script!.hash },
+      settingsUnit: settings!.ref.policyId + settings!.ref.tokenName,
+      paused: state.paused,
+      walletKeyHash: wallet!.keyHash,
+      evaluate: nodeEvaluator,
+    });
+  };
+
+  /**
+   * Build, check with the Security Gate (for vesting transactions), sign and
+   * submit; then wait for the tx and refresh on its own. A transaction the
+   * Gate blocks is never sent to the wallet.
+   */
+  const submit = async (label: string, build: () => Promise<any>, intentOf?: Intent | (() => Intent | undefined)) => {
     setBusy(true);
     setStatus(`${label}: building…`);
+    setGateResult(undefined);
     try {
       const built = await build();
+      const intent = typeof intentOf === "function" ? intentOf() : intentOf;
+      if (intent) {
+        setStatus(`${label}: Security Gate checking the transaction…`);
+        const result = await check(built.tx, intent);
+        setGateResult({ label, result });
+        if (!result.allowed) {
+          setStatus(`${label} blocked by the Security Gate: not signed.`);
+          return;
+        }
+      }
       await built.sign();
       await built.submit();
       setStatus(`${label} submitted: ${built.txHash}. Waiting for it to be on chain…`);
@@ -138,8 +177,10 @@ export function Vesting({ provider, wallet }: { provider: Provider; wallet?: Wal
       };
     });
 
-  const lock = () =>
-    submit("Lock", async () => {
+  const lock = () => {
+    // The datum needs the chain's time, so the intent is known only after the build.
+    let intent: Intent | undefined;
+    return submit("Lock", async () => {
       const now = await chainNow(provider);
       const end = now + Number(minutes) * 60_000;
       const datum: VestingDatum = {
@@ -153,16 +194,22 @@ export function Vesting({ provider, wallet }: { provider: Provider; wallet?: Wal
         endTime: end,
         recoveryTime: end + Math.max(1, Number(recovery)) * 60_000,
       };
+      intent = { kind: "lock", datum };
       return build(lockParts(script!, datum));
-    });
+    }, () => intent);
+  };
 
   const act = (action: "claim" | "cancel", { utxo, datum }: Position) =>
-    submit(action === "claim" ? "Claim" : "Cancel", async () => {
-      const settingsUtxo = await findSettingsUtxo(provider, settings!.ref);
-      if (!settingsUtxo) throw new Error("Settings UTxO not found");
-      const p = { script: script!, utxo, datum, validFrom: await chainNow(provider), settingsUtxo };
-      return build(action === "claim" ? claimParts(p) : cancelParts(p));
-    });
+    submit(
+      action === "claim" ? "Claim" : "Cancel",
+      async () => {
+        const settingsUtxo = await findSettingsUtxo(provider, settings!.ref);
+        if (!settingsUtxo) throw new Error("Settings UTxO not found");
+        const p = { script: script!, utxo, datum, validFrom: await chainNow(provider), settingsUtxo };
+        return build(action === "claim" ? claimParts(p) : cancelParts(p));
+      },
+      { kind: action, position: utxo.input, datum },
+    );
 
   const isAdmin = wallet && deployment?.authKeyHash === wallet.keyHash;
 
@@ -244,6 +291,7 @@ export function Vesting({ provider, wallet }: { provider: Provider; wallet?: Wal
       )}
 
       {status && <p className="status" role="status">{status}</p>}
+      {gateResult && <GatePanel label={gateResult.label} result={gateResult.result} />}
       {readError && <p className="status">{readError}</p>}
 
       {script && (

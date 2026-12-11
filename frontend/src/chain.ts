@@ -9,10 +9,12 @@ import {
   TxBuilder,
   type UTxO,
 } from "@meshsdk/core";
+import type { NodeVerdict } from "utxora-off-chain";
 
 export const NETWORK = "preprod" as const;
 
 declare const __CHAIN_SOURCE__: "demeter" | "koios";
+declare const __OGMIOS__: boolean;
 
 /** Which provider the dev server proxies: a Demeter port when configured, else Koios. */
 export const CHAIN_SOURCE = __CHAIN_SOURCE__;
@@ -89,3 +91,33 @@ export async function fetchPositions(provider: Provider, address: string): Promi
     return datum ? [{ utxo, datum }] : [];
   });
 }
+
+/**
+ * The Security Gate's node evaluation: a Preprod node (Ogmios, through the dev
+ * server's /ogmios proxy) runs the transaction's scripts. Undefined when no
+ * Ogmios port is configured.
+ */
+export const nodeEvaluator: ((txCbor: string) => Promise<NodeVerdict>) | undefined = __OGMIOS__
+  ? async (txCbor) => {
+      const response = await fetch("/ogmios", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", method: "evaluateTransaction", params: { transaction: { cbor: txCbor } } }),
+      });
+      // JSON-RPC errors, a failed script among them, come with HTTP 400.
+      const answer = (await response.json().catch(() => ({}))) as {
+        result?: unknown[];
+        error?: { code: number; message: string; data?: { validator?: { index: number; purpose: string }; error?: { message?: string; data?: { validationError?: string } } }[] };
+      };
+      if (answer.result) return { ok: true };
+      const e = answer.error;
+      if (!e) return { ok: false, reason: `HTTP ${response.status}`, scriptRejected: false };
+      if (e.code === 3010 && Array.isArray(e.data)) {
+        const why = e.data
+          .map((f) => `${f.validator?.purpose ?? "?"}[${f.validator?.index ?? "?"}]: ${f.error?.data?.validationError ?? f.error?.message ?? "failed"}`)
+          .join("; ");
+        return { ok: false, reason: why, scriptRejected: true };
+      }
+      return { ok: false, reason: `Ogmios ${e.code}: ${e.message}`, scriptRejected: false };
+    }
+  : undefined;
