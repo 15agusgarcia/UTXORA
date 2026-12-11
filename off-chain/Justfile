@@ -56,6 +56,14 @@ create token lovelace: _install
 redeem txhash: _install
     npx tsx src/cli.ts redeem {{txhash}}
 
+# Check that the vesting validator itself rejects a claim while paused: builds
+# and evaluates the claim of <address>'s positions, never signs or submits.
+# Needs settings.json (the frontend's "Deployment data"). Run once live
+# (control) and once paused.
+paused-claim address position="": _install
+    @npm run --silent bundle-blueprint
+    npx tsx src/paused-claim.ts {{address}} {{position}}
+
 # Run the Sentinel attacks on the local devnet (needs INDEXER_URL in ../.env
 # or the environment). Writes ../reports/sentinel/lab-results.json.
 sentinel: _install

@@ -1,8 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { connectWallet, createProvider, installedWallets, type Wallet } from "./chain.js";
 import { Security } from "./Security.js";
 import { Vesting } from "./Vesting.js";
+
+const WALLET_KEY = "utxora.wallet";
 
 export function App() {
   const [tab, setTab] = useState<"vesting" | "security">("vesting");
@@ -10,15 +12,40 @@ export function App() {
   const [wallet, setWallet] = useState<Wallet>();
   const [error, setError] = useState("");
   const provider = useMemo(() => createProvider(token), [token]);
+  const [wallets, setWallets] = useState(installedWallets);
+
+  // Extensions can add themselves after the page has rendered: keep looking.
+  useEffect(() => {
+    const timer = setInterval(() => setWallets(installedWallets()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   const connect = async (id: string) => {
     setError("");
     try {
       setWallet(await connectWallet(id, provider));
+      localStorage.setItem(WALLET_KEY, id);
     } catch (e) {
+      localStorage.removeItem(WALLET_KEY);
       setError(e instanceof Error ? e.message : JSON.stringify(e));
     }
   };
+
+  // After a reload, reconnect the last wallet if it still has us authorised
+  // (isEnabled() answers without a popup).
+  const [triedReconnect, setTriedReconnect] = useState(false);
+  useEffect(() => {
+    const saved = localStorage.getItem(WALLET_KEY);
+    if (wallet || triedReconnect || !saved || !wallets.some((w) => w.id === saved)) return;
+    setTriedReconnect(true);
+    void (async () => {
+      try {
+        if (await (window as any).cardano[saved].isEnabled?.()) await connect(saved);
+      } catch {
+        /* stay disconnected; the user can click Connect */
+      }
+    })();
+  }, [wallets, wallet, triedReconnect]);
 
   return (
     <main>
@@ -59,12 +86,12 @@ export function App() {
               </p>
             ) : (
               <p>
-                {installedWallets().map((w) => (
+                {wallets.map((w) => (
                   <button key={w.id} onClick={() => connect(w.id)}>
                     Connect {w.name}
                   </button>
                 ))}
-                {installedWallets().length === 0 &&
+                {wallets.length === 0 &&
                   "No Cardano wallet found. Install Lace or Eternl and set it to Preprod."}
               </p>
             )}

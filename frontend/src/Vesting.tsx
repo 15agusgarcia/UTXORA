@@ -220,11 +220,14 @@ export function Vesting({ provider, wallet }: { provider: Provider; wallet?: Wal
             const { utxo, datum } = position;
             const total = datum.vesting[0]?.total ?? 0n;
             const left = requiredRemainder(datum, Date.now())[0]?.total ?? 0n;
+            // The datum keeps the original total after a claim; the UTxO holds what is left.
+            const held = BigInt(utxo.output.amount.find((a) => a.unit === "lovelace")?.quantity ?? "0");
+            const claimable = held > left ? held - left : 0n;
             return (
               <article key={`${utxo.input.txHash}#${utxo.input.outputIndex}`}>
                 <p>
-                  <strong>{ada(total)}</strong>, vested so far {ada(total - left)}. From {when(datum.startTime)} to{" "}
-                  {when(datum.endTime)}.
+                  <strong>{ada(held)}</strong> locked of {ada(total)} originally; vested so far {ada(total - left)},
+                  claimable now {ada(claimable)}. From {when(datum.startTime)} to {when(datum.endTime)}.
                 </p>
                 <code>{utxo.input.txHash}#{utxo.input.outputIndex}</code>
                 <p>

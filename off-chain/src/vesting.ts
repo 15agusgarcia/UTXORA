@@ -15,6 +15,7 @@ import {
 } from "@contracts-library/meshjs";
 import {
   applyParamsToScript,
+  deserializeDatum,
   guard,
   output,
   referenceInput,
@@ -138,4 +139,30 @@ export function cancelParts(p: {
     validity({ from: p.validFrom }),
     referenceInput({ utxo: p.settingsUtxo }),
   ];
+}
+
+/** Decode the inline VestingDatum of `utxo`; undefined if it holds anything else. */
+export function decodeVestingDatum(utxo: UTxO): VestingDatum | undefined {
+  if (!utxo.output.plutusData) return undefined;
+  try {
+    const f = deserializeDatum<any>(utxo.output.plutusData).fields;
+    const credential = (c: any) => ({
+      kind: Number(c.constructor) === 0 ? ("key" as const) : ("script" as const),
+      hash: c.fields[0].bytes as string,
+    });
+    return {
+      beneficiary: credential(f[0]),
+      locker: credential(f[1]),
+      vesting: f[2].list.map((a: any) => ({
+        policyId: a.fields[0].bytes,
+        assetName: a.fields[1].bytes,
+        total: BigInt(a.fields[2].int),
+      })),
+      startTime: Number(f[3].int),
+      endTime: Number(f[4].int),
+      recoveryTime: Number(f[5].int),
+    };
+  } catch {
+    return undefined;
+  }
 }
