@@ -37,3 +37,9 @@ devnet/yaci-cli.history
 
 # Demeter project and port keys (secret)
 .env.demeter
+
+# Repositories cloned by `just sentinel-repo` (untrusted, not ours)
+.sentinel/
+# Research on third-party repositories: unverified hypotheses about live
+# protocols. Kept local; see spec/sentinel.md before publishing any of it.
+reports/sentinel/external/

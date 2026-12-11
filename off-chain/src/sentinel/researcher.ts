@@ -125,8 +125,15 @@ function moduleFile(onChain: string, module: string): string | undefined {
  * The validator and every project or package module it imports, transitively
  * (the Aiken standard library is left out: the model knows it).
  */
-export function collectSources(root: string, validatorPath: string, blind: boolean, maxFiles = 12): SourceFile[] {
-  const onChain = join(root, "on-chain");
+export function collectSources(
+  root: string,
+  validatorPath: string,
+  blind: boolean,
+  maxFiles = 12,
+  /** The Aiken project the validator belongs to (where aiken.toml is), relative to root. */
+  project = "on-chain",
+): SourceFile[] {
+  const onChain = join(root, project);
   const seen = new Set<string>();
   const files: SourceFile[] = [];
   const queue = [join(root, validatorPath)];
@@ -271,11 +278,15 @@ export async function research(input: {
   validatorFile: string;
   blind?: boolean;
   model?: string;
+  /** The Aiken project, relative to root (default on-chain). */
+  project?: string;
+  /** Read at most this many files (the validator plus its imports). */
+  maxFiles?: number;
 }): Promise<Research> {
   const { engine, root, validatorFile } = input;
   const blind = input.blind ?? false;
   const validator = validatorName(validatorFile);
-  const files = collectSources(root, validatorFile, blind);
+  const files = collectSources(root, validatorFile, blind, input.maxFiles ?? 12, input.project ?? "on-chain");
 
   const answer = await engine.ask({
     schema: ResearchOutput,

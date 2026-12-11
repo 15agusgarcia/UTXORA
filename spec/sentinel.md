@@ -456,3 +456,60 @@ What the run shows:
   generating several plans per hypothesis, would make a run more reliable.
 - **Token predicates are missing.** The check cannot yet say "the attacker
   received token T". Until it can, token thefts stay Inconclusive.
+
+## External repositories (Option A, step 1)
+
+`external.ts`, run with `just -f off-chain/Justfile sentinel-repo
+<https://github.com/owner/repo[/tree/ref[/path]]> [--engine …] [--model …]
+[--max N] [--allow-unlicensed]`. It researches the Aiken validators of a public
+repository. **Nothing is executed on a chain:** every hypothesis is reported as
+not executed.
+
+1. **URL.** Only `https://github.com/<owner>/<repo>`, optionally with
+   `/tree/<ref>[/<path>]`, parsed strictly: no other host, credentials, port,
+   `..`, or a ref starting with `-`. `just` quotes the URL for the shell.
+2. **Clone.** A shallow clone into `.sentinel/repos/` (git-ignored), with no
+   submodules, hooks disabled, and the `file` protocol refused. The code is
+   untrusted, so none of it runs. `aiken build` only compiles and fetches the
+   dependencies `aiken.toml` names; tests are not run. Walking the clone
+   never follows a symlink.
+3. **License.** Read from `LICENSE`/`COPYING`, or from `license` in
+   `aiken.toml`, and classified as permissive, copyleft, unknown or none.
+   Without a recognised license the repository is not analysed, unless
+   `--allow-unlicensed` is given after checking its terms.
+4. **Projects.** Every `aiken.toml` and the `.ak` files under its
+   `validators/` that hold a `validator` block. If there is no Aiken project,
+   the report names what the repository is written in (Plutarch, PlutusTx,
+   Helios, plu-ts, OpShin), which Sentinel does not analyse.
+5. **Build.** Fetches the dependencies, so the Researcher can follow imports
+   into them. A build that fails with the local Aiken is reported. Imports
+   still resolve if the dependencies were fetched.
+6. **Researcher.** Not blind (there are no answers to hide), up to `--max`
+   validators (default 10).
+7. **Report.** `reports/sentinel/external/<owner>__<repo>/{summary.json,
+   report.md, research/}`. Each hypothesis links to its lines at the
+   analysed commit.
+
+### Responsible use
+
+The output is unverified hypotheses about third-party, often live, protocols.
+`reports/sentinel/external/` is git-ignored so it is not published by
+accident. Before sharing any hypothesis, confirm it: by an executed attack on a
+devnet, or by a human review. If it holds, report it privately to the project
+(its security policy or bug bounty), not in public.
+
+### First try
+
+2026-12-11, `SundaeSwap-finance/sundae-contracts` at `be33466b`, Apache-2.0,
+`--max 3`, `claude-sonnet-5-5`. One Aiken project with 7 validators. The build
+failed with Aiken v1.1.24 on a type error in the repository's own tests, but
+the dependencies were fetched, so the imports resolved.
+
+The run found 3 hypotheses in 3 validators. Two limits showed:
+
+- **Context.** A validator stub that only documents types (`documentation.ak`,
+  which returns `True`) was reported with high confidence. The Researcher
+  doesn't know which validators are deployed.
+- **Relations.** `order.ak` delegates its checks to a stake script in another
+  file. The Researcher only follows `use` imports, not the relations between
+  validators, so it couldn't judge that logic, and said so.
