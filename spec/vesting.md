@@ -42,3 +42,27 @@ keep the pause on until `recovery_time` and let the locker cancel, taking funds
 that had already vested to the beneficiary. Freezing both avoids that: the
 beneficiary can still claim once unpaused. The locker may race that claim after
 `recovery_time`; unpausing well before it removes the risk.
+
+## Verification on Preprod
+
+Invariant 1 (the `Claim` case) was checked against the validator itself, not
+the frontend, with `just -f off-chain/Justfile paused-claim <beneficiary>`. The
+script builds the beneficiary's honest claim and evaluates it, without signing
+or submitting it. Instance: vesting script hash
+`1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04`, Settings policy
+`23326edceb0eeb50e4405b6c8fdabcf4de5368121ea2c966b767d29c` (`off-chain/settings.json`).
+
+On 2026-12-11, with the same position,
+`1b0b3a541409d992a5d05666153619958bc2f234dc490c441fc2b0ee5eeaeba8#0`:
+
+| Protocol | Result |
+|----------|--------|
+| Live (control) | The claim evaluates successfully. |
+| Paused | `PASS`: the claim fails evaluation in script `1368ee61…`, the vesting validator. |
+
+The pause was proposed in tx
+`e93539b7552bc9ed66d5350a9b479320fc4d414ccb01dd098bff5ccd9af1b5a3` and applied in
+tx `ee7cbf5879aa1f9c0e2bb6384dd9e35058ffeae1342b8fbe9c9a479ab98fc726`.
+
+Still unchecked on Preprod: `Cancel` while paused. That needs a position past its
+`recovery_time`. The Sentinel audit covers both cases on the devnet.
