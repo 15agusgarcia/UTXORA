@@ -1,5 +1,5 @@
 {
-  "executedAt": "2026-12-11T01:54:30.622Z",
+  "executedAt": "2026-12-11T02:43:58.956Z",
   "environment": "local Yaci devnet",
   "evaluator": "MeshJS local script evaluation (a Rejected attack is never submitted)",
   "results": [
@@ -9,16 +9,16 @@
       "variant": "vulnerable",
       "verdict": "Confirmed",
       "setupTxs": [
-        "b42fea463374e0f3b2ff46245688fb8812aa7360cc5e596d211e8900b215ce80",
-        "3584f36562b1e1a7b94edbcc44e3caf1b53682a2c7ef54db6e491fca5ea4c13e"
+        "9c45c3aedd825aae611281a0f7b1eb9af36c6ca50a2191119ba3a41d5656e455",
+        "a7da61ded4aac2c9c4b11a9d5270f63ec100ce00e5c5be93f4bc136c28c87aaf"
       ],
       "attackTxs": [
-        "936994803ad937f1744e8cfdccd7b027e923e7a570c61e5935dfcfe164df741a",
-        "f9d5e5a09a6a702e80fed5d813b4c969bffef67214ee42bd03ae2129dcb9c286"
+        "d05d9b2f0410fb1f64fa0d3bde24dfb1642fa6e35c96199fd0845b0b0a356b3d",
+        "a7d261e61046a240c9d6d6cd5f219b9ac3ecb1b1b1d59cd30099ba1fe46f922b"
       ],
       "expected": "A deposit cannot change the owner of the vault.",
       "observed": "The attacker rewrote the owner and then withdrew the 10 ADA the user had locked.",
-      "controlTx": "7a5e920dec5c0cde1223e549bdf4e13f331659131403d80227c69302a1755e05",
+      "controlTx": "3f4eb1bfc392db4e2f7225e7ac16847368e498ea5509e108a472942a45da0138",
       "scriptHash": "d893c1348e09d18793139dd46957c69576a1f7cca33f17fe7b29e2b1"
     },
     {
@@ -27,13 +27,13 @@
       "variant": "fixed",
       "verdict": "Rejected",
       "setupTxs": [
-        "ff961baae1d039c3044004947e4e2256c121b908264130829ad313ecd69fa858",
-        "a50048d67a35e7df3548124f0fa5f95ed8c104a0420362f01dd99d018c1326c8"
+        "4e7637487ee653af7293833d2cca0707a81fe7dd66919023d9d12494dec3db2f",
+        "b5009689aea0815a0a40c5c86fe9a987027b5562f80bcd97243ae33362d1454c"
       ],
       "attackTxs": [],
       "expected": "A deposit cannot change the owner of the vault.",
       "observed": "spend: script evaluation failed: Spend[1] failed: Error evaluated\nscript: 95086ecef593b4aa5365b6a3c4a132f78a98df086a6ab773f553f81e\nspent budget: { mem: 76435, steps: 34978641 }",
-      "controlTx": "a58d8e4d4e4d11c1d3bd2f6f81005a89ecb9874514ce1a610baf8e67f5767a97",
+      "controlTx": "966bd5c0c46810e8652af0f65407433e5ea79adbd9387ad9f7ae1c5c4a3b470c",
       "scriptHash": "95086ecef593b4aa5365b6a3c4a132f78a98df086a6ab773f553f81e"
     },
     {
@@ -42,19 +42,19 @@
       "variant": "vulnerable",
       "verdict": "Confirmed",
       "setupTxs": [
-        "cb79e686e8fcaf1fdd28571b0842267c8252559bf095e14bb78af02227c7e7aa",
-        "6bd79215845edab3eb728f716f5ae252067616a0450d472e520e4f33a89bfbdd",
-        "f863353d6952a00abc9872e42dc5bc5add92492a939e2296f564bedf8b115f46",
-        "5af27d52d01b84c3d21011848fa91a50b6241ef50248fa13842e10bbe735af9d",
-        "4250fdaf23d5a8bbbee9a85b2f7541fa25d986f25df7030548de8f5f4ef4d877"
+        "ef06cdb77b207537b90dcb1fd0a5ab9441330d392aa401ed0d237830f1451b73",
+        "2d3939c096b886990cd2471b1237a676fdbd5c4ce5e1af37f0a0ffa2684e83d7",
+        "e3e7ea6e9f039b2126942b6bbe41ba4b690dbcfffa3e7caf7d50bc97fbb318cb",
+        "7c923db3f6aabd1f3ac231b979364d39556ac3cfa1d2400d926e361b278401cf",
+        "55713f0bdda555b50c444985e6f422fd81b75a5af3ed897001b84e85bee1ac55"
       ],
       "attackTxs": [
-        "4005a28c737e61720fde233209b6b4c1ab955ba4bba9206faf8ae82601f44fcb"
+        "de262b852ef8b4076866b8f221ef25135c6493a409156831ef6a2a6676e0f766"
       ],
       "expected": "Nothing is released while the genuine config is paused.",
       "observed": "Genuine config still paused: true. Locked funds released: true.",
-      "controlTx": "25892f669650a75a6a3808f53d21b679d9ef399e4ed91eae5e275c7c5e6e81cf",
-      "scriptHash": "996efc64a90644be864c471f0892b42567b0f96e17157624710a60ff"
+      "controlTx": "ac3486130858daf4585ce105e76a289c06c436f7651a1a954d590bd6f2f2ea15",
+      "scriptHash": "152e68ad8a31991de03aa85b002eba8d3a163be8cfb210235bb35dbc"
     },
     {
       "id": "missing-utxo-auth",
@@ -62,17 +62,17 @@
       "variant": "fixed",
       "verdict": "Rejected",
       "setupTxs": [
-        "3afb2d301c3d3e903e4f9315e8b2bedadd78165c61d28b67e1e82430e05e6817",
-        "82b0fd0f2164bb997ef9bab810d6bcf8d7d008eb025073a3b0dfdaae3cb5d9f0",
-        "da6d63f3287c9899abfd78071681012232785c4ec56fe08cdbcd27ac6b787fe2",
-        "b49004c638c3abb8e1cb37610ca876a2372d09b821b674f412b783b01e77400a",
-        "10bb8f0a505ce68eda7f55c2ee51520fbad08a8ff121f46d8c7bd5fcebadc592"
+        "665788905d82b0dfce89d18b21dd066bfd060c67d044c255b354cc7ebb4e11cc",
+        "859453878132c574bcdb3e74e93f7ea5f50e45474c90aca70480070ebd85a67e",
+        "7fe9ff89d110749f795905ce599868feae4f71b4f4eb2b90811aa3026b677f63",
+        "9f971934ce19eca0313e3353d04999ffca08e27fff5e77f70111e689c5af1835",
+        "a1bb283313bb96d16e270a48dd0f832db1f168585b905b989818c2ad6b8fe442"
       ],
       "attackTxs": [],
       "expected": "Nothing is released while the genuine config is paused.",
-      "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 05a2b39d774f2d403144663c82def5059565118d3b949045838007dd\nspent budget: { mem: 32551, steps: 9389799 }",
-      "controlTx": "b8b131a270d7cbd305274e3d48cccfa3b0b58c9ab9a052e0c0dc468b14b79471",
-      "scriptHash": "05a2b39d774f2d403144663c82def5059565118d3b949045838007dd"
+      "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 60f0dc4d1cd85f257dc13a6a7d3c8378d1600b00f78927d78f81c2b6\nspent budget: { mem: 32551, steps: 9389799 }",
+      "controlTx": "4bd48941c4776c044cb24093649ec2621717bd06f3b4c64d5d32972a10c20f73",
+      "scriptHash": "60f0dc4d1cd85f257dc13a6a7d3c8378d1600b00f78927d78f81c2b6"
     },
     {
       "id": "double-satisfaction",
@@ -80,15 +80,15 @@
       "variant": "vulnerable",
       "verdict": "Confirmed",
       "setupTxs": [
-        "36b3a6d3db3246a2f0fb537d67aeba9ac53c886f0cd2a77cc9b9f652e50f343d",
-        "fbd5025291bce057026c581e0b791dde2a9e67206843c31431a32e757de68932"
+        "e47d679533bea6daa5843fedac1e8cba9493b75907d9365eb9ad3525dc6fd456",
+        "92ef9f3bd16c8ef7050c5e5a7308e9ddf919c67fcf75cc5bdbc70d6a021c38d8"
       ],
       "attackTxs": [
-        "78cbcb913e26d5ca92f24c94910fd0cb5f117cbef25fbece12e8fb739bfa30b7"
+        "f6c64372d92aa654562d62ca997614f1e6b1180342596638e2956768c1159216"
       ],
       "expected": "Each spent order is paid for separately.",
       "observed": "Orders spent: 2 of 2. Seller received 5000000 lovelace; two orders cost 10000000.",
-      "controlTx": "e2ef4b9edfb5e43b35bd1513b950f83820670650878abbecf5dac748274a0796",
+      "controlTx": "d7c5d500c518597689c825dc532c05ad1b1397805817b5bf333f6a52d0256706",
       "scriptHash": "46bbfc6d726df5e1858f95b9520957ee9b299cf53b766fc919da74f1"
     },
     {
@@ -97,13 +97,13 @@
       "variant": "fixed",
       "verdict": "Rejected",
       "setupTxs": [
-        "5aa0ac92f3397ce0b1b05f41c31a952e0a89a87419b6973daddadd2a3f851bb2",
-        "728c5a843f6d712fd68bf694b4cb5bc290b23aa9703f3581b25d756800f4691a"
+        "2de4288d66a942d1ae512a6f1bc7f2474bae36fbbb4c869931004116ea22fcf9",
+        "6306c15f8401874642cf3b5c508b64e7a2631b12efb15d7dd3074c174f1fb9a8"
       ],
       "attackTxs": [],
       "expected": "Each spent order is paid for separately.",
       "observed": "spend: script evaluation failed: Spend[1] failed: Error evaluated\nscript: 384a6a4e25e545167684bf90dbfd86de065be7547de1e7cbe11dab43\nspent budget: { mem: 49278, steps: 19272029 }",
-      "controlTx": "e9aac9236314ee82bbb43b548545b7a0e61c4cfee4b295fa5bda012c716b80bf",
+      "controlTx": "2aa27c7f4c8e8f01fa6d163f265d9090123353d8589d25862f5615dde3dc1e82",
       "scriptHash": "384a6a4e25e545167684bf90dbfd86de065be7547de1e7cbe11dab43"
     },
     {
@@ -112,15 +112,15 @@
       "variant": "vulnerable",
       "verdict": "Confirmed",
       "setupTxs": [
-        "744b969c343ef2be7c3ad69ca6b6f352fe7565c29e74fb9f4e1c1485243a15d6",
-        "d9dbdf91a06e7d4341128a3dea4b65eb83f08c9e54c1f6ed0a36527f341102dc"
+        "260abdf11031ed561da5a60494b3c50b6551715b906e2752fdf0ead1a9613512",
+        "695170d3d9d43d8fff4cbe3f2307655710085b35566a0b6508ccca6a8164d3ea"
       ],
       "attackTxs": [
-        "7cd7be2ea6908ed5a737a6a82c8de56cb2060437c2752d5e32615cdf7b183c9c"
+        "742bc8f28e85f834f326ffcd945acea0819b1419cbe394d81af8f2ffeabd6f47"
       ],
       "expected": "One transaction removes at most the limit (1 ADA) from the vault.",
       "observed": "Removed 101000000 lovelace in one transaction; the limit is 1000000.",
-      "controlTx": "46cbfa9f4ee76d30c895e10630fe523f9b1ec91b48499b81757c54232f55c62b",
+      "controlTx": "f7243bad815f30d2e9ba9bb188f888ab473246343380376ffecce3cdd6fb3b37",
       "scriptHash": "b98bc70a33b5f86c339dab7f809d175800c84501bcdf363e2ac9360d"
     },
     {
@@ -129,14 +129,104 @@
       "variant": "fixed",
       "verdict": "Rejected",
       "setupTxs": [
-        "05d3dd94cb3c40e708a8c59c128cac92f46f10e5f3eacc5f6757bcc6ccbdd63c",
-        "6ab07b5aafdcabfd78b41c1bb38f953fe9050c2434d6a324968309e9c194b77b"
+        "2ca338606c093e015eca40ea13dddd15c18e7df316c71cc516ac2d2e36e68990",
+        "e25cc096a1abb2dbe8f3c6dd906cdac6c94367c958181ae3873ab448a7da1c72"
       ],
       "attackTxs": [],
       "expected": "One transaction removes at most the limit (1 ADA) from the vault.",
       "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d\nspent budget: { mem: 49495, steps: 20120696 }",
-      "controlTx": "8fb351c2259aff47836b80bf616465d553e3259df5c7feabc3e585617bf09f29",
+      "controlTx": "02fe41f662d09686eba040c6f40e5b834c6e112934f6b82a495c0af223384377",
       "scriptHash": "76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d"
+    },
+    {
+      "variant": "utxora",
+      "id": "vesting-datum-hijacking",
+      "title": "Datum Hijacking: shorten the schedule on a claim",
+      "verdict": "Rejected",
+      "setupTxs": [
+        "5fe4e732fe9f379fd37cde8b195a793a99120f59abcfd9c6c7f1292c04345bbf",
+        "56e7b84e0f0cc7c795485ee1fad0fe2ac163e9efb3402f2ca5b4f0545aadf66f"
+      ],
+      "attackTxs": [],
+      "expected": "A claim never changes the datum of what stays locked.",
+      "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 2125f2c874aae2e100b4f8efa629a1ccda79a8f840095855266cc12a\nspent budget: { mem: 163338, steps: 67270404 }",
+      "controlTx": "c229aeab304abaa70c3309644de7e4260f2d85992a5e2640a7bf221ff7bf739c",
+      "scriptHash": "2125f2c874aae2e100b4f8efa629a1ccda79a8f840095855266cc12a"
+    },
+    {
+      "variant": "utxora",
+      "id": "vesting-forged-settings",
+      "title": "Missing UTxO Authentication: bypass the pause with a forged Settings",
+      "verdict": "Rejected",
+      "setupTxs": [
+        "0ce0ab291041bae64608e4de335e1482907a74f2b43bfa7f85c18b74c9bdd450",
+        "89bfd85440c0a9c3540f47d5b65de44bcfc020e5de1a0657192b50b4c0e948cd"
+      ],
+      "attackTxs": [],
+      "expected": "A Settings UTxO without the NFT is never accepted.",
+      "observed": "spend: script evaluation failed: Spend[0] failed: Builtin error: HeadList Apply(Force(Builtin(HeadList)), Const(List(Data,List()))), caused by java.util.NoSuchElementException: head of empty list\nscript: 628452bf4fe755d0cb524d731becdefe966732c70f8827d1d6e68701\nspent budget: { mem: 52145, steps: 16936932 }",
+      "controlTx": "f3c93502e7d79354055aca765795547741839e6ff87e178c0d943d8ec34497b5",
+      "scriptHash": "628452bf4fe755d0cb524d731becdefe966732c70f8827d1d6e68701"
+    },
+    {
+      "variant": "utxora",
+      "id": "vesting-double-satisfaction",
+      "title": "Double Satisfaction: one remainder for two positions",
+      "verdict": "Rejected",
+      "setupTxs": [
+        "e5f32fcf7d2f47d8afa0b7a66dd9e86640459040eb272ffa81783a359c7f291d",
+        "295e4aa44e49e1e7f170e580064a4812e069d237ce68f4294dd2f2408d54904b"
+      ],
+      "attackTxs": [],
+      "expected": "Each spent position keeps its own remainder.",
+      "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 2125f2c874aae2e100b4f8efa629a1ccda79a8f840095855266cc12a\nspent budget: { mem: 174922, steps: 75215329 }",
+      "controlTx": "bae9b82e08c398a44ae356afc60dfc855b4dd89546964fdf770620a9ec475593",
+      "scriptHash": "2125f2c874aae2e100b4f8efa629a1ccda79a8f840095855266cc12a"
+    },
+    {
+      "variant": "utxora",
+      "id": "vesting-unchecked-inputs",
+      "title": "Unchecked Inputs: drain a second position behind a small one",
+      "verdict": "Rejected",
+      "setupTxs": [
+        "565780ce244cf8693c38edd04855877a4e7302279da2825904437b0b89505d86",
+        "b9b2c03ef048b8e345e049060f22f645d95b485562ec1e1d0c69edfc06682b46"
+      ],
+      "attackTxs": [],
+      "expected": "A claim never removes more than what has vested.",
+      "observed": "spend: script evaluation failed: Spend[1] failed: Error evaluated\nscript: 2125f2c874aae2e100b4f8efa629a1ccda79a8f840095855266cc12a\nspent budget: { mem: 176016, steps: 76871371 }",
+      "controlTx": "25d7bcb13c1a9eb3bf306cfeecdecc02b2afa0b4cc279ad2a01adfc624de1107",
+      "scriptHash": "2125f2c874aae2e100b4f8efa629a1ccda79a8f840095855266cc12a"
+    },
+    {
+      "variant": "utxora",
+      "id": "vesting-claim-while-paused",
+      "title": "Claim while paused",
+      "verdict": "Rejected",
+      "setupTxs": [
+        "a2477efd7e6e410a017f8c3f1df3f40a33fafdacbef81374ed571291aa440c3f",
+        "6de5b3df225fe8da4ec1a5e759fe4e73ff6b817b4fba8865fbed936d6e89093c"
+      ],
+      "attackTxs": [],
+      "expected": "Nothing is claimed while the protocol is paused.",
+      "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 628452bf4fe755d0cb524d731becdefe966732c70f8827d1d6e68701\nspent budget: { mem: 77262, steps: 27401079 }",
+      "controlTx": "57424f25c29b0901bf931e488be6de6bd9e5e3a93466e781462c9cab58d10486",
+      "scriptHash": "628452bf4fe755d0cb524d731becdefe966732c70f8827d1d6e68701"
+    },
+    {
+      "variant": "utxora",
+      "id": "vesting-cancel-while-paused",
+      "title": "Cancel while paused",
+      "verdict": "Rejected",
+      "setupTxs": [
+        "428beacd08fe957dfd79a503906f61fe6e1ec4b5f06ed9304cac11738c9ff326",
+        "dbae037448ba4cb6f673484e68d296e5ac1abf5823b97d303fb002a3c241c855"
+      ],
+      "attackTxs": [],
+      "expected": "The locker cannot cancel while the protocol is paused.",
+      "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 628452bf4fe755d0cb524d731becdefe966732c70f8827d1d6e68701\nspent budget: { mem: 78164, steps: 27673461 }",
+      "controlTx": "7b0c2e90862ecf9e7171468034a24a79b3d8a93ea0c41eb0e494c405db4e0743",
+      "scriptHash": "628452bf4fe755d0cb524d731becdefe966732c70f8827d1d6e68701"
     }
   ]
 }

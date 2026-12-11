@@ -7,6 +7,7 @@ import { config as loadDotenv } from "dotenv";
 
 import { createLab, VARIANTS } from "./lab.js";
 import { SCENARIOS } from "./scenarios.js";
+import { auditVesting } from "./vesting-audit.js";
 
 for (const path of ["../.env", ".env.local", ".env"]) {
   if (existsSync(path)) loadDotenv({ path, override: false });
@@ -28,6 +29,12 @@ for (const scenario of SCENARIOS) {
     console.log(`${scenario.title} (${variant}): ${result.verdict}`);
     if (result.verdict !== "Confirmed") console.log(`  ${result.observed.split("\n")[0]}`);
   }
+}
+
+for (const result of await auditVesting(lab)) {
+  results.push({ variant: "utxora", ...result });
+  console.log(`Vesting, ${result.title}: ${result.verdict}`);
+  if (result.verdict !== "Rejected") console.log(`  ${result.observed.split("\n")[0]}`);
 }
 
 mkdirSync("../reports/sentinel", { recursive: true });

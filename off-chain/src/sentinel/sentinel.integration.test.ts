@@ -9,6 +9,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { hasBundledBlueprint } from "../contract.js";
 import { createLab, type Lab } from "./lab.js";
 import { SCENARIOS } from "./scenarios.js";
+import { auditVesting } from "./vesting-audit.js";
 
 for (const path of ["../.env", ".env.local", ".env"]) {
   if (existsSync(path)) loadDotenv({ path, override: false });
@@ -35,4 +36,10 @@ const canRun = indexerUrl !== "" && hasBundledBlueprint();
       expect(result.verdict, result.observed).toBe("Rejected");
     }, 600_000);
   }
+
+  it("pausable vesting: every attack is rejected", async () => {
+    for (const result of await auditVesting(lab)) {
+      expect(result.verdict, `${result.title}: ${result.observed}`).toBe("Rejected");
+    }
+  }, 600_000);
 });
