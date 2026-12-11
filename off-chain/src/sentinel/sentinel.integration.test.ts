@@ -7,7 +7,9 @@ import { config as loadDotenv } from "dotenv";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { hasBundledBlueprint } from "../contract.js";
+import { executePlan } from "./executor.js";
 import { createLab, type Lab } from "./lab.js";
+import { DATUM_HIJACKING_PLAN } from "./reference-plans.js";
 import { SCENARIOS } from "./scenarios.js";
 import { auditVesting } from "./vesting-audit.js";
 
@@ -24,6 +26,13 @@ const canRun = indexerUrl !== "" && hasBundledBlueprint();
   beforeAll(async () => {
     lab = await createLab(indexerUrl, adminUrl);
   }, 180_000);
+
+  it("a reference attack plan: confirmed when vulnerable, rejected when fixed", async () => {
+    const vulnerable = await executePlan(lab, "vulnerable", "datum_hijacking", DATUM_HIJACKING_PLAN);
+    expect(vulnerable.verdict, vulnerable.observed).toBe("Confirmed");
+    const fixed = await executePlan(lab, "fixed", "datum_hijacking", DATUM_HIJACKING_PLAN);
+    expect(fixed.verdict, fixed.observed).toBe("Rejected");
+  }, 300_000);
 
   for (const scenario of SCENARIOS) {
     it(`${scenario.title}: confirmed against the vulnerable validator`, async () => {

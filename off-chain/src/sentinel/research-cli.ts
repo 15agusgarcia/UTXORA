@@ -22,7 +22,8 @@ import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
 
 import { summarize } from "./research-eval.js";
-import { apiEngine, claudeCodeEngine, research, RESEARCHER_MODEL, type Research } from "./researcher.js";
+import { engineFromName } from "./engine.js";
+import { research, RESEARCHER_MODEL, type Research } from "./researcher.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const OUT = join(ROOT, "reports/sentinel/research");
@@ -35,7 +36,7 @@ const option = (name: string) => {
   args.splice(i, 2);
   return value;
 };
-const engineName = option("--engine") ?? (process.env.ANTHROPIC_API_KEY ? "api" : "claude-code");
+const engineName = option("--engine");
 const model = option("--model");
 const evalMode = args.includes("--eval");
 const blind = evalMode || args.includes("--blind");
@@ -53,11 +54,7 @@ if (targets.length === 0) {
   process.exit(2);
 }
 
-if (engineName !== "api" && engineName !== "claude-code") {
-  console.error(`unknown engine "${engineName}": use api or claude-code`);
-  process.exit(2);
-}
-const engine = engineName === "api" ? apiEngine(new Anthropic()) : claudeCodeEngine();
+const engine = await engineFromName(engineName);
 console.log(`Engine: ${engine.name}, model ${model ?? RESEARCHER_MODEL}`);
 mkdirSync(OUT, { recursive: true });
 

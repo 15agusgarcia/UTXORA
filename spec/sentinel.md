@@ -185,3 +185,90 @@ hold up. The vault's `Deposit` is also open to double satisfaction (one
 output can cover two vaults spent together) and drops native tokens (only
 lovelace is compared). These are weaknesses the catalog did not list. They
 are candidates for new attacks, not findings until executed.
+
+## Agent 2: the Attack Generator, and Agent 3 for its plans
+
+`generator.ts` turns one `Hypothesis` into one or two **attack plans**
+(`attack-plan.ts`). It sees the hypothesis and the same sources the Researcher
+saw, blind when the research was blind. `executor.ts` is the Transaction
+Builder for plans. It is deterministic: no model runs there. It builds the
+transactions on the lab devnet and hands them to the lab's `verify`, so the
+verdict rules are the ones every lab attack follows. Run with
+`just -f off-chain/Justfile attack [--engine …] [--model …] [--execute]`, or
+`attack --saved --execute` to rerun saved plans. Plans go to
+`reports/sentinel/attacks/`, and execution results to `attacks/results.json`.
+
+### The plan
+
+A plan is data, never code:
+
+- actors `user`, `attacker`, `admin`, one target `script`, and tokens of a
+  one-signature policy that only `admin` mints;
+- transactions in three phases, `control` (the honest use, which must be
+  accepted), `setup`, and `attack`, with outputs referred to by label;
+- Plutus data in a small expression language: `con<N>(…)`, `int`, `bytes`,
+  `list`, `true`/`false`, `some`/`none`, `keyHash(actor)`, `outRef(o)`,
+  `policyId(t)`, `assetName(t)`;
+- a check of fixed predicates: `spent` outputs, `netOutOfScript` (lovelace the
+  attack takes out of the script), and `paidTo` (an actor paid less than an
+  amount). At least one value predicate is required.
+
+`validatePlan` rejects, before anything is built:
+
+- an attack transaction not paid and signed by the attacker;
+- any signer other than the payer;
+- spending another wallet's output, or an output not created yet;
+- a script spend without a redeemer;
+- minting by anyone but admin;
+- unknown names and bare or invented values.
+
+A plan that fails goes back to the model once with the problems. One that
+still fails is kept, with its problems, and never executed.
+
+### Refusals on the Claude Code engine
+
+A model can decline a security request. The Claude Code engine then retries
+on the model the API's server-side fallback would use (`claude-sonnet-5-5` →
+`claude-sonnet-5`, `claude-opus-5-5` → `claude-opus-4-8`) and records which
+model declined. A second decline fails the run.
+
+### First run
+
+2026-12-11, `claude-code` engine, `claude-sonnet-5-5`, from the 8 blind
+hypotheses of the first Researcher evaluation. Every plan ran against the
+vulnerable validator and its fixed version. One generation was declined by
+Sonnet 5.5 and answered by `claude-sonnet-5`.
+
+| Hypothesis | Vulnerable | Fixed |
+|---|---|---|
+| Datum hijacking in the vault (catalog) | Confirmed | Rejected |
+| Double satisfaction in the sale (catalog) | Confirmed | Execution Error, see below |
+| Missing UTxO authentication (catalog) | Confirmed | Rejected |
+| Unchecked inputs in the allowance (catalog) | Confirmed | Rejected |
+| **Double satisfaction in the vault's Deposit (new)** | **Confirmed** | **Rejected** |
+| Double satisfaction in the allowance | Confirmed | Rejected |
+| Native tokens dropped on the vault's Deposit | Rejected | Rejected |
+| Datum hijacking in the allowance (two plans) | Rejected | Rejected |
+
+Read with care:
+
+- **The new vault finding is real.** Two 10 ADA vaults spent by `Deposit` with
+  a single 10 ADA output back: the attacker keeps 10 ADA. The fixed vault
+  rejects it. Nobody gave the system this attack.
+- **Allowance, double satisfaction:** the theft is real (18 ADA taken where
+  two inputs allow 16), but the plan's threshold (15 ADA) is one an honest use
+  also reaches. It is the catalog's unchecked-inputs flaw again.
+- **Sale, fixed:** the fixed sale requires each payment to name its order in
+  the datum. The plan's honest control doesn't, so the control fails and the
+  run proves nothing, which is why it is an Execution Error and not a
+  rejection.
+- **Tokens dropped:** the plan spent with `Withdraw` (`con1()`) instead of
+  `Deposit` (`con0()`), so it was rejected for the owner's missing signature.
+  A Rejected generated plan does not refute its hypothesis; this one is still
+  open.
+
+Known limits:
+
+- The check's thresholds come from the model. Nothing yet proves an honest use
+  can't reach them; that is a job for the Security Verifier.
+- Only the lab validators are executed: one script, no addresses in data.

@@ -102,3 +102,10 @@ research +args: _install
 # Measure the Researcher on the lab: the 8 validators, blind, scored against the catalog.
 research-eval *args: _install
     npx tsx src/sentinel/research-cli.ts --eval {{args}}
+
+# Agent 2, the Attack Generator: turn the Researcher's hypotheses into attack
+# plans; --execute runs them on the devnet against the vulnerable and fixed lab
+# validators. e.g. just attack --engine claude-code --model claude-sonnet-5-5 --execute
+attack *args: _install
+    @npm run --silent bundle-blueprint
+    npx tsx src/sentinel/attack-cli.ts {{args}}

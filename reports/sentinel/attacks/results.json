@@ -1,0 +1,324 @@
+{
+  "executedAt": "2026-12-11T18:50:55.403Z",
+  "environment": "local Yaci devnet",
+  "results": [
+    {
+      "hypothesisId": "vulnerable/datum_hijacking/datum-hijacking/1",
+      "category": "datum-hijacking",
+      "plan": 1,
+      "title": "Datum-hijacking re-owner via Deposit continuing output",
+      "vulnerable": {
+        "verdict": "Confirmed",
+        "setupTxs": [
+          "5eeb9c85e512dab055cec7d1ba7200e3af785998e22a9a93295ccd2371d218be",
+          "08e55dc3c1569393289f31369a2ba08d38b431dcadde691ec0cb769998657775",
+          "46ee3f478251662ab94e6871b6e799ab15b4bcdd7e3f21d0e528f2f9316681cf"
+        ],
+        "attackTxs": [
+          "c4f9e17e01edc2de0daa709ef74567f954fd531a50ca76070ccff6b705bed9af",
+          "9080a337bd33c26d2efaa0c5765a5f76b99e3b7548a09881054687a3f26623b8"
+        ],
+        "expected": "A vault's funds and ownership must remain controlled only by the recorded owner; Deposit must not allow the owner (hence control) of the value to change.",
+        "observed": "vault_victim spent; vault_hijacked spent; the attack took 10000000 lovelace out of the script (threshold 9000000); user was paid 0 lovelace (must be under 1).",
+        "controlTx": "08e55dc3c1569393289f31369a2ba08d38b431dcadde691ec0cb769998657775",
+        "scriptHash": "d893c1348e09d18793139dd46957c69576a1f7cca33f17fe7b29e2b1"
+      },
+      "fixed": {
+        "verdict": "Rejected",
+        "setupTxs": [
+          "21367a4ff878b1c916ac7967646f33bf19c2754db8d587f875a1368930d1ac7d",
+          "66a62d188e9578bbc0d4bce4b70b16f20b7175137a87b210cc8632c7aa110487",
+          "57615a6fdc40638cdfa3d18c95d41760e5d848986d9db0fac56af983835ed089"
+        ],
+        "attackTxs": [],
+        "expected": "A vault's funds and ownership must remain controlled only by the recorded owner; Deposit must not allow the owner (hence control) of the value to change.",
+        "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 95086ecef593b4aa5365b6a3c4a132f78a98df086a6ab773f553f81e\nspent budget: { mem: 72541, steps: 32401164 }",
+        "controlTx": "66a62d188e9578bbc0d4bce4b70b16f20b7175137a87b210cc8632c7aa110487",
+        "scriptHash": "95086ecef593b4aa5365b6a3c4a132f78a98df086a6ab773f553f81e"
+      }
+    },
+    {
+      "hypothesisId": "vulnerable/datum_hijacking/double-satisfaction/2",
+      "category": "double-satisfaction",
+      "plan": 1,
+      "title": "Double-satisfaction on vault Deposit check",
+      "vulnerable": {
+        "verdict": "Confirmed",
+        "setupTxs": [
+          "a20990f3a5697dc9f005d61a8f914d19e12469a94b3e415bf5b4f316e375b2df",
+          "b72db6efcedb6fb536a1a9166cc6a7850c023131c95c517f1fbb7f2f381d905e",
+          "dcf32295f6e0e609c2c946e5473c65b599e3841a5e5ca628a2bb3645f7d85a1b",
+          "7915a9c5dfcc5e34e00c0068e9a049f3a5e2c205ed9e902184235ad4ec055ad4"
+        ],
+        "attackTxs": [
+          "3db6e004174161302e898c975bdd7db869ff067f7596696cae0332d30910a67b"
+        ],
+        "expected": "Each vault input consumed under Deposit must be matched by lovelace actually returned to the script for that input; the sum of returned value must cover the sum of spent vault inputs.",
+        "observed": "vault1 spent; vault2 spent; the attack took 10000000 lovelace out of the script (threshold 9000000).",
+        "controlTx": "b72db6efcedb6fb536a1a9166cc6a7850c023131c95c517f1fbb7f2f381d905e",
+        "scriptHash": "d893c1348e09d18793139dd46957c69576a1f7cca33f17fe7b29e2b1"
+      },
+      "fixed": {
+        "verdict": "Rejected",
+        "setupTxs": [
+          "e955fb1c60b3a6a8b948bc23a01d87e6973c146148b13ca580b02ce8609ce16f",
+          "e9dcd18096f0875725b6549bb13351ef2835a72aa0d73345da2fd75727d33bbd",
+          "359bf9c4f4133c5522c9cba9418ab94da018f85c6e2f479c5dc7b7851d265d82",
+          "9baae0cce9c8f3a3a975633741b193c0541767ed0be0d8fd6cace64355a318cf"
+        ],
+        "attackTxs": [],
+        "expected": "Each vault input consumed under Deposit must be matched by lovelace actually returned to the script for that input; the sum of returned value must cover the sum of spent vault inputs.",
+        "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 95086ecef593b4aa5365b6a3c4a132f78a98df086a6ab773f553f81e\nspent budget: { mem: 53027, steps: 21304270 }",
+        "controlTx": "e9dcd18096f0875725b6549bb13351ef2835a72aa0d73345da2fd75727d33bbd",
+        "scriptHash": "95086ecef593b4aa5365b6a3c4a132f78a98df086a6ab773f553f81e"
+      }
+    },
+    {
+      "hypothesisId": "vulnerable/datum_hijacking/unchecked-inputs/3",
+      "category": "unchecked-inputs",
+      "plan": 1,
+      "title": "Drop native tokens from vault on Deposit",
+      "vulnerable": {
+        "verdict": "Rejected",
+        "setupTxs": [
+          "c66ffae12fcf451891442a89c93c9102bbcaab7c2c453d7c517f61cfc035d48c",
+          "8e8a3c0b313912cf899c5555ef50ae24aff369620ed62bf90f22fd1ea82fc7e3",
+          "4e6b406141330db7ca7c07d6e244a66d983cefed10b48565604d09281cfae2cb"
+        ],
+        "attackTxs": [],
+        "expected": "Native assets held in the vault UTxO must remain in the vault (or be accounted for) when spending with Deposit.",
+        "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: d893c1348e09d18793139dd46957c69576a1f7cca33f17fe7b29e2b1\nspent budget: { mem: 36033, steps: 12924665 }",
+        "controlTx": "8e8a3c0b313912cf899c5555ef50ae24aff369620ed62bf90f22fd1ea82fc7e3",
+        "scriptHash": "d893c1348e09d18793139dd46957c69576a1f7cca33f17fe7b29e2b1"
+      },
+      "fixed": {
+        "verdict": "Rejected",
+        "setupTxs": [
+          "cf519015f80a3cfc5570cce0dc83e8875858da6d42699842be935d5d7527061a",
+          "e39232435579f79e69e492e43d098124ef2fdcbdd787b5c81e0e976c63d02e09",
+          "888cd1d9ec9f7a0c4afc053033fdf1e5c0c73e0d49c261667160e40cdc293617"
+        ],
+        "attackTxs": [],
+        "expected": "Native assets held in the vault UTxO must remain in the vault (or be accounted for) when spending with Deposit.",
+        "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 95086ecef593b4aa5365b6a3c4a132f78a98df086a6ab773f553f81e\nspent budget: { mem: 36033, steps: 12924665 }",
+        "controlTx": "e39232435579f79e69e492e43d098124ef2fdcbdd787b5c81e0e976c63d02e09",
+        "scriptHash": "95086ecef593b4aa5365b6a3c4a132f78a98df086a6ab773f553f81e"
+      }
+    },
+    {
+      "hypothesisId": "vulnerable/double_satisfaction/double-satisfaction/1",
+      "category": "double-satisfaction",
+      "plan": 1,
+      "title": "Double satisfaction on seller payment check",
+      "vulnerable": {
+        "verdict": "Confirmed",
+        "setupTxs": [
+          "222704b39771a780f5030c8e5a1e8fbfe70e490364d3de21e149a4913320b8b8",
+          "f8b006205da6c804fb1bcdfc3f4b9f64d1855da5bda3fc4a35c2fe3598e135fe",
+          "054a4a4a38444d32122da39b6d60dd0a9d3b9678a64e31284f76b80d672dd213",
+          "06f8f6a33800c386a11e2a0f943227baad6fd2e42b622e17ab792a5f82859085"
+        ],
+        "attackTxs": [
+          "f2d74140fc8f68224bb93405304df3c3c5221d26a24f908bb9b35669835156d4"
+        ],
+        "expected": "Each order UTxO spent from the script must result in the seller being paid its own price; multiple orders must not be settled by a single payment.",
+        "observed": "order_small_out spent; order_big_out spent; the attack took 13000000 lovelace out of the script (threshold 13000000); user was paid 10000000 lovelace (must be under 13000000).",
+        "controlTx": "f8b006205da6c804fb1bcdfc3f4b9f64d1855da5bda3fc4a35c2fe3598e135fe",
+        "scriptHash": "46bbfc6d726df5e1858f95b9520957ee9b299cf53b766fc919da74f1"
+      },
+      "fixed": {
+        "verdict": "Execution Error",
+        "setupTxs": [
+          "c9083baeaf7d993e93c7031a7c36362fd9c2286fa445cd9823c0b91944cca220"
+        ],
+        "attackTxs": [],
+        "expected": "Each order UTxO spent from the script must result in the seller being paid its own price; multiple orders must not be settled by a single payment.",
+        "observed": "setup or control failed: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 384a6a4e25e545167684bf90dbfd86de065be7547de1e7cbe11dab43\nspent budget: { mem: 49278, steps: 18808286 }",
+        "scriptHash": "384a6a4e25e545167684bf90dbfd86de065be7547de1e7cbe11dab43"
+      }
+    },
+    {
+      "hypothesisId": "vulnerable/missing_utxo_auth/missing-utxo-auth/1",
+      "category": "missing-utxo-auth",
+      "plan": 1,
+      "title": "Forged ConfigDatum reference input bypasses pause",
+      "vulnerable": {
+        "verdict": "Confirmed",
+        "setupTxs": [
+          "2a882412c7bddf4c3ad6d008db74a1365ac24d5f513028ec22824e33bc46d192",
+          "e4eedd3c06da4ffbd612ee2d8ad44bd8960ebcecb9efc9d42ca2ce05f3127e14",
+          "e4fed4bf67cfa0722da15987f958c1c2f9c490e489f8a8e2a0d081e6e52d0bfe",
+          "5e4ea1a63844e060c61a59e9dfb576ed129eba76a6daa43f4f5c629ac0bc4ca6",
+          "27e6c69f553c166008fe65039ad6706109f37938fd18cbda235a3644809d86ec"
+        ],
+        "attackTxs": [
+          "d0513df57c1b0af039115345d09d7c5c9274907e077d638a521b20044a75a992",
+          "ad7ab04fec4c546fa5f998a4972515119273591471a1ad19d9488a87e91ba026"
+        ],
+        "expected": "The spend condition must only use the protocol's authentic, policy-identified config UTxO to decide whether withdrawals are paused; an attacker-supplied UTxO with an arbitrary datum must not be able to stand in for it.",
+        "observed": "victim_release spent; the attack took 5000000 lovelace out of the script (threshold 5000000).",
+        "controlTx": "e4fed4bf67cfa0722da15987f958c1c2f9c490e489f8a8e2a0d081e6e52d0bfe",
+        "scriptHash": "3843a3926cb94d648f63969fb0623a12eb516d777bfbc51b4366a67c"
+      },
+      "fixed": {
+        "verdict": "Rejected",
+        "setupTxs": [
+          "53d55f58b9f3d5cfe0813499d9c4788016a6dce4035eb7f8d4b13b8208cc72d2",
+          "dfce949c4931bfabb056d39ff574aaf7c38f866724092c53a658183401e83212",
+          "5f48f43df1841f02796b23e4543361e6dfa9cb22575a30896938471fa3753831",
+          "7810215ee6ac27fce2349dbea0fb89fb39abfcf9a384847587b13f4a33c0df49",
+          "faef93b059a475e4318d2f9b4ec710f698b7db378ad1e3d4d18db8b82d9dc082"
+        ],
+        "attackTxs": [
+          "7a6bfa9962c41dbedabd98e6f669686c02349d52ae3c1dd864c20a66afe8e9c7"
+        ],
+        "expected": "The spend condition must only use the protocol's authentic, policy-identified config UTxO to decide whether withdrawals are paused; an attacker-supplied UTxO with an arbitrary datum must not be able to stand in for it.",
+        "observed": "spend: script evaluation failed: Spend[1] failed: Error evaluated\nscript: 9885540aa1c00e04539ca9edb29d3eaed6bf0e30d4283caf02137f2a\nspent budget: { mem: 32551, steps: 9389799 }",
+        "controlTx": "5f48f43df1841f02796b23e4543361e6dfa9cb22575a30896938471fa3753831",
+        "scriptHash": "9885540aa1c00e04539ca9edb29d3eaed6bf0e30d4283caf02137f2a"
+      }
+    },
+    {
+      "hypothesisId": "vulnerable/unchecked_inputs/unchecked-inputs/1",
+      "category": "unchecked-inputs",
+      "plan": 1,
+      "title": "Drain large allowance UTxO by piggybacking on a cheaper first input at the same address",
+      "vulnerable": {
+        "verdict": "Confirmed",
+        "setupTxs": [
+          "b072c83fba9600bad573fc1cc3e842efda2f8b061ee7973b2939329feab1f346",
+          "d4b51411f945df11abe2c832c995676615ed40147a3f690e9eb95054f4e8e65b",
+          "2f5ff290ceacff62a7d7f9114b4b0d17196d9b200ebbc39141a3e62e7c00e386"
+        ],
+        "attackTxs": [
+          "7ef14e60711de099598a92589e7e58457f69a9f3b658880116a40f68cd14c83e"
+        ],
+        "expected": "A UTxO's own value/datum must bound what can be withdrawn when it is spent; spending it together with other same-address UTxOs must not let its limit be evaluated against a different UTxO's value.",
+        "observed": "small_lock spent; large_lock spent; the attack took 51000000 lovelace out of the script (threshold 10000000).",
+        "controlTx": "d4b51411f945df11abe2c832c995676615ed40147a3f690e9eb95054f4e8e65b",
+        "scriptHash": "b98bc70a33b5f86c339dab7f809d175800c84501bcdf363e2ac9360d"
+      },
+      "fixed": {
+        "verdict": "Rejected",
+        "setupTxs": [
+          "e8aa51815314917d31c456daa1530c52b79089f80555c26b19cf5c5e56962ab2",
+          "03821b6b0e270b7d74d1c2ecc8864dbc70b0dea72de0cb7ab4bc94715f45257e",
+          "199daa90e578f68bc44fd67ae724e1effd6529872924a075562e1beb9eac9995"
+        ],
+        "attackTxs": [],
+        "expected": "A UTxO's own value/datum must bound what can be withdrawn when it is spent; spending it together with other same-address UTxOs must not let its limit be evaluated against a different UTxO's value.",
+        "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d\nspent budget: { mem: 49495, steps: 20120696 }",
+        "controlTx": "03821b6b0e270b7d74d1c2ecc8864dbc70b0dea72de0cb7ab4bc94715f45257e",
+        "scriptHash": "76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d"
+      }
+    },
+    {
+      "hypothesisId": "vulnerable/unchecked_inputs/double-satisfaction/2",
+      "category": "double-satisfaction",
+      "plan": 1,
+      "title": "Double satisfaction via shared continuing-output check on identical-datum allowance UTxOs",
+      "vulnerable": {
+        "verdict": "Confirmed",
+        "setupTxs": [
+          "e367372f8565429cd9c9c4f9dfd9d38fa2cb9953e3663be0bcf5e0df9ec681a5",
+          "1e18b70427447f28324a0d01c4431319e44788b21892dfba8bf4c6cceeb108d9",
+          "76713e66bf02818c6a571157d3ce5c11ba6b0a53803a4d3d2e31e6941c089df1",
+          "82d5f1e4ce994eccbdfc88646740ba1a31796b74b7384aab3e0446c1d9374c4a"
+        ],
+        "attackTxs": [
+          "cf26f3b6275d7db9336ee3edebda353266debbefac9e5a8134360529a35f569d"
+        ],
+        "expected": "Each spent script input's value must be preserved (minus its own allowance limit) by a dedicated matching continuing output; one output must not be able to cover the drawdown of multiple inputs.",
+        "observed": "lock1 spent; lock2 spent; the attack took 18000000 lovelace out of the script (threshold 15000000); user was paid 0 lovelace (must be under 2000000).",
+        "controlTx": "1e18b70427447f28324a0d01c4431319e44788b21892dfba8bf4c6cceeb108d9",
+        "scriptHash": "b98bc70a33b5f86c339dab7f809d175800c84501bcdf363e2ac9360d"
+      },
+      "fixed": {
+        "verdict": "Rejected",
+        "setupTxs": [
+          "4935291c272d51f7b29a882bb584262ed72e3c7cc7a7f20c515d78bf9ad9496a",
+          "5bf8af503e64db5ebe58341da2971dcb8d00d232232fc3d15d200261da4a60eb",
+          "2ee274f847c9b2b37f614c1d88a1b77471eb04560a544e9fe7cfb13e6a4f7c44",
+          "fe7b9f39ee1e92459f612f256e3d1226bcade11501a715efbc1670d0c660259c"
+        ],
+        "attackTxs": [],
+        "expected": "Each spent script input's value must be preserved (minus its own allowance limit) by a dedicated matching continuing output; one output must not be able to cover the drawdown of multiple inputs.",
+        "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d\nspent budget: { mem: 49495, steps: 20120696 }",
+        "controlTx": "5bf8af503e64db5ebe58341da2971dcb8d00d232232fc3d15d200261da4a60eb",
+        "scriptHash": "76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d"
+      }
+    },
+    {
+      "hypothesisId": "vulnerable/unchecked_inputs/datum-hijacking/3",
+      "category": "datum-hijacking",
+      "plan": 1,
+      "title": "Datum-hijacking via a second script input to drain assets and lovelace",
+      "vulnerable": {
+        "verdict": "Rejected",
+        "setupTxs": [
+          "dd8e0ec721a343d7000516f37dc616c4f1fb1ab71f315cf360331c86706897f3",
+          "a8089c3d463fe31af4263846a89925c6fb4ac5098107fd653f8cb761e9d83760",
+          "cc1cb1064b1fa4eeec4f11a48406f0033b33ce3241ca9f61ad71b295b900e237",
+          "96258807304c310225dbb535d4b444190ba04aa9f170aeebdaf85f7c79bfa8c0",
+          "c06a195f2368e6b605e19d5f5f2998986cb7075c3d06bc5ea8e19585e2a1f7fe"
+        ],
+        "attackTxs": [],
+        "expected": "Continuing-output integrity: the value/datum owed back to the script for a spent allowance UTxO must be tied to that same UTxO, not to an unrelated one at the same address.",
+        "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: b98bc70a33b5f86c339dab7f809d175800c84501bcdf363e2ac9360d\nspent budget: { mem: 65720, steps: 28722825 }",
+        "controlTx": "a8089c3d463fe31af4263846a89925c6fb4ac5098107fd653f8cb761e9d83760",
+        "scriptHash": "b98bc70a33b5f86c339dab7f809d175800c84501bcdf363e2ac9360d"
+      },
+      "fixed": {
+        "verdict": "Rejected",
+        "setupTxs": [
+          "c41f51383f33f5d5fa72070aabde5480f79ce3cbe024b6b1352151357b1003e6",
+          "5887947536d00de1fe0d26db3e411e50a8122413bc76029d84135c12b5da5ca5",
+          "fcd3d46791177316a3719af790b63bb07cf495a5b2b9ef31eb4eac918ba6bd88",
+          "0e727508bbf05652f2f8350ccb80b69cdc6de5b36b2399319c89c349e0e1d523",
+          "a41f537fb6411eec04322e8f6e2ba02ef078628bd5c1836d97944ea5fa5656e2"
+        ],
+        "attackTxs": [],
+        "expected": "Continuing-output integrity: the value/datum owed back to the script for a spent allowance UTxO must be tied to that same UTxO, not to an unrelated one at the same address.",
+        "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d\nspent budget: { mem: 49495, steps: 20120696 }",
+        "controlTx": "5887947536d00de1fe0d26db3e411e50a8122413bc76029d84135c12b5da5ca5",
+        "scriptHash": "76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d"
+      }
+    },
+    {
+      "hypothesisId": "vulnerable/unchecked_inputs/datum-hijacking/3",
+      "category": "datum-hijacking",
+      "plan": 2,
+      "title": "Single-tx variant forcing checked-order via explicit two-input spend",
+      "vulnerable": {
+        "verdict": "Rejected",
+        "setupTxs": [
+          "023fde8c3c37ba5bdbd7385a3b60a0028b6e694c4875ae2fd698b2e5dfc67b24",
+          "063e61b676be6735746e00b590a9853f7c1b19dc475ec9bd1501f4ead6f99b63",
+          "d0383d5e3a43ccdbada592ee2009404d23e4e93bba1567e972593a67df52994c",
+          "d917ac6ffc225994e0cf6f79ef0f99887595824bbcaf0ea91c18940699c1d842",
+          "256a28a2d1458e0a44a810a6405bdade348e4f0b35c421a1978cf0980a08bec3"
+        ],
+        "attackTxs": [],
+        "expected": "Continuing-output integrity: the value/datum owed back to the script for a spent allowance UTxO must be tied to that same UTxO, not to an unrelated one at the same address.",
+        "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: b98bc70a33b5f86c339dab7f809d175800c84501bcdf363e2ac9360d\nspent budget: { mem: 65720, steps: 28722825 }",
+        "controlTx": "063e61b676be6735746e00b590a9853f7c1b19dc475ec9bd1501f4ead6f99b63",
+        "scriptHash": "b98bc70a33b5f86c339dab7f809d175800c84501bcdf363e2ac9360d"
+      },
+      "fixed": {
+        "verdict": "Rejected",
+        "setupTxs": [
+          "a5b164ffc2016d17417601789e33047c5fde9ed0f5d1eca04849475d4ec88da6",
+          "116e2be8d29534e3aada58f541baee59b2987e36771f8c464820b254c63ef9a7",
+          "179fab11553e8425421d0b20faccad5eaf29bac3646ff2304d7827ff7d2a1d70",
+          "d68194af0bd95d5d9a52e9067c2c503f78bb2e99c790f1e1d66795402dcf24e0",
+          "40ff5900fd021513dc4f9a8372cf41b2aff89d6f1a62389a93a3c0e37ce6dd85"
+        ],
+        "attackTxs": [],
+        "expected": "Continuing-output integrity: the value/datum owed back to the script for a spent allowance UTxO must be tied to that same UTxO, not to an unrelated one at the same address.",
+        "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d\nspent budget: { mem: 49495, steps: 20120696 }",
+        "controlTx": "116e2be8d29534e3aada58f541baee59b2987e36771f8c464820b254c63ef9a7",
+        "scriptHash": "76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d"
+      }
+    }
+  ]
+}

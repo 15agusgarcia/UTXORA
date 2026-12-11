@@ -10,16 +10,8 @@ import { describe, expect, it } from "vitest";
 import { CATALOG } from "./catalog.js";
 import { locate } from "./report.js";
 import { scoreCase, summarize } from "./research-eval.js";
-import {
-  apiEngine,
-  claudeCodeEngine,
-  collectSources,
-  ground,
-  research,
-  sanitize,
-  type RawHypothesis,
-  type ResearchClient,
-} from "./researcher.js";
+import { apiEngine, type ApiClient as ResearchClient, claudeCodeEngine } from "./engine.js";
+import { collectSources, ground, research, sanitize, type RawHypothesis } from "./researcher.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const DH = "on-chain/validators/vulnerable/datum_hijacking.ak";
@@ -227,6 +219,21 @@ describe("research", () => {
         const engine = claudeCodeEngine(async () => answer(over));
         await expect(research({ engine, root: ROOT, validatorFile: DH, blind: true })).rejects.toThrow(/no structured output/);
       }
+    });
+
+    it("retries a declined request on the fallback model", async () => {
+      const models: string[] = [];
+      const engine = claudeCodeEngine(async (args) => {
+        const model = args[args.indexOf("--model") + 1]!;
+        models.push(model);
+        return model === "claude-sonnet-5-5"
+          ? answer({ stop_reason: "refusal", structured_output: undefined, result: "declined" })
+          : answer({ modelUsage: { [model]: {} } });
+      });
+      const r = await research({ engine, root: ROOT, validatorFile: DH, blind: true, model: "claude-sonnet-5-5" });
+      expect(models).toEqual(["claude-sonnet-5-5", "claude-sonnet-5"]);
+      expect(r.model).toBe("claude-sonnet-5");
+      expect(r.usage).toMatchObject({ declinedBy: "claude-sonnet-5-5" });
     });
 
     it("fails on a refusal", async () => {

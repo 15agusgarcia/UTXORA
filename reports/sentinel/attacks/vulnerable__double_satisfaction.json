@@ -1,0 +1,206 @@
+[
+  {
+    "schema": "sentinel-attacks/1",
+    "hypothesis": {
+      "id": "vulnerable/double_satisfaction/double-satisfaction/1",
+      "category": "double-satisfaction",
+      "validator": "vulnerable/double_satisfaction",
+      "location": {
+        "file": "on-chain/validators/vulnerable/double_satisfaction.ak",
+        "startLine": 19,
+        "endLine": 26,
+        "excerpt": "    list.any(\n      tx.outputs,\n      fn(output) {\n        output.address.payment_credential == VerificationKey(order.seller) && lovelace_of(\n          output.value,\n        ) >= order.price\n      },\n    )"
+      },
+      "explanation": "The check only requires that some output pays the seller at least the price. It is not tied to the input being validated. If one seller has several order UTxOs at this script, one output paying the highest price can satisfy all of them in a single transaction. The attacker buys several orders and pays the seller only once.",
+      "conditions": [
+        "The same seller has two or more order UTxOs at the script address",
+        "The attacker spends them together in one transaction",
+        "One output to the seller covers the maximum of the prices, not their sum"
+      ],
+      "origin": "researcher",
+      "confidence": "high"
+    },
+    "validatorFile": "on-chain/validators/vulnerable/double_satisfaction.ak",
+    "blind": true,
+    "engine": "Claude Code (subscription)",
+    "model": "claude-sonnet-5-5",
+    "generatedAt": "2026-12-11T18:37:31.124Z",
+    "plans": [
+      {
+        "plan": {
+          "title": "Double satisfaction on seller payment check",
+          "description": "The validator only checks that *some* transaction output pays the seller at least order.price, without tying that output to the specific input being spent. If the same seller has two order UTxOs locked at the script, the attacker can spend both in one transaction but include only a single output to the seller covering just the larger price, pocketing the smaller order's price for themselves.",
+          "property": "Each order UTxO spent from the script must result in the seller being paid its own price; multiple orders must not be settled by a single payment.",
+          "params": [],
+          "tokens": [],
+          "control": [
+            {
+              "label": "control_lock",
+              "payer": "user",
+              "spend": [],
+              "referenceInputs": [],
+              "mint": [],
+              "outputs": [
+                {
+                  "label": "control_order",
+                  "to": "script",
+                  "lovelace": 3000000,
+                  "datum": "con0(keyHash(user), int(3000000))",
+                  "tokens": []
+                }
+              ],
+              "signers": [
+                "user"
+              ]
+            },
+            {
+              "label": "control_buy",
+              "payer": "attacker",
+              "spend": [
+                {
+                  "utxo": "control_order",
+                  "redeemer": "con0()"
+                }
+              ],
+              "referenceInputs": [],
+              "mint": [],
+              "outputs": [
+                {
+                  "label": "control_payment",
+                  "to": "user",
+                  "lovelace": 3000000,
+                  "tokens": []
+                }
+              ],
+              "signers": [
+                "attacker"
+              ]
+            }
+          ],
+          "setup": [
+            {
+              "label": "order_small",
+              "payer": "user",
+              "spend": [],
+              "referenceInputs": [],
+              "mint": [],
+              "outputs": [
+                {
+                  "label": "order_small_out",
+                  "to": "script",
+                  "lovelace": 3000000,
+                  "datum": "con0(keyHash(user), int(3000000))",
+                  "tokens": []
+                }
+              ],
+              "signers": [
+                "user"
+              ]
+            },
+            {
+              "label": "order_big",
+              "payer": "user",
+              "spend": [],
+              "referenceInputs": [],
+              "mint": [],
+              "outputs": [
+                {
+                  "label": "order_big_out",
+                  "to": "script",
+                  "lovelace": 10000000,
+                  "datum": "con0(keyHash(user), int(10000000))",
+                  "tokens": []
+                }
+              ],
+              "signers": [
+                "user"
+              ]
+            }
+          ],
+          "attack": [
+            {
+              "label": "double_spend_attack",
+              "payer": "attacker",
+              "spend": [
+                {
+                  "utxo": "order_small_out",
+                  "redeemer": "con0()"
+                },
+                {
+                  "utxo": "order_big_out",
+                  "redeemer": "con0()"
+                }
+              ],
+              "referenceInputs": [],
+              "mint": [],
+              "outputs": [
+                {
+                  "label": "single_payment",
+                  "to": "user",
+                  "lovelace": 10000000,
+                  "tokens": []
+                }
+              ],
+              "signers": [
+                "attacker"
+              ]
+            }
+          ],
+          "check": {
+            "spent": [
+              "order_small_out",
+              "order_big_out"
+            ],
+            "netOutOfScript": 13000000,
+            "paidTo": [
+              {
+                "actor": "user",
+                "lessThan": 13000000
+              }
+            ]
+          }
+        },
+        "problems": []
+      }
+    ],
+    "retried": false,
+    "notes": "The attack spends two order UTxOs belonging to the same seller (user) at once, locking 3 ADA and 10 ADA respectively (total 13 ADA taken out of the script), but provides a single output to the seller of only 10 ADA (the max price), satisfying list.any for both inputs since the check isn't tied to which input is being validated. This nets the attacker 3 ADA of the user's funds. The control transaction shows a single honest order-fulfillment being accepted normally. paidTo checks that the user receives less than 13,000,000 lovelace in total from the attack transactions, even though 13,000,000 lovelace worth of script-locked funds (belonging to the user) were spent.",
+    "usage": [
+      {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 3332,
+        "cache_read_input_tokens": 9447,
+        "output_tokens": 1733,
+        "output_tokens_details": {
+          "thinking_tokens": 400
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "service_tier": "standard",
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 3332,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "inference_geo": "global",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 1332,
+            "cache_read_input_tokens": 4711,
+            "cache_creation_input_tokens": 1707,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 1707
+            },
+            "type": "message"
+          }
+        ],
+        "speed": "standard",
+        "fallback_credit": null,
+        "equivalentApiCostUsd": 0.0455614
+      }
+    ]
+  }
+]
