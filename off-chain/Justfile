@@ -57,12 +57,18 @@ redeem txhash: _install
     npx tsx src/cli.ts redeem {{txhash}}
 
 # Check that the vesting validator itself rejects a claim while paused: builds
-# and evaluates the claim of <address>'s positions, never signs or submits.
-# Needs settings.json (the frontend's "Deployment data"). Run once live
-# (control) and once paused.
+# and evaluates the claim of <address>'s positions (as beneficiary), never signs
+# or submits. Needs settings.json (the frontend's "Deployment data"). Run once
+# live (control) and once paused.
 paused-claim address position="": _install
     @npm run --silent bundle-blueprint
-    npx tsx src/paused-claim.ts {{address}} {{position}}
+    npx tsx src/paused-spend.ts claim {{address}} {{position}}
+
+# The same for a cancel by <address> as locker, on positions already past their
+# recovery time (lock one with a short "Recoverable after" in the frontend).
+paused-cancel address position="": _install
+    @npm run --silent bundle-blueprint
+    npx tsx src/paused-spend.ts cancel {{address}} {{position}}
 
 # Run the Sentinel attacks on the local devnet (needs INDEXER_URL in ../.env
 # or the environment). Writes ../reports/sentinel/lab-results.json.

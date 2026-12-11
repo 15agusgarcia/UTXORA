@@ -1,15 +1,18 @@
-// Check that the vesting VALIDATOR, not the UI, refuses a claim while the
-// protocol is paused. See ../../spec/vesting.md (invariant 1).
+// Check that the vesting VALIDATOR, not the UI, refuses a claim or a cancel
+// while the protocol is paused. See ../../spec/vesting.md (invariant 1).
 //
-//   npx tsx src/paused-claim.ts <beneficiaryAddress> [txHash#index]
+//   npx tsx src/paused-spend.ts claim  <beneficiaryAddress> [txHash#index]
+//   npx tsx src/paused-spend.ts cancel <lockerAddress>      [txHash#index]
 //
-// For each position of the given beneficiary (or just the one named) it builds
-// the honest claim transaction and lets the builder evaluate its scripts against
-// the chain. Nothing is signed or submitted, so no key is needed: the
-// beneficiary's address only pays the fee and collateral of the evaluated draft.
+// For each position of the given beneficiary (claim) or locker (cancel), or
+// just the one named, it builds the honest transaction and lets the builder
+// evaluate its scripts against the chain. Nothing is signed or submitted, so no
+// key is needed: the address only pays the fee and collateral of the draft.
+// A cancel is only honest after the position's recovery_time, so positions not
+// yet recoverable are skipped.
 //
-//   paused + evaluation fails  → PASS  (the validator rejects the claim)
-//   paused + evaluation passes → FAIL  (the claim would go through)
+//   paused + evaluation fails  → PASS  (the validator rejects it)
+//   paused + evaluation passes → FAIL  (it would go through)
 //   live   + evaluation passes → control OK (the same tx is valid when live)
 //
 // It reads the Settings deployment from settings.json (the "Deployment data"
@@ -38,7 +41,7 @@ import {
   resolveNetwork,
 } from "./node.js";
 import { ProtocolSettings } from "./settings.js";
-import { claimParts, decodeVestingDatum, pausableVestingScript } from "./vesting.js";
+import { cancelParts, claimParts, decodeVestingDatum, pausableVestingScript } from "./vesting.js";
 
 type Fetcher = IFetcher & { fetchLatestBlock?: () => Promise<{ time: number }> };
 
@@ -79,8 +82,11 @@ async function chainNow(provider: Fetcher): Promise<number> {
 const short = (text: string) => (text.length > 400 ? `${text.slice(0, 400)}…` : text);
 
 async function main(): Promise<void> {
-  const [payer, only] = process.argv.slice(2);
-  if (!payer) throw new Error("usage: paused-claim <beneficiaryAddress> [txHash#index]");
+  const [action, payer, only] = process.argv.slice(2);
+  if ((action !== "claim" && action !== "cancel") || !payer) {
+    throw new Error("usage: paused-spend <claim|cancel> <address> [txHash#index]");
+  }
+  const role = action === "claim" ? "beneficiary" : "locker";
   const keyHash = deserializeAddress(payer).pubKeyHash;
 
   const deployment = loadDeployment();
@@ -104,20 +110,22 @@ async function main(): Promise<void> {
 
   const positions = (await provider.fetchAddressUTxOs(script.address) as UTxO[])
     .map((utxo) => ({ utxo, datum: decodeVestingDatum(utxo) }))
-    .filter((p) => p.datum?.beneficiary.hash === keyHash)
+    .filter((p) => p.datum?.[role].hash === keyHash)
     .filter((p) => !only || `${p.utxo.input.txHash}#${p.utxo.input.outputIndex}` === only);
-  if (positions.length === 0) throw new Error("No position for this beneficiary at the vesting script");
+  if (positions.length === 0) throw new Error(`No position for this ${role} at the vesting script`);
 
   let failed = false;
+  let tested = 0;
   for (const { utxo, datum } of positions) {
     const id = `${utxo.input.txHash}#${utxo.input.outputIndex}`;
-    const parts = claimParts({
-      script,
-      utxo,
-      datum: datum!,
-      validFrom: await chainNow(provider),
-      settingsUtxo,
-    });
+    const validFrom = await chainNow(provider);
+    if (action === "cancel" && validFrom <= datum!.recoveryTime) {
+      console.log(`\n${id}\n  skipped  recoverable only after ${new Date(datum!.recoveryTime).toLocaleString()}`);
+      continue;
+    }
+    tested++;
+    const p = { script, utxo, datum: datum!, validFrom, settingsUtxo };
+    const parts = action === "claim" ? claimParts(p) : cancelParts(p);
     let outcome: "accepted" | "rejected";
     let detail = "";
     try {
@@ -127,19 +135,20 @@ async function main(): Promise<void> {
     } catch (error) {
       if (!TxError.is(error, "EVALUATION_FAILED")) {
         // Anything else (no funds, provider error…) says nothing about the validator.
-        throw new Error(`${id}: could not evaluate the claim: ${short(String((error as Error)?.message ?? error))}`);
+        throw new Error(`${id}: could not evaluate the ${action}: ${short(String((error as Error)?.message ?? error))}`);
       }
       outcome = "rejected";
       detail = short((error as Error).message);
     }
 
     const verdict = state.paused
-      ? outcome === "rejected" ? "PASS  validator rejected the claim" : "FAIL  claim would go through while paused"
-      : outcome === "accepted" ? "control OK  claim is valid while live" : "control FAILED  claim rejected while live";
+      ? outcome === "rejected" ? `PASS  validator rejected the ${action}` : `FAIL  ${action} would go through while paused`
+      : outcome === "accepted" ? `control OK  ${action} is valid while live` : `control FAILED  ${action} rejected while live`;
     if (verdict.startsWith("FAIL") || verdict.startsWith("control FAILED")) failed = true;
     console.log(`\n${id}\n  ${verdict}`);
     if (detail) console.log(`  ${detail}`);
   }
+  if (tested === 0) throw new Error(`No position can be tested with ${action} yet`);
   if (!state.paused) console.log("\nPause the protocol and run this again to test the rejection.");
   if (failed) process.exit(1);
 }

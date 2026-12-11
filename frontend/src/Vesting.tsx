@@ -39,6 +39,9 @@ export function Vesting({ provider, wallet }: { provider: Provider; wallet?: Wal
   const [beneficiary, setBeneficiary] = useState("");
   const [amount, setAmount] = useState("10");
   const [minutes, setMinutes] = useState("60");
+  // Minutes after the end of vesting before the locker may cancel. 24 h by
+  // default; shorten it only to test Cancel.
+  const [recovery, setRecovery] = useState("1440");
 
   const settings = useMemo(
     () =>
@@ -148,7 +151,7 @@ export function Vesting({ provider, wallet }: { provider: Provider; wallet?: Wal
         vesting: [{ policyId: "", assetName: "", total: BigInt(Math.round(Number(amount))) * ADA }],
         startTime: now,
         endTime: end,
-        recoveryTime: end + 24 * 3_600_000,
+        recoveryTime: end + Math.max(1, Number(recovery)) * 60_000,
       };
       return build(lockParts(script!, datum));
     });
@@ -229,6 +232,10 @@ export function Vesting({ provider, wallet }: { provider: Provider; wallet?: Wal
           <label>
             Vests linearly over (minutes)
             <input type="number" min="1" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+          </label>
+          <label>
+            Locker can recover the rest after (minutes past the end; 1440 = 24 h)
+            <input type="number" min="1" value={recovery} onChange={(e) => setRecovery(e.target.value)} />
           </label>
           <button disabled={!wallet || busy} onClick={lock}>
             Lock
