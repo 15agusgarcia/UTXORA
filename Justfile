@@ -28,13 +28,22 @@ test-off-chain:
     @echo '{{BOLD + CYAN}}▶ off-chain · testing · MeshJS{{NORMAL}}'
     @just -f off-chain/Justfile test
 
+# --- Frontend (React + Vite) ---
+build-frontend:
+    @echo '{{BOLD + CYAN}}▶ frontend · building · Vite{{NORMAL}}'
+    @just -f frontend/Justfile build
+
+# Run the app against Preprod on http://localhost:5173 (builds what it needs).
+frontend: build-on-chain
+    @just -f frontend/Justfile dev
+
 # --- Devnet (Yaci DevKit) ---
 test-integration:
     @echo '{{BOLD + CYAN}}▶ devnet · integration test · Yaci DevKit{{NORMAL}}'
     @just -f devnet/Justfile test
 
 # --- Aggregate tasks ---
-build: build-on-chain build-off-chain
+build: build-on-chain build-off-chain build-frontend
     @echo '{{BOLD + GREEN}}✓ Build complete{{NORMAL}}'
 
 # Build the blueprint first (consumers read ../blueprint/plutus.json), then run
@@ -47,5 +56,6 @@ clean:
     just -f on-chain/Justfile clean
     just -f off-chain/Justfile clean
     just -f devnet/Justfile clean
+    just -f frontend/Justfile clean
     rm -f blueprint/plutus.json
     @echo '{{BOLD + GREEN}}✓ Clean complete{{NORMAL}}'

@@ -78,3 +78,17 @@ The active network is controlled by a single variable — `CARDANO_NETWORK` in [
 CARDANO_NETWORK=preprod
 ```
 To target a different network, edit that one line to `preview`, `preprod`, or `mainnet` and re-run your component's `just` task. Public networks also require a [Demeter](https://demeter.run) API key for that network (`DEMETER_API_KEY`) — set it alongside `CARDANO_NETWORK` in `.env`.
+
+## Frontend (Preprod)
+
+```bash
+just frontend        # http://localhost:5173
+```
+
+Needs Node 22+, Aiken and `just`, and a CIP-30 wallet (Lace or Eternl) set to
+**Preprod** with test ADA from the
+[Cardano faucet](https://docs.cardano.org/cardano-testnets/tools/faucet).
+
+The app reads the chain through [Koios](https://koios.rest). It works without a
+key on the public tier. To use your own Preprod token, type it into the app, or
+copy `frontend/.env.example` to `frontend/.env` and set `KOIOS_TOKEN`.

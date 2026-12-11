@@ -1,0 +1,28 @@
+:root {
+  --bg: #f7f7f5;
+  --card: #fff;
+  --ink: #17202a;
+  --line: #d8dcd9;
+  --accent: #1f5fbf;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #11151a; --card: #1a2027; --ink: #e8ebee; --line: #303945; --accent: #7fb0ff; }
+}
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 24px 16px; }
+section, article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin: 16px 0; }
+h1 { margin: 0; }
+h2 { margin-top: 0; font-size: 1.1rem; }
+label { display: block; margin-bottom: 12px; }
+input { display: block; width: 100%; box-sizing: border-box; padding: 8px; margin-top: 4px; }
+button { margin: 4px 8px 4px 0; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+button[aria-pressed="true"] { background: var(--accent); color: var(--card); }
+button:disabled { opacity: 0.45; cursor: default; }
+code, pre, dd { overflow-wrap: anywhere; white-space: pre-wrap; font-size: 0.85rem; }
+dd { margin: 0 0 8px; }
+.status, .error { overflow-wrap: anywhere; }
+.error { color: #c0392b; }
+.verdict { padding: 2px 8px; border-radius: 4px; border: 1px solid var(--line); font-size: 0.85rem; }
+.verdict.bad { color: #c0392b; border-color: #c0392b; }
+.verdict.good { color: #1e8449; border-color: #1e8449; }
