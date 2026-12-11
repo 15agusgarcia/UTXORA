@@ -191,6 +191,11 @@ export type SettingsInput = {
    * validity ranges into slots, and the local evaluator runs the scripts on it.
    */
   network: NetworkInput;
+  /**
+   * How long a propose transaction stays valid, and so how long `apply` must
+   * wait. Default `PROPOSE_TTL_MS`; shorten it only on a local devnet.
+   */
+  proposeTtlMs?: number;
 };
 
 /**
@@ -275,7 +280,7 @@ export class ProtocolSettings {
     const timing = {
       validFrom,
       applyDelay: this.deployment.applyDelay,
-      ttlMs: PROPOSE_TTL_MS,
+      ttlMs: this.input.proposeTtlMs ?? PROPOSE_TTL_MS,
     };
     const parts = proposeParts({
       ...timing,

@@ -107,7 +107,8 @@ async function poll<T>(
       },
       provider,
     );
-    const settingsInput = { provider, wallet, network };
+    // The devnet makes a block every second, so a short deadline is enough here.
+    const settingsInput = { provider, wallet, network, proposeTtlMs: 20_000 };
 
     // Launch the Settings instance, unpaused.
     const launch = await launchSettings({ ...settingsInput, applyDelay: 0 });
