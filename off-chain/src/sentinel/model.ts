@@ -171,4 +171,8 @@ export type SecurityReport = {
   summary: { confirmed: number; fixedRejected: number; auditRejected: number; auditTotal: number };
   findings: ReportFinding[];
   audit: AuditCheck[];
+  /** How the audit section is titled; the default is the UTXORA vesting audit. */
+  auditSection?: { title: string; intro: string; summaryLabel: string };
+  /** Anything else the reader must know about how the findings were produced. */
+  notes?: string[];
 };

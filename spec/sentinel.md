@@ -385,3 +385,74 @@ allowing a single input from the script per transaction. That is correct
 but rules out batching, and it differs from the lab's reference fix for the
 sale, which ties each payment to its order through the payment's datum.
 Either way the patches are proposals to review, not changes to apply as-is.
+
+## The Orchestrator
+
+`orchestrator.ts`, run with `just -f off-chain/Justfile sentinel-agents
+[--engine …] [--model …] [--runs N] [--no-remediation] [--not-blind]
+[validator.ak …]`. With no validators it takes the four lab vulnerable ones,
+blind. It needs the devnet, and `aiken` for remediation.
+
+It runs the agents in order and passes their structured outputs, never free
+text, from one to the next:
+
+1. Researcher: validator → hypotheses.
+2. Attack Generator: hypothesis → plans.
+3. Transaction Builder: plan → transactions, against the validator and, for
+   a lab validator, its fixed twin.
+4. Security Verifier: run → final verdict.
+5. Remediation & Regression: the Confirmed ones → patch, build, tests, and
+   every attack run again.
+
+Then the Security Report is built deterministically (`agentReport`). The
+Orchestrator controls the flow and never judges a contract itself.
+
+- **A failing stage never stops the run.** The failure is recorded in
+  `errors` and shown in the report as "Not completed". An attack the
+  Verifier could not review is never Confirmed: its verdict becomes
+  Inconclusive.
+- **Findings.** Only attacks whose final verdict is Confirmed are reported
+  as findings, one per hypothesis, in the same `SecurityReport` schema and
+  sections 4.1–4.7 as the catalog report. Severity and impact come from the
+  Remediation agent. "Fixed" is the proposed patch, not the repository's
+  fixed validator.
+- **Other attacks.** Every other executed plan is listed under "Other
+  attacks", with its final verdict and the Verifier's reason.
+- **Catalog.** The hand-written catalog is not used.
+
+Output: `reports/sentinel/agents/{run.json, security-report.json,
+security-report.md}`.
+
+Only lab validators (`vulnerable/<name>`, `fixed/<name>`) are executed so far.
+Hypotheses about other validators are researched, and recorded as not
+executed.
+
+### First full run
+
+2026-12-11, `claude-code` engine, `claude-sonnet-5-5`, blind, from scratch
+(nothing reused from the stage-by-stage runs):
+
+- **Researcher:** 8 hypotheses in 4 validators.
+- **Attack Generator:** 8 runnable plans.
+- **Findings:** 4 Confirmed, all by a sound check:
+  - datum hijacking in the vault;
+  - double satisfaction in the vault, the sale and the allowance.
+- **Remediation:** each finding was rejected by its proposed patch, with no
+  test regressions and the honest use kept.
+- **Security Verifier:** it lowered three results.
+  - Two native-token thefts were lowered to Inconclusive: their checks only
+    held at thresholds an honest use also reaches, because the check
+    language measures lovelace, not tokens.
+  - A plan rejected for the user's missing signature, not for the weakness
+    it was meant to test, was lowered to Inconclusive.
+- **Missing UTxO authentication:** an Execution Error. The plan encoded the
+  config datum wrongly, so its honest control failed and the run judged
+  nothing.
+
+What the run shows:
+
+- **Results vary between runs.** One generated plan can be wrong, so one run
+  can miss a flaw another run confirms. Retrying an Execution Error, or
+  generating several plans per hypothesis, would make a run more reliable.
+- **Token predicates are missing.** The check cannot yet say "the attacker
+  received token T". Until it can, token thefts stay Inconclusive.

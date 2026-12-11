@@ -20,7 +20,7 @@ import { executePlan, type PlanResult } from "./executor.js";
 import type { Generation } from "./generator.js";
 import { createLab } from "./lab.js";
 import type { Verdict } from "./model.js";
-import { remediate } from "./remediation.js";
+import { classifyOutcome, remediate } from "./remediation.js";
 import type { Verified } from "./verifier.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -118,14 +118,7 @@ for (const [validator, items] of confirmed) {
         const patched: PlanResult[] = [];
         for (let r = 0; r < runs; r++) patched.push(await executePlan(lab, "vulnerable", name, plan, result.compiledCode));
         const verdicts = patched.map((p) => p.verdict);
-        const controlBroken = patched.some((p) => p.verdict === "Execution Error" && p.observed.startsWith("setup or control failed"));
-        const outcome = controlBroken
-          ? "honest use broken"
-          : verdicts.includes("Confirmed")
-            ? before === "Confirmed" ? "still vulnerable" : "now vulnerable"
-            : verdicts.every((v) => v === "Rejected")
-              ? before === "Confirmed" ? "fixed" : "rejected"
-              : "unclear";
+        const outcome = classifyOutcome(before, patched);
         regression.push({
           hypothesisId: g.hypothesis.id,
           plan: i + 1,

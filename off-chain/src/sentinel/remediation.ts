@@ -41,6 +41,15 @@ export const ProposalOutput = z.object({
   expectedTestChanges: z
     .array(z.object({ test: z.string(), reason: z.string() }))
     .describe("Existing tests that encode the vulnerable behaviour and should fail once it is fixed."),
+  assessments: z
+    .array(
+      z.object({
+        id: z.string().describe("The vulnerability's id, as given."),
+        severity: z.object({ level: z.enum(["critical", "high", "medium", "low"]), justification: z.string() }),
+        impact: z.object({ property: z.string(), assetsAtRisk: z.string(), consequences: z.string() }),
+      }),
+    )
+    .describe("One per confirmed vulnerability, for the security report."),
 });
 export type Proposal = z.infer<typeof ProposalOutput>;
 
@@ -54,6 +63,7 @@ How to answer:
 - Keep the validator's name, parameters, datum and redeemer types, so off-chain code still binds to it, unless the fix requires a change; then say so.
 - Edits replace whole lines: file, startLine, endLine (inclusive), a verbatim quote of one line in that span, and the replacement text. Edits must not overlap. To add a helper function, replace a line with that line plus the new code. Only the validator's file and the project's own modules (not build/packages) can be edited.
 - Use only functions that exist in the imported modules or in the Aiken standard library (aiken/collection/list, aiken/collection/dict, cardano/assets, cardano/transaction, cardano/address, ...), with their real signatures. The code must compile.
+- assessments: for each confirmed vulnerability (by its id), a severity (critical: anyone can take funds they do not own; high: funds at risk under realistic conditions; medium: a protocol rule such as a pause is bypassed without direct theft; low: limited effect) with a one-sentence justification, and its impact: the property violated, the assets at risk and the consequences for the protocol.
 - expectedTestChanges: tests in the validator's file that assert the vulnerable behaviour (an attack succeeding) and will fail after the fix. Name only those.`;
 
 export type Workspace = { dir: string; dispose(): void };
@@ -153,6 +163,16 @@ export function regressionTests(before: Record<string, string>, after: Record<st
   };
 }
 
+export type Outcome = "fixed" | "still vulnerable" | "now vulnerable" | "honest use broken" | "rejected" | "unclear";
+
+/** What re-running one plan against a patch says, given its verdict before. */
+export function classifyOutcome(before: string, patched: { verdict: string; observed: string }[]): Outcome {
+  if (patched.some((p) => p.verdict === "Execution Error" && p.observed.startsWith("setup or control failed"))) return "honest use broken";
+  if (patched.some((p) => p.verdict === "Confirmed")) return before === "Confirmed" ? "still vulnerable" : "now vulnerable";
+  if (patched.length > 0 && patched.every((p) => p.verdict === "Rejected")) return before === "Confirmed" ? "fixed" : "rejected";
+  return "unclear";
+}
+
 export async function unifiedDiff(a: string, b: string, label: string): Promise<string> {
   const dir = mkdtempSync(join(tmpdir(), "sentinel-diff-"));
   try {
@@ -204,6 +224,7 @@ export async function remediate(input: {
   const testNames = [...original.matchAll(/^test\s+(\w+)/gm)].map((m) => m[1]);
   const shown = (path: string) => files.find((f) => f.path === path)?.shownPath ?? path;
   const findings = input.findings.map(({ hypothesis: h, plan }) => ({
+    id: h.id,
     category: h.category,
     location: { ...h.location, file: shown(h.location.file) },
     explanation: h.explanation,

@@ -294,6 +294,11 @@ function findingMd(f: ReportFinding, n: number): string {
 export function renderMarkdown(r: SecurityReport): string {
   const s = r.summary;
   const run = r.run;
+  const section = r.auditSection ?? {
+    title: "UTXORA pausable vesting",
+    intro: "Attacks against the production validator, which has no vulnerable twin. Every one is expected to be Rejected.",
+    summaryLabel: "UTXORA vesting",
+  };
   return [
     `# ${r.project} Sentinel security report`,
     "",
@@ -320,8 +325,9 @@ export function renderMarkdown(r: SecurityReport): string {
     ),
     "",
     `${s.confirmed} confirmed, ${s.fixedRejected} rejected by their fix. ` +
-      `UTXORA vesting: ${s.auditRejected} of ${s.auditTotal} attacks rejected.`,
+      `${section.summaryLabel}: ${s.auditRejected} of ${s.auditTotal} attacks rejected.`,
     "",
+    ...(r.notes?.length ? ["Notes:", "", list(r.notes), ""] : []),
     "Reproduce:",
     "",
     "```sh",
@@ -329,15 +335,15 @@ export function renderMarkdown(r: SecurityReport): string {
     "```",
     "",
     ...r.findings.flatMap((f, i) => [findingMd(f, i + 1), ""]),
-    "## UTXORA pausable vesting",
+    `## ${section.title}`,
     "",
-    "Attacks against the production validator, which has no vulnerable twin. Every one is expected to be Rejected.",
+    section.intro,
     "",
     "| Attack | Category | Property | Verdict |",
     "|--------|----------|----------|---------|",
     ...r.audit.map(
       (a) =>
-        `| ${a.title} | ${a.category ? CATEGORY_NAMES[a.category] : "pause"} | ${a.property} | ${a.execution.verdict} |`,
+        `| ${a.title} | ${a.category ? CATEGORY_NAMES[a.category] : "pause"} | ${a.property.replace(/\|/g, "/")} | ${a.execution.verdict} |`,
     ),
     "",
     ...r.audit.flatMap((a) => [`### ${a.title}`, "", executionMd(a.execution), ""]),

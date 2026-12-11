@@ -122,3 +122,16 @@ verify *args: _install
 remediate *args: _install
     @npm run --silent bundle-blueprint
     npx tsx src/sentinel/remediate-cli.ts {{args}}
+
+# The Orchestrator: Researcher -> Attack Generator -> Transaction Builder ->
+# Security Verifier -> Remediation, then the Security Report, in one command.
+# Needs the devnet. Default: the 4 lab vulnerable validators, blind.
+# e.g. just sentinel-agents --engine claude-code --model claude-sonnet-5-5
+sentinel-agents *args: _install
+    @npm run --silent bundle-blueprint
+    npx tsx src/sentinel/agents-cli.ts {{args}}
+
+# Research the Aiken validators of a public GitHub repository (hypotheses only,
+# nothing executed). e.g. just sentinel-repo https://github.com/owner/repo --model claude-sonnet-5-5
+sentinel-repo url *args: _install
+    npx tsx src/sentinel/repo-cli.ts {{quote(url)}} {{args}}
