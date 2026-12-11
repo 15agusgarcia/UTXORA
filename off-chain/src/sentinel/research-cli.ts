@@ -4,6 +4,14 @@
 //   research --eval                         review the 8 lab validators blind,
 //                                           and score them against the catalog
 //
+// Options:
+//   --engine api|claude-code   api: the Claude API (ant auth login or
+//                              ANTHROPIC_API_KEY, billed to the Console org).
+//                              claude-code: `claude -p` on your Claude Code
+//                              sign-in (uses the plan, no API bill). Default:
+//                              api when ANTHROPIC_API_KEY is set, else claude-code.
+//   --model <id>               default claude-opus-5-5
+//
 // Each review is written to reports/sentinel/research/<validator>.json; --eval
 // also writes research-eval.json. Every review is one Claude API call.
 
@@ -14,12 +22,21 @@ import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
 
 import { summarize } from "./research-eval.js";
-import { research, type Research } from "./researcher.js";
+import { apiEngine, claudeCodeEngine, research, RESEARCHER_MODEL, type Research } from "./researcher.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const OUT = join(ROOT, "reports/sentinel/research");
 
 const args = process.argv.slice(2);
+const option = (name: string) => {
+  const i = args.indexOf(name);
+  if (i < 0) return undefined;
+  const value = args[i + 1];
+  args.splice(i, 2);
+  return value;
+};
+const engineName = option("--engine") ?? (process.env.ANTHROPIC_API_KEY ? "api" : "claude-code");
+const model = option("--model");
 const evalMode = args.includes("--eval");
 const blind = evalMode || args.includes("--blind");
 const targets = evalMode
@@ -36,12 +53,17 @@ if (targets.length === 0) {
   process.exit(2);
 }
 
-const client = new Anthropic();
+if (engineName !== "api" && engineName !== "claude-code") {
+  console.error(`unknown engine "${engineName}": use api or claude-code`);
+  process.exit(2);
+}
+const engine = engineName === "api" ? apiEngine(new Anthropic()) : claudeCodeEngine();
+console.log(`Engine: ${engine.name}, model ${model ?? RESEARCHER_MODEL}`);
 mkdirSync(OUT, { recursive: true });
 
 async function one(file: string): Promise<Research | undefined> {
   try {
-    const r = await research({ client, root: ROOT, validatorFile: file, blind });
+    const r = await research({ engine, root: ROOT, validatorFile: file, blind, model });
     writeFileSync(join(OUT, `${r.validator.replace(/\//g, "__")}.json`), JSON.stringify(r, null, 2) + "\n");
     console.log(`\n${r.validator}${blind ? " (blind)" : ""}: ${r.hypotheses.length} hypotheses`);
     for (const h of r.hypotheses) {

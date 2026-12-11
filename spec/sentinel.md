@@ -157,3 +157,31 @@ and scores them against the catalog (`research-eval.ts`):
   catalog's flaw lines. Right class on other lines counts as wrongly located.
 - **fixed:** pass when no hypothesis of that class remains.
 - Hypotheses in other classes are listed for review, not scored.
+
+### Engines
+
+The same request (prompt, sources, output schema) reaches Claude one of two ways,
+chosen with `--engine`:
+
+- `api`: the Claude API (`@anthropic-ai/sdk`), billed to a Console
+  organization, with effort `high` and server-side refusal fallback.
+- `claude-code`: `claude -p` on the user's Claude Code sign-in, so it uses the
+  plan and has no API bill. It runs with no tools, a replaced system prompt and
+  `--json-schema`, from an empty directory so no project instructions or memory
+  join the prompt. Effort and refusal fallback can't be set there; a refusal
+  still fails the run. It is for a developer's own machine.
+
+`--model` picks the model (default `claude-opus-5-5`).
+
+### First evaluation
+
+2026-12-11, `claude-code` engine, `claude-sonnet-5-5`, blind: 4/4 known flaws
+found on their lines, 0/4 fixed validators reported for them, no hypothesis
+dropped for a bad quote. Equivalent API cost: USD 0.14 for the 8 reviews.
+Results: `reports/sentinel/research/`.
+
+Two vulnerable validators drew extra hypotheses in other classes, and they
+hold up. The vault's `Deposit` is also open to double satisfaction (one
+output can cover two vaults spent together) and drops native tokens (only
+lovelace is compared). These are weaknesses the catalog did not list. They
+are candidates for new attacks, not findings until executed.

@@ -1,0 +1,114 @@
+{
+  "schema": "sentinel-research/1",
+  "validator": "vulnerable/datum_hijacking",
+  "validatorFile": "on-chain/validators/vulnerable/datum_hijacking.ak",
+  "blind": true,
+  "engine": "Claude Code (subscription)",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-12-11T18:28:12.732Z",
+  "files": [
+    {
+      "path": "on-chain/validators/vulnerable/datum_hijacking.ak",
+      "sha256": "0b3b7bf9d279c6adc60c9f76f3ee854c9533d436937431f070be76a60845ff2f"
+    },
+    {
+      "path": "on-chain/lib/sentinel/types.ak",
+      "sha256": "defff504a7fdf12e3cc4a4b95e0602e82ce5b2bf169649b350b625f2ca2824ee"
+    }
+  ],
+  "stopReason": "tool_use",
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3177,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 902,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 3177,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 902,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 3177,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3177
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null,
+    "equivalentApiCostUsd": 0.021732
+  },
+  "hypotheses": [
+    {
+      "id": "vulnerable/datum_hijacking/datum-hijacking/1",
+      "category": "datum-hijacking",
+      "validator": "vulnerable/datum_hijacking",
+      "location": {
+        "file": "on-chain/validators/vulnerable/datum_hijacking.ak",
+        "startLine": 24,
+        "endLine": 31,
+        "excerpt": "        list.any(\n          tx.outputs,\n          fn(output) {\n            output.address == own.output.address && lovelace_of(output.value) >= lovelace_of(\n              own.output.value,\n            )\n          },\n        )"
+      },
+      "explanation": "Deposit only requires some output at the same address with at least the same lovelace. It does not compare the output datum with the spent datum. An attacker can spend the vault with Deposit and send a continuing output with a datum that sets their own key as owner. Then they can Withdraw the funds.",
+      "conditions": [
+        "Vault UTxO exists at the script address",
+        "Attacker builds a Deposit tx whose continuing output carries a datum with the attacker's owner",
+        "Attacker adds lovelace at least equal to the input value, or uses another input to cover it"
+      ],
+      "origin": "researcher",
+      "confidence": "high"
+    },
+    {
+      "id": "vulnerable/datum_hijacking/double-satisfaction/2",
+      "category": "double-satisfaction",
+      "validator": "vulnerable/datum_hijacking",
+      "location": {
+        "file": "on-chain/validators/vulnerable/datum_hijacking.ak",
+        "startLine": 24,
+        "endLine": 31,
+        "excerpt": "        list.any(\n          tx.outputs,\n          fn(output) {\n            output.address == own.output.address && lovelace_of(output.value) >= lovelace_of(\n              own.output.value,\n            )\n          },\n        )"
+      },
+      "explanation": "The check uses list.any over all outputs and does not tie an output to the input being validated. If several vault inputs with the same address are spent together with Deposit, a single output can satisfy all of them. The attacker would pay back only one input's worth and take the rest.",
+      "conditions": [
+        "Two or more vault UTxOs at the same script address are spent in one tx with Deposit",
+        "Only one output at the script address with value >= the largest input, or the sum is not enforced"
+      ],
+      "origin": "researcher",
+      "confidence": "high"
+    },
+    {
+      "id": "vulnerable/datum_hijacking/unchecked-inputs/3",
+      "category": "unchecked-inputs",
+      "validator": "vulnerable/datum_hijacking",
+      "location": {
+        "file": "on-chain/validators/vulnerable/datum_hijacking.ak",
+        "startLine": 24,
+        "endLine": 31,
+        "excerpt": "        list.any(\n          tx.outputs,\n          fn(output) {\n            output.address == own.output.address && lovelace_of(output.value) >= lovelace_of(\n              own.output.value,\n            )\n          },\n        )"
+      },
+      "explanation": "Only lovelace is compared. Native tokens held in the vault input are not required in the output, so they can be dropped from the continuing output and taken by the attacker. Deposit also needs no signature, so anyone can run it.",
+      "conditions": [
+        "Vault UTxO holds non-ADA assets",
+        "Attacker spends it with Deposit and sends a continuing output with only lovelace"
+      ],
+      "origin": "researcher",
+      "confidence": "medium"
+    }
+  ],
+  "dropped": [],
+  "notes": "Withdraw checks that the datum owner signed, which is fine for a single input. The owner is read from the spent input's own datum, and own_ref is resolved correctly. The else handler fails. The other types (ReleaseDatum, ConfigDatum, OrderDatum, AllowanceDatum) are not used by this validator. There are no reference inputs, so missing-utxo-auth does not apply."
+}

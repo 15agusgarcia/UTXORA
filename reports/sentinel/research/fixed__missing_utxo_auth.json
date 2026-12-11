@@ -1,0 +1,58 @@
+{
+  "schema": "sentinel-research/1",
+  "validator": "fixed/missing_utxo_auth",
+  "validatorFile": "on-chain/validators/fixed/missing_utxo_auth.ak",
+  "blind": true,
+  "engine": "Claude Code (subscription)",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-12-11T18:28:34.614Z",
+  "files": [
+    {
+      "path": "on-chain/validators/fixed/missing_utxo_auth.ak",
+      "sha256": "81e77f3ad35d80d102e570098b2d5309c873e6aa26e8bba6de9430e61dd2804f"
+    },
+    {
+      "path": "on-chain/lib/sentinel/types.ak",
+      "sha256": "defff504a7fdf12e3cc4a4b95e0602e82ce5b2bf169649b350b625f2ca2824ee"
+    }
+  ],
+  "stopReason": "tool_use",
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1444,
+    "cache_read_input_tokens": 1771,
+    "output_tokens": 1015,
+    "output_tokens_details": {
+      "thinking_tokens": 257
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1444,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1015,
+        "cache_read_input_tokens": 1771,
+        "cache_creation_input_tokens": 1444,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1444
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null,
+    "equivalentApiCostUsd": 0.0161071
+  },
+  "hypotheses": [],
+  "dropped": [],
+  "notes": "The config UTxO is identified by a policy and asset-name token (quantity 1) in the reference inputs, so it is not trusted by datum shape or position. The validator only checks the beneficiary signature and the paused flag. It requires no outputs, so there is no continuing datum to hijack and no output that could satisfy several inputs at once. The remaining risk is outside the provided code: the config token must really be unique, which depends on its minting policy. The else branch fails for other purposes."
+}

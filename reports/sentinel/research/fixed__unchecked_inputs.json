@@ -1,0 +1,58 @@
+{
+  "schema": "sentinel-research/1",
+  "validator": "fixed/unchecked_inputs",
+  "validatorFile": "on-chain/validators/fixed/unchecked_inputs.ak",
+  "blind": true,
+  "engine": "Claude Code (subscription)",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-12-11T18:28:35.733Z",
+  "files": [
+    {
+      "path": "on-chain/validators/fixed/unchecked_inputs.ak",
+      "sha256": "43ef858e7b27e2b7cb19b1b1bc6c4de020cf783d48d444a904951da449a1b249"
+    },
+    {
+      "path": "on-chain/lib/sentinel/types.ak",
+      "sha256": "defff504a7fdf12e3cc4a4b95e0602e82ce5b2bf169649b350b625f2ca2824ee"
+    }
+  ],
+  "stopReason": "tool_use",
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 2392,
+    "cache_read_input_tokens": 5088,
+    "output_tokens": 1120,
+    "output_tokens_details": {
+      "thinking_tokens": 372
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 2392,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 4,
+        "output_tokens": 314,
+        "cache_read_input_tokens": 3317,
+        "cache_creation_input_tokens": 846,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 846
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null,
+    "equivalentApiCostUsd": 0.0212888
+  },
+  "hypotheses": [],
+  "dropped": [],
+  "notes": "Datum hijacking: the continuing output must have the same address and datum as the spent input and no reference script, so spender and limit can't be rewritten. Missing UTxO auth: no reference inputs or config/oracle UTxOs are used, and the validator relies only on its own input found via own_ref. Double satisfaction: the validator requires exactly one input with the script's payment credential, so a single output can't satisfy several script inputs. Unchecked inputs: all rules are evaluated on the own_ref input, non-lovelace assets must be identical, and lovelace can drop by at most limit. The limit applies per transaction rather than cumulatively, which looks like a design or business-logic matter and not one of the four classes, so I didn't report it."
+}

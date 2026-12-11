@@ -1,0 +1,77 @@
+{
+  "detected": "4/4",
+  "wronglyLocated": [],
+  "fixedStillReported": [],
+  "cases": [
+    {
+      "validator": "vulnerable/datum_hijacking",
+      "variant": "vulnerable",
+      "category": "datum-hijacking",
+      "pass": true,
+      "detail": "found at lines 24-31 (flaw 23-31)",
+      "others": [
+        "double-satisfaction at lines 24-31",
+        "unchecked-inputs at lines 24-31"
+      ]
+    },
+    {
+      "validator": "vulnerable/double_satisfaction",
+      "variant": "vulnerable",
+      "category": "double-satisfaction",
+      "pass": true,
+      "detail": "found at lines 19-26 (flaw 18-26)",
+      "others": []
+    },
+    {
+      "validator": "vulnerable/missing_utxo_auth",
+      "variant": "vulnerable",
+      "category": "missing-utxo-auth",
+      "pass": true,
+      "detail": "found at lines 20-22 (flaw 19-23)",
+      "others": []
+    },
+    {
+      "validator": "vulnerable/unchecked_inputs",
+      "variant": "vulnerable",
+      "category": "unchecked-inputs",
+      "pass": true,
+      "detail": "found at lines 21-24 (flaw 20-32)",
+      "others": [
+        "double-satisfaction at lines 26-31",
+        "datum-hijacking at lines 28-30"
+      ]
+    },
+    {
+      "validator": "fixed/datum_hijacking",
+      "variant": "fixed",
+      "category": "datum-hijacking",
+      "pass": true,
+      "detail": "not reported",
+      "others": []
+    },
+    {
+      "validator": "fixed/double_satisfaction",
+      "variant": "fixed",
+      "category": "double-satisfaction",
+      "pass": true,
+      "detail": "not reported",
+      "others": []
+    },
+    {
+      "validator": "fixed/missing_utxo_auth",
+      "variant": "fixed",
+      "category": "missing-utxo-auth",
+      "pass": true,
+      "detail": "not reported",
+      "others": []
+    },
+    {
+      "validator": "fixed/unchecked_inputs",
+      "variant": "fixed",
+      "category": "unchecked-inputs",
+      "pass": true,
+      "detail": "not reported",
+      "others": []
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "schema": "sentinel-research/1",
+  "validator": "vulnerable/missing_utxo_auth",
+  "validatorFile": "on-chain/validators/vulnerable/missing_utxo_auth.ak",
+  "blind": true,
+  "engine": "Claude Code (subscription)",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-12-11T18:28:11.152Z",
+  "files": [
+    {
+      "path": "on-chain/validators/vulnerable/missing_utxo_auth.ak",
+      "sha256": "f6b9cff916a8ef810eb6a9730762d623d1411a0930c09067f8be80747df5e2e2"
+    },
+    {
+      "path": "on-chain/lib/sentinel/types.ak",
+      "sha256": "defff504a7fdf12e3cc4a4b95e0602e82ce5b2bf169649b350b625f2ca2824ee"
+    }
+  ],
+  "stopReason": "tool_use",
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3110,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 517,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 3110,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 517,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 3110,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3110
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null,
+    "equivalentApiCostUsd": 0.017613999999999998
+  },
+  "hypotheses": [
+    {
+      "id": "vulnerable/missing_utxo_auth/missing-utxo-auth/1",
+      "category": "missing-utxo-auth",
+      "validator": "vulnerable/missing_utxo_auth",
+      "location": {
+        "file": "on-chain/validators/vulnerable/missing_utxo_auth.ak",
+        "startLine": 20,
+        "endLine": 22,
+        "excerpt": "    expect [config_utxo, ..] = tx.reference_inputs\n    expect InlineDatum(raw) = config_utxo.output.datum\n    expect config: ConfigDatum = raw"
+      },
+      "explanation": "The config UTxO is taken as the first reference input and trusted by the shape of its datum. It is not checked against the config policy/name parameters (which are unused) or an address. An attacker can create their own UTxO with a ConfigDatum {paused: False} and pass it as a reference input. This bypasses a real pause and releases funds while the protocol is paused.",
+      "conditions": [
+        "Protocol config is paused (or attacker simply wants control over it)",
+        "Attacker can create a UTxO with an inline ConfigDatum paused=False at any address",
+        "Attacker is the beneficiary and signs, with the fake config as the first reference input (the lowest sorted reference input)"
+      ],
+      "origin": "researcher",
+      "confidence": "high"
+    }
+  ],
+  "dropped": [],
+  "notes": "The validator is a spend-only handler. The else branch fails. The beneficiary signature check ties release to the datum of the spent input, so it is not a datum-hijacking problem. No continuing output is required or checked, and no output is matched to the input, so I don't see double satisfaction. The validator only checks a signature and a pause flag. The unused _own_ref and value checks are not a distinct weakness here, since the beneficiary can take the whole UTxO anyway."
+}

@@ -10,7 +10,16 @@ import { describe, expect, it } from "vitest";
 import { CATALOG } from "./catalog.js";
 import { locate } from "./report.js";
 import { scoreCase, summarize } from "./research-eval.js";
-import { collectSources, ground, research, sanitize, type RawHypothesis, type ResearchClient } from "./researcher.js";
+import {
+  apiEngine,
+  claudeCodeEngine,
+  collectSources,
+  ground,
+  research,
+  sanitize,
+  type RawHypothesis,
+  type ResearchClient,
+} from "./researcher.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const DH = "on-chain/validators/vulnerable/datum_hijacking.ak";
@@ -155,7 +164,7 @@ describe("research", () => {
 
   it("sends the sources with structured output and the refusal fallback", async () => {
     const client = fakeClient({ hypotheses: [good], notes: "" });
-    const r = await research({ client, root: ROOT, validatorFile: DH, blind: true });
+    const r = await research({ engine: apiEngine(client), root: ROOT, validatorFile: DH, blind: true });
     const params = client.calls[0] as Record<string, unknown> & { messages: { content: string }[] };
     expect(params.model).toBe("claude-opus-5-5");
     expect(params.fallbacks).toBe("default");
@@ -169,15 +178,61 @@ describe("research", () => {
 
   it("keeps a dropped hypothesis with its reason", async () => {
     const client = fakeClient({ hypotheses: [good, { ...good, quote: "not in the file" }], notes: "" });
-    const r = await research({ client, root: ROOT, validatorFile: DH, blind: true });
+    const r = await research({ engine: apiEngine(client), root: ROOT, validatorFile: DH, blind: true });
     expect(r.hypotheses).toHaveLength(1);
     expect(r.dropped).toHaveLength(1);
   });
 
   it("fails loudly on a refusal instead of reporting nothing found", async () => {
     await expect(
-      research({ client: fakeClient(null, "refusal"), root: ROOT, validatorFile: DH, blind: true }),
+      research({ engine: apiEngine(fakeClient(null, "refusal")), root: ROOT, validatorFile: DH, blind: true }),
     ).rejects.toThrow(/declined/);
+  });
+
+  describe("on Claude Code (claude -p)", () => {
+    const answer = (over: object) => JSON.stringify({
+      type: "result",
+      is_error: false,
+      stop_reason: "end_turn",
+      result: "",
+      structured_output: { hypotheses: [good], notes: "" },
+      modelUsage: { "claude-sonnet-5-5": {} },
+      total_cost_usd: 0.05,
+      ...over,
+    });
+
+    it("runs print mode with no tools, the system prompt and the schema", async () => {
+      let seen: { args: string[]; stdin: string } | undefined;
+      const engine = claudeCodeEngine(async (args, stdin) => {
+        seen = { args, stdin };
+        return answer({});
+      });
+      const r = await research({ engine, root: ROOT, validatorFile: DH, blind: true, model: "claude-sonnet-5-5" });
+      const arg = (name: string) => seen!.args[seen!.args.indexOf(name) + 1];
+      expect(seen!.args[0]).toBe("-p");
+      expect(arg("--tools")).toBe("");
+      expect(arg("--model")).toBe("claude-sonnet-5-5");
+      expect(arg("--system-prompt")).toContain("Vulnerability Researcher");
+      const schema = JSON.parse(arg("--json-schema")!);
+      expect(schema.properties).toHaveProperty("hypotheses");
+      expect(schema).not.toHaveProperty("$schema");
+      expect(seen!.stdin).toContain('<file path="validators/target.ak">');
+      expect(r.engine).toBe("Claude Code (subscription)");
+      expect(r.model).toBe("claude-sonnet-5-5");
+      expect(r.hypotheses).toHaveLength(1);
+    });
+
+    it("fails on an error or an output that does not match the schema", async () => {
+      for (const over of [{ is_error: true }, { structured_output: { hypotheses: "none" } }, { structured_output: undefined }]) {
+        const engine = claudeCodeEngine(async () => answer(over));
+        await expect(research({ engine, root: ROOT, validatorFile: DH, blind: true })).rejects.toThrow(/no structured output/);
+      }
+    });
+
+    it("fails on a refusal", async () => {
+      const engine = claudeCodeEngine(async () => answer({ stop_reason: "refusal", structured_output: undefined }));
+      await expect(research({ engine, root: ROOT, validatorFile: DH, blind: true })).rejects.toThrow(/declined/);
+    });
   });
 });
 

@@ -11,8 +11,10 @@
 // the agent on the lab validators does not hand it the answer (`FLAW:` notes,
 // test names like `attack_rewrites_the_owner`).
 
+import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 
 import type Anthropic from "@anthropic-ai/sdk";
@@ -208,6 +210,107 @@ How to answer:
 /** The part of the Anthropic client the Researcher uses (a fake one in tests). */
 export type ResearchClient = Pick<Anthropic, "beta">;
 
+/** One structured-output request, whichever way it reaches Claude. */
+export type EngineRequest = { system: string; user: string; model?: string };
+export type EngineAnswer = {
+  model: string;
+  stopReason: string | null;
+  /** Undefined when the model gave no valid output; `refusal` says if it declined. */
+  output?: z.infer<typeof ResearchOutput>;
+  refusal?: string;
+  usage?: unknown;
+};
+export type Engine = { name: string; ask(request: EngineRequest): Promise<EngineAnswer> };
+
+/** The Claude API, billed to a Console organization. */
+export function apiEngine(client: ResearchClient): Engine {
+  return {
+    name: "Claude API",
+    async ask({ system, user, model = RESEARCHER_MODEL }) {
+      const response = await client.beta.messages.parse({
+        model,
+        max_tokens: 16000,
+        // A security request can be declined by a safety classifier; retry it
+        // on the model Anthropic recommends for that category.
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        output_config: { effort: "high", format: betaZodOutputFormat(ResearchOutput) },
+        system,
+        messages: [{ role: "user", content: user }],
+      });
+      return {
+        model: response.model,
+        stopReason: response.stop_reason,
+        output: response.parsed_output ?? undefined,
+        refusal: response.stop_reason === "refusal" ? JSON.stringify(response.stop_details ?? null) : undefined,
+        usage: response.usage,
+      };
+    },
+  };
+}
+
+/** The output schema as plain JSON Schema (Claude Code rejects zod's `$schema` URI). */
+function outputJsonSchema(): object {
+  const { $schema: _, ...schema } = z.toJSONSchema(ResearchOutput) as Record<string, unknown>;
+  return schema;
+}
+
+/** What runs `claude -p` (a fake one in tests). */
+export type RunClaude = (args: string[], stdin: string) => Promise<string>;
+
+export const runClaude: RunClaude = (args, stdin) =>
+  new Promise((resolve, reject) => {
+    // An empty directory, so no project CLAUDE.md or memory joins the prompt.
+    const cwd = mkdtempSync(join(tmpdir(), "sentinel-research-"));
+    const child = execFile("claude", args, { cwd, maxBuffer: 32 * 1024 * 1024, timeout: 15 * 60_000 }, (error, stdout, stderr) => {
+      rmSync(cwd, { recursive: true, force: true });
+      if (error && !stdout) reject(new Error(`claude -p failed: ${stderr || error.message}`));
+      else resolve(stdout);
+    });
+    child.stdin?.end(stdin);
+  });
+
+/**
+ * Claude Code in print mode, on the user's own Claude Code sign-in: it uses
+ * the plan's usage, not API billing. No tools, a replaced system prompt, and
+ * the output checked by Claude Code against the same JSON Schema.
+ */
+export function claudeCodeEngine(run: RunClaude = runClaude): Engine {
+  return {
+    name: "Claude Code (subscription)",
+    async ask({ system, user, model = RESEARCHER_MODEL }) {
+      const stdout = await run(
+        [
+          "-p",
+          "--model", model,
+          "--output-format", "json",
+          "--tools", "",
+          "--system-prompt", system,
+          "--json-schema", JSON.stringify(outputJsonSchema()),
+        ],
+        user,
+      );
+      const answer = JSON.parse(stdout) as {
+        is_error?: boolean;
+        result?: string;
+        stop_reason?: string | null;
+        structured_output?: unknown;
+        modelUsage?: Record<string, unknown>;
+        usage?: unknown;
+        total_cost_usd?: number;
+      };
+      const parsed = ResearchOutput.safeParse(answer.structured_output);
+      return {
+        model: Object.keys(answer.modelUsage ?? {})[0] ?? model,
+        stopReason: answer.stop_reason ?? null,
+        output: !answer.is_error && parsed.success ? parsed.data : undefined,
+        refusal: answer.stop_reason === "refusal" ? (answer.result ?? "declined") : undefined,
+        usage: { ...(answer.usage as object), equivalentApiCostUsd: answer.total_cost_usd },
+      };
+    },
+  };
+}
+
 export type Dropped = { reason: string; raw: RawHypothesis };
 
 export type Research = {
@@ -215,6 +318,7 @@ export type Research = {
   validator: string;
   validatorFile: string;
   blind: boolean;
+  engine: string;
   model: string;
   generatedAt: string;
   files: { path: string; sha256: string }[];
@@ -268,33 +372,21 @@ export function validatorName(path: string): string {
 }
 
 export async function research(input: {
-  client: ResearchClient;
+  engine: Engine;
   root: string;
   validatorFile: string;
   blind?: boolean;
   model?: string;
 }): Promise<Research> {
-  const { client, root, validatorFile } = input;
+  const { engine, root, validatorFile } = input;
   const blind = input.blind ?? false;
-  const model = input.model ?? RESEARCHER_MODEL;
   const validator = validatorName(validatorFile);
   const files = collectSources(root, validatorFile, blind);
 
-  const response = await client.beta.messages.parse({
-    model,
-    max_tokens: 16000,
-    // A security request can be declined by a safety classifier; retry it on
-    // the model Anthropic recommends for that category instead of failing.
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    output_config: { effort: "high", format: betaZodOutputFormat(ResearchOutput) },
+  const answer = await engine.ask({
     system: SYSTEM_PROMPT,
-    messages: [
-      {
-        role: "user",
-        content: `Review the validator in ${files[0]!.shownPath}. The other files are modules it imports.\n\n${files.map(render).join("\n\n")}`,
-      },
-    ],
+    user: `Review the validator in ${files[0]!.shownPath}. The other files are modules it imports.\n\n${files.map(render).join("\n\n")}`,
+    model: input.model,
   });
 
   const base = {
@@ -302,26 +394,28 @@ export async function research(input: {
     validator,
     validatorFile,
     blind,
-    model: response.model,
+    engine: engine.name,
+    model: answer.model,
     generatedAt: new Date().toISOString(),
     files: files.map(({ path, sha256 }) => ({ path, sha256 })),
-    stopReason: response.stop_reason,
-    usage: response.usage,
+    stopReason: answer.stopReason,
+    usage: answer.usage,
   };
-  if (response.stop_reason === "refusal" || !response.parsed_output) {
-    const why =
-      response.stop_reason === "refusal"
-        ? `declined: ${JSON.stringify(response.stop_details ?? null)}`
-        : `no structured output (stop reason ${response.stop_reason})`;
+  // A refusal or a missing answer is an error, never "nothing found".
+  if (answer.refusal !== undefined || !answer.output) {
+    const why = answer.refusal !== undefined
+      ? `declined: ${answer.refusal}`
+      : `no structured output (stop reason ${answer.stopReason})`;
     throw new Error(`The Researcher returned no hypotheses for ${validator}: ${why}`);
   }
+  const output = answer.output;
 
   const hypotheses: Hypothesis[] = [];
   const dropped: Dropped[] = [];
-  response.parsed_output.hypotheses.forEach((raw, i) => {
+  output.hypotheses.forEach((raw, i) => {
     const result = ground(raw, files, validator, i + 1);
     if ("reason" in result) dropped.push(result);
     else hypotheses.push(result);
   });
-  return { ...base, hypotheses, dropped, notes: response.parsed_output.notes };
+  return { ...base, hypotheses, dropped, notes: output.notes };
 }

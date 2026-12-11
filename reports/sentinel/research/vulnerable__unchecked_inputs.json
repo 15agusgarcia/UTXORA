@@ -1,0 +1,114 @@
+{
+  "schema": "sentinel-research/1",
+  "validator": "vulnerable/unchecked_inputs",
+  "validatorFile": "on-chain/validators/vulnerable/unchecked_inputs.ak",
+  "blind": true,
+  "engine": "Claude Code (subscription)",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-12-11T18:28:22.755Z",
+  "files": [
+    {
+      "path": "on-chain/validators/vulnerable/unchecked_inputs.ak",
+      "sha256": "0d41352f7ab539cc8590b82fe6765720bf8e7c40c1c4469a6076e3dc5894609f"
+    },
+    {
+      "path": "on-chain/lib/sentinel/types.ak",
+      "sha256": "defff504a7fdf12e3cc4a4b95e0602e82ce5b2bf169649b350b625f2ca2824ee"
+    }
+  ],
+  "stopReason": "tool_use",
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1437,
+    "cache_read_input_tokens": 1771,
+    "output_tokens": 849,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1437,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 849,
+        "cache_read_input_tokens": 1771,
+        "cache_creation_input_tokens": 1437,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1437
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null,
+    "equivalentApiCostUsd": 0.0144191
+  },
+  "hypotheses": [
+    {
+      "id": "vulnerable/unchecked_inputs/unchecked-inputs/1",
+      "category": "unchecked-inputs",
+      "validator": "vulnerable/unchecked_inputs",
+      "location": {
+        "file": "on-chain/validators/vulnerable/unchecked_inputs.ak",
+        "startLine": 21,
+        "endLine": 24,
+        "excerpt": "    expect Some(checked) = list.find(\n      tx.inputs,\n      fn(input) { input.output.address == own.output.address },\n    )"
+      },
+      "explanation": "The validator uses the first input at the same address (list.find) as `checked` instead of the input being spent (`own`). With several inputs from this script, every run can validate against the first one, not its own. An attacker could spend a large UTxO along with a small first UTxO. The output then only has to preserve the small UTxO's value minus the limit, so the larger UTxO can be drained. The `own` input is not used in the checks.",
+      "conditions": [
+        "Transaction spends at least two UTxOs at the script address",
+        "The attacker holds the spender key for the datum of the UTxO being drained",
+        "The first input by ordering has a lower value than the target input"
+      ],
+      "origin": "researcher",
+      "confidence": "high"
+    },
+    {
+      "id": "vulnerable/unchecked_inputs/double-satisfaction/2",
+      "category": "double-satisfaction",
+      "validator": "vulnerable/unchecked_inputs",
+      "location": {
+        "file": "on-chain/validators/vulnerable/unchecked_inputs.ak",
+        "startLine": 26,
+        "endLine": 31,
+        "excerpt": "      tx.outputs,\n      fn(output) {\n        output.address == checked.output.address && output.datum == checked.output.datum && lovelace_of(\n          output.value,\n        ) >= lovelace_of(checked.output.value) - allowance.limit\n      },"
+      },
+      "explanation": "The check is `list.any` over outputs for one that matches address, datum and a minimum lovelace. It is not tied to a specific input. One continuing output can satisfy the runs for several script inputs, so the value of the other inputs is not preserved. Because all inputs at the address share the same `checked`, a single output covers all of them.",
+      "conditions": [
+        "Several script UTxOs with identical datum are spent in one transaction",
+        "Attacker controls the spender of each spent UTxO"
+      ],
+      "origin": "researcher",
+      "confidence": "medium"
+    },
+    {
+      "id": "vulnerable/unchecked_inputs/datum-hijacking/3",
+      "category": "datum-hijacking",
+      "validator": "vulnerable/unchecked_inputs",
+      "location": {
+        "file": "on-chain/validators/vulnerable/unchecked_inputs.ak",
+        "startLine": 28,
+        "endLine": 30,
+        "excerpt": "        output.address == checked.output.address && output.datum == checked.output.datum && lovelace_of(\n          output.value,\n        ) >= lovelace_of(checked.output.value) - allowance.limit"
+      },
+      "explanation": "The datum comparison is against `checked`, not against `own`. If `checked` is a different UTxO, the continuing output's datum is not tied to the spent one. Only lovelace is checked, so native assets can be taken out of the script. A negative or very large `limit` in a datum created by anyone is not bounded either.",
+      "conditions": [
+        "Spent UTxO carries native assets or a datum different from the first input at the address",
+        "Attacker is the spender"
+      ],
+      "origin": "researcher",
+      "confidence": "low"
+    }
+  ],
+  "dropped": [],
+  "notes": "Spender signature is checked against the datum of the spent input. The `else` handler fails, so other purposes are rejected. No reference inputs are used, so missing-utxo-auth does not apply."
+}

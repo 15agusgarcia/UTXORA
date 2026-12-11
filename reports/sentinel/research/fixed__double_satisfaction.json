@@ -1,0 +1,58 @@
+{
+  "schema": "sentinel-research/1",
+  "validator": "fixed/double_satisfaction",
+  "validatorFile": "on-chain/validators/fixed/double_satisfaction.ak",
+  "blind": true,
+  "engine": "Claude Code (subscription)",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-12-11T18:28:22.608Z",
+  "files": [
+    {
+      "path": "on-chain/validators/fixed/double_satisfaction.ak",
+      "sha256": "9d5ad166291db93c9d7f501d9c4f12ba420bb4c1984efd304fb48f95c960243e"
+    },
+    {
+      "path": "on-chain/lib/sentinel/types.ak",
+      "sha256": "defff504a7fdf12e3cc4a4b95e0602e82ce5b2bf169649b350b625f2ca2824ee"
+    }
+  ],
+  "stopReason": "tool_use",
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1333,
+    "cache_read_input_tokens": 1771,
+    "output_tokens": 832,
+    "output_tokens_details": {
+      "thinking_tokens": 196
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1333,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 832,
+        "cache_read_input_tokens": 1771,
+        "cache_creation_input_tokens": 1333,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1333
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null,
+    "equivalentApiCostUsd": 0.0138331
+  },
+  "hypotheses": [],
+  "dropped": [],
+  "notes": "Double satisfaction is mitigated: each order input requires an output whose inline datum equals its own own_ref, so outputs can't be shared across inputs. There is no continuing output, reference input, or cross-input logic, so datum-hijacking, missing-utxo-auth and unchecked-inputs have nothing to attack. The else handler fails."
+}

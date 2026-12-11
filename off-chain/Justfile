@@ -93,11 +93,12 @@ clean:
     @rm -rf node_modules dist
 
 # Agent 1, the Vulnerability Researcher: review validators with Claude (one API call each).
-# Paths are from the repo root. Needs `ant auth login` or ANTHROPIC_API_KEY.
+# Paths are from the repo root. --engine claude-code uses your Claude Code plan;
+# --engine api needs `ant auth login` or ANTHROPIC_API_KEY. --model picks the model.
 # e.g. just research on-chain/validators/vesting.ak
-research +validators: _install
-    npx tsx src/sentinel/research-cli.ts {{validators}}
+research +args: _install
+    npx tsx src/sentinel/research-cli.ts {{args}}
 
 # Measure the Researcher on the lab: the 8 validators, blind, scored against the catalog.
-research-eval: _install
-    npx tsx src/sentinel/research-cli.ts --eval
+research-eval *args: _install
+    npx tsx src/sentinel/research-cli.ts --eval {{args}}
