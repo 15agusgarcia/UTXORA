@@ -296,6 +296,60 @@ export function validatePlan(plan: AttackPlan): string[] {
   return problems;
 }
 
+// ------------------------------- The check -----------------------------------
+
+/** What the attack transactions did, as measured once they are on chain. */
+export type AttackMetrics = {
+  /** Output label -> spent after the attack. */
+  spent: Record<string, boolean>;
+  /** Lovelace the attack transactions took out of the script (as a decimal string). */
+  netOutOfScript: string;
+  /** Lovelace the attack transactions paid each actor (decimal strings). */
+  paidTo: Partial<Record<ActorName, string>>;
+};
+
+export type Check = AttackPlan["check"];
+
+/** Whether every part of a check holds for measured metrics, with the facts. */
+export function checkHolds(check: Check, m: AttackMetrics): { holds: boolean; facts: string[] } {
+  const facts: string[] = [];
+  let holds = true;
+  for (const label of check.spent) {
+    const spent = m.spent[label] === true;
+    facts.push(`${label} ${spent ? "spent" : "still unspent"}`);
+    if (!spent) holds = false;
+  }
+  if (check.netOutOfScript !== undefined) {
+    const out = BigInt(m.netOutOfScript);
+    facts.push(`the attack took ${out} lovelace out of the script (threshold ${check.netOutOfScript})`);
+    if (out < BigInt(check.netOutOfScript)) holds = false;
+  }
+  for (const p of check.paidTo) {
+    const got = BigInt(m.paidTo[p.actor] ?? "0");
+    facts.push(`${p.actor} was paid ${got} lovelace (must be under ${p.lessThan})`);
+    if (got >= BigInt(p.lessThan)) holds = false;
+  }
+  return { holds, facts };
+}
+
+/**
+ * A stricter version of a check: thresholds only move the way that makes the
+ * check harder to meet (netOutOfScript up, paidTo.lessThan down, spent only
+ * grows). Whatever a reviewer proposes, the result is never looser.
+ */
+export function tighten(check: Check, proposal: { netOutOfScript?: number | null; paidTo?: { actor: ActorName; lessThan: number }[] }): Check {
+  const net =
+    proposal.netOutOfScript == null
+      ? check.netOutOfScript
+      : Math.max(check.netOutOfScript ?? proposal.netOutOfScript, proposal.netOutOfScript);
+  const paidTo = check.paidTo.map((p) => {
+    const q = proposal.paidTo?.find((x) => x.actor === p.actor);
+    return q ? { actor: p.actor, lessThan: Math.min(p.lessThan, q.lessThan) } : p;
+  });
+  for (const q of proposal.paidTo ?? []) if (!paidTo.some((p) => p.actor === q.actor)) paidTo.push(q);
+  return { spent: check.spent, ...(net !== undefined ? { netOutOfScript: net } : {}), paidTo };
+}
+
 /** The plan as the report's AttackScenario fields (inputs, outputs, datum, redeemer). */
 export function describePlan(plan: AttackPlan) {
   const txs = plan.attack;

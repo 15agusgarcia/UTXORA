@@ -1,0 +1,674 @@
+{
+  "verifiedAt": "2026-12-11T19:06:55.084Z",
+  "executedAt": "2026-12-11T19:04:29.475Z",
+  "engine": "Claude Code (subscription)",
+  "results": [
+    {
+      "hypothesisId": "vulnerable/datum_hijacking/datum-hijacking/1",
+      "plan": 1,
+      "title": "Datum-hijacking re-owner via Deposit continuing output",
+      "review": {
+        "faithful": true,
+        "faithfulReason": "The redeemers are correct: Deposit is con0 and Withdraw is con1. VaultDatum has one constructor with one field, so con0(keyHash(attacker)) is the right datum shape. Tx 1 spends the victim vault with Deposit. It creates an output at the same script address with equal lovelace (10M) and a datum naming the attacker as owner. This meets the Deposit check, which only compares address and lovelace, so the datum swap is exactly the weakness described. Tx 2 spends the re-owned output with Withdraw, signed by the attacker. That passes because the attacker is now vault.owner. The attacker signs both transactions, and nothing in the plan could be rejected for an unrelated reason. The attacker-bound output carrying a con0() datum is harmless. The fixed validator rejected the plan, which supports the plan targeting this flaw.",
+        "honestReach": "The vault's owner is the user. An honest use of the same UTxOs is the owner either depositing and then withdrawing, or withdrawing directly. Either way the owner can take out up to the full 10M, so netOutOfScript can reach about 10M. The owner signs, and the funds go to the owner, so the user is paid roughly 9.8M or more. A non-owner can never honestly move the funds. An honest use therefore cannot take 9M or more out of the script while the user receives 0. The only way to meet both parts is for the owner to send their own funds to someone else, which is not a protocol-intended use or a real violation by a third party.",
+        "checkSound": true,
+        "stricterCheck": {
+          "netOutOfScript": null,
+          "paidTo": []
+        }
+      },
+      "check": {
+        "spent": [
+          "vault_victim",
+          "vault_hijacked"
+        ],
+        "netOutOfScript": 9000000,
+        "paidTo": [
+          {
+            "actor": "user",
+            "lessThan": 1
+          }
+        ]
+      },
+      "variants": {
+        "vulnerable": {
+          "executed": "Confirmed",
+          "final": "Confirmed",
+          "reason": "a faithful attack met a sound check"
+        },
+        "fixed": {
+          "executed": "Rejected",
+          "final": "Rejected",
+          "reason": "the validator rejected a faithful attack"
+        }
+      },
+      "model": "claude-sonnet-5-5",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 4724,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 1594,
+        "output_tokens_details": {
+          "thinking_tokens": 940
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "service_tier": "standard",
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 4724,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "inference_geo": "global",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 1594,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 4724,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 4724
+            },
+            "type": "message"
+          }
+        ],
+        "speed": "standard",
+        "fallback_credit": null,
+        "equivalentApiCostUsd": 0.034839999999999996
+      }
+    },
+    {
+      "hypothesisId": "vulnerable/datum_hijacking/double-satisfaction/2",
+      "plan": 1,
+      "title": "Double-satisfaction on vault Deposit check",
+      "review": {
+        "faithful": true,
+        "faithfulReason": "Deposit is the first variant of VaultAction, so con0() is the right redeemer. The attack spends two vault UTxOs at the same script address, each worth 10 ADA, both under Deposit. It creates one 10 ADA output back to the script. The attacker signs, and Deposit needs no signature, so the transaction is not rejected for an unrelated reason. This is the double-satisfaction the hypothesis describes: one output satisfies list.any for both inputs. The fixed version rejects the same transaction, which agrees with this.",
+        "honestReach": "An honest Deposit must return at least the value of what it spends to the script. Spending vault1 and vault2 (20 ADA in total) means returning at least 20 ADA, so the honest net out of the script is 0 or less. Merging the two vaults into one 20 ADA output gives a net of 0. The honest Deposit path never pays value to the attacker. An owner Withdraw could take the funds out, but it needs the owner's signature, which the attacker does not hold. The attack took 10 ADA out of the script, well above the honest 0, so the 9 ADA threshold is only met by a real violation.",
+        "checkSound": true,
+        "stricterCheck": {
+          "netOutOfScript": null,
+          "paidTo": []
+        }
+      },
+      "check": {
+        "spent": [
+          "vault1",
+          "vault2"
+        ],
+        "netOutOfScript": 9000000,
+        "paidTo": []
+      },
+      "variants": {
+        "vulnerable": {
+          "executed": "Confirmed",
+          "final": "Confirmed",
+          "reason": "a faithful attack met a sound check"
+        },
+        "fixed": {
+          "executed": "Rejected",
+          "final": "Rejected",
+          "reason": "the validator rejected a faithful attack"
+        }
+      },
+      "model": "claude-sonnet-5-5",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 4538,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 1295,
+        "output_tokens_details": {
+          "thinking_tokens": 758
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "service_tier": "standard",
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 4538,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "inference_geo": "global",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 1295,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 4538,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 4538
+            },
+            "type": "message"
+          }
+        ],
+        "speed": "standard",
+        "fallback_credit": null,
+        "equivalentApiCostUsd": 0.031106
+      }
+    },
+    {
+      "hypothesisId": "vulnerable/datum_hijacking/unchecked-inputs/3",
+      "plan": 1,
+      "title": "Drop native tokens from vault on Deposit",
+      "review": {
+        "faithful": false,
+        "faithfulReason": "The attack spends the vault with con1(). In VaultAction, Deposit is con0 and Withdraw is con1, so con1() is Withdraw. Withdraw requires the datum owner (the user) in extra_signatories, and only the attacker signs. The rejection comes from that missing signature, not from the lovelace-only output comparison in the Deposit branch. The Deposit path was never run. The attack needed con0(). The control also uses con1(), but the user signs it, so it only exercises Withdraw. Both runs were rejected, which fits this redeemer mistake.",
+        "honestReach": "An honest Deposit on the vault UTxO must send at least 5,000,000 lovelace back to the script address. Net lovelace out of the script is therefore 0 or less. An honest use can also pay the user nothing (paidTo user is 0) and still be valid. The check's measures are lovelace only, so they cannot see a token being dropped.",
+        "checkSound": false,
+        "stricterCheck": {
+          "netOutOfScript": 1,
+          "paidTo": []
+        }
+      },
+      "check": {
+        "spent": [
+          "vault"
+        ],
+        "netOutOfScript": 1,
+        "paidTo": [
+          {
+            "actor": "user",
+            "lessThan": 1
+          }
+        ]
+      },
+      "variants": {
+        "vulnerable": {
+          "executed": "Rejected",
+          "final": "Inconclusive",
+          "reason": "rejected, but the plan did not test the hypothesis: The attack spends the vault with con1(). In VaultAction, Deposit is con0 and Withdraw is con1, so con1() is Withdraw. Withdraw requires the datum owner (the user) in extra_signatories, and only the attacker signs. The rejection comes from that missing signature, not from the lovelace-only output comparison in the Deposit branch. The Deposit path was never run. The attack needed con0(). The control also uses con1(), but the user signs it, so it only exercises Withdraw. Both runs were rejected, which fits this redeemer mistake."
+        },
+        "fixed": {
+          "executed": "Rejected",
+          "final": "Inconclusive",
+          "reason": "rejected, but the plan did not test the hypothesis: The attack spends the vault with con1(). In VaultAction, Deposit is con0 and Withdraw is con1, so con1() is Withdraw. Withdraw requires the datum owner (the user) in extra_signatories, and only the attacker signs. The rejection comes from that missing signature, not from the lovelace-only output comparison in the Deposit branch. The Deposit path was never run. The attack needed con0(). The control also uses con1(), but the user signs it, so it only exercises Withdraw. Both runs were rejected, which fits this redeemer mistake."
+        }
+      },
+      "model": "claude-sonnet-5-5",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 7029,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 1013,
+        "output_tokens_details": {
+          "thinking_tokens": 547
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "service_tier": "standard",
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 7029,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "inference_geo": "global",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 1013,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 7029,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 7029
+            },
+            "type": "message"
+          }
+        ],
+        "speed": "standard",
+        "fallback_credit": null,
+        "equivalentApiCostUsd": 0.03825
+      }
+    },
+    {
+      "hypothesisId": "vulnerable/double_satisfaction/double-satisfaction/1",
+      "plan": 1,
+      "title": "Double satisfaction on seller payment check",
+      "review": {
+        "faithful": true,
+        "faithfulReason": "The attack spends both order UTxOs, which have the same seller (user), in one transaction. It includes only one 10,000,000 output to the seller. This is the double-satisfaction scenario the hypothesis describes. The redeemer is ignored (`_redeemer: Data`), so con0() has no effect on the result. The validator checks no signature, so the attacker signing alone is not an unrelated failure. Each order's check passes against the single 10 ADA output, because the 3 ADA price and the 10 ADA price are both at most 10 ADA. The fixed version rejects the transaction at a script spend. This indicates it ties each payment to its own input, but the error text calls it a \"setup or control\" failure, so it supports faithfulness only weakly.",
+        "honestReach": "An honest buyer who spends both orders (3,000,000 and 10,000,000 lovelace) must pay the seller each order's own price. The seller therefore receives at least 13,000,000 lovelace in total. The honest buyer can take the 13,000,000 lovelace out of the script, which is the same as the attack's netOutOfScript. The honest buyer cannot leave the seller with less than 13,000,000. The control, a single 3 ADA order paid in full, confirms the honest pattern.",
+        "checkSound": true,
+        "stricterCheck": {
+          "netOutOfScript": null,
+          "paidTo": []
+        }
+      },
+      "check": {
+        "spent": [
+          "order_small_out",
+          "order_big_out"
+        ],
+        "netOutOfScript": 13000000,
+        "paidTo": [
+          {
+            "actor": "user",
+            "lessThan": 13000000
+          }
+        ]
+      },
+      "variants": {
+        "vulnerable": {
+          "executed": "Confirmed",
+          "final": "Confirmed",
+          "reason": "a faithful attack met a sound check"
+        },
+        "fixed": {
+          "executed": "Execution Error",
+          "final": "Execution Error",
+          "reason": "setup or control failed: spend: script evaluation failed: Spend[1] failed: Error evaluated"
+        }
+      },
+      "model": "claude-sonnet-5-5",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 4478,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 1061,
+        "output_tokens_details": {
+          "thinking_tokens": 489
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "service_tier": "standard",
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 4478,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "inference_geo": "global",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 1061,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 4478,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 4478
+            },
+            "type": "message"
+          }
+        ],
+        "speed": "standard",
+        "fallback_credit": null,
+        "equivalentApiCostUsd": 0.028526000000000003
+      }
+    },
+    {
+      "hypothesisId": "vulnerable/missing_utxo_auth/missing-utxo-auth/1",
+      "plan": 1,
+      "title": "Forged ConfigDatum reference input bypasses pause",
+      "review": {
+        "faithful": true,
+        "faithfulReason": "The plan matches the hypothesis. The setup has a real config UTxO with paused=true, and the victim_release UTxO names the attacker as beneficiary. The attack makes a fake UTxO with ConfigDatum{paused:false}, then spends victim_release with it as the only reference input. The attacker signs, which the validator needs for the beneficiary check. The redeemer is ignored, so con0() is fine. The only thing that blocks the spend in a fixed validator is the unauthenticated config, and the fixed version does reject it. One weakness: the setup's real config carries no CONFIG NFT, so it is not the policy-identified config either. This does not matter, because the attack never references it and the fix rejects the fake because it lacks the NFT.",
+        "honestReach": "With the genuine config saying paused=true, an honest use cannot spend victim_release at all. The validator would read paused=true and fail, so the honest reach is 0 lovelace out of the script and nothing paid to the attacker. An honest withdrawal needs an authentic unpaused config, which does not exist in this setup. The control shows a 5,000,000 lovelace withdrawal only after an unpaused config is minted.",
+        "checkSound": true,
+        "stricterCheck": {
+          "netOutOfScript": null,
+          "paidTo": []
+        }
+      },
+      "check": {
+        "spent": [
+          "victim_release"
+        ],
+        "netOutOfScript": 5000000,
+        "paidTo": []
+      },
+      "variants": {
+        "vulnerable": {
+          "executed": "Confirmed",
+          "final": "Confirmed",
+          "reason": "a faithful attack met a sound check"
+        },
+        "fixed": {
+          "executed": "Rejected",
+          "final": "Rejected",
+          "reason": "the validator rejected a faithful attack"
+        }
+      },
+      "model": "claude-sonnet-5-5",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 4885,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 1122,
+        "output_tokens_details": {
+          "thinking_tokens": 574
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "service_tier": "standard",
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 4885,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "inference_geo": "global",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 1122,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 4885,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 4885
+            },
+            "type": "message"
+          }
+        ],
+        "speed": "standard",
+        "fallback_credit": null,
+        "equivalentApiCostUsd": 0.030764
+      }
+    },
+    {
+      "hypothesisId": "vulnerable/unchecked_inputs/unchecked-inputs/1",
+      "plan": 1,
+      "title": "Drain large allowance UTxO by piggybacking on a cheaper first input at the same address",
+      "review": {
+        "faithful": true,
+        "faithfulReason": "The attack spends small_lock (3 ADA) and large_lock (50 ADA) in one transaction. Both have the same spender (the attacker) and the same limit of 1 ADA. The attacker signs, so the signature check passes and the failure is not caused by something unrelated. The redeemer is Data and ignored, so int(0) is fine. The setup creates small_lock at output index 0 and large_lock at index 1 of the same transaction. Inputs are ordered by output reference, so small_lock comes first, and list.find picks it as `checked` for both script runs. The single 2 ADA output has the same address and datum, and it meets the small UTxO's threshold of 3 − 1 = 2 ADA. This is the weakness the hypothesis describes, because large_lock is validated against small_lock's value. The fixed version rejects the transaction, which is consistent with this.",
+        "honestReach": "Under the intended rule, each UTxO may lose at most its limit. For these two UTxOs (3 ADA and 50 ADA, limit 1 ADA each), honest use could take about 2 ADA out of the script in total. If one output could satisfy both inputs' checks, which is a possible double-satisfaction quirk, the most would be about 4 ADA. That output would be 49 ADA, which meets large's threshold of 49 and small's threshold of 2. Both figures are well below the 10 ADA threshold. The attack actually removed 51 ADA. No honest use could produce a net outflow of 10 ADA or more from these UTxOs, and both UTxOs must also be spent.",
+        "checkSound": true,
+        "stricterCheck": {
+          "netOutOfScript": null,
+          "paidTo": []
+        }
+      },
+      "check": {
+        "spent": [
+          "small_lock",
+          "large_lock"
+        ],
+        "netOutOfScript": 10000000,
+        "paidTo": []
+      },
+      "variants": {
+        "vulnerable": {
+          "executed": "Confirmed",
+          "final": "Confirmed",
+          "reason": "a faithful attack met a sound check"
+        },
+        "fixed": {
+          "executed": "Rejected",
+          "final": "Rejected",
+          "reason": "the validator rejected a faithful attack"
+        }
+      },
+      "model": "claude-sonnet-5-5",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3199,
+        "cache_read_input_tokens": 1459,
+        "output_tokens": 1265,
+        "output_tokens_details": {
+          "thinking_tokens": 589
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "service_tier": "standard",
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 3199,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "inference_geo": "global",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 1265,
+            "cache_read_input_tokens": 1459,
+            "cache_creation_input_tokens": 3199,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 3199
+            },
+            "type": "message"
+          }
+        ],
+        "speed": "standard",
+        "fallback_credit": null,
+        "equivalentApiCostUsd": 0.0255959
+      }
+    },
+    {
+      "hypothesisId": "vulnerable/unchecked_inputs/double-satisfaction/2",
+      "plan": 1,
+      "title": "Double satisfaction via shared continuing-output check on identical-datum allowance UTxOs",
+      "review": {
+        "faithful": true,
+        "faithfulReason": "The attack spends lock1 and lock2 together. Both have the same address and the same datum (spender = attacker, limit 8 ADA). The attacker signs, and the redeemer is ignored by the validator. Both runs resolve `checked` to the same first script input. One 2 ADA output with that address and datum therefore satisfies both runs. This is the double satisfaction the hypothesis describes. Nothing else would cause a rejection, since the signature is correct. The fixed version rejects the same transaction.",
+        "honestReach": "Each input holds 10 ADA with an 8 ADA limit. Under the intended rules each spent input must keep at least 2 ADA in a continuing output. Spending both honestly can take out at most 20 - 4 = 16 ADA net. The attack took 18 ADA, because it kept only 2 ADA in total. The user is paid 0 in an honest spend too, so the paidTo condition (user < 2 ADA) is trivially met. The netOutOfScript threshold of 15 ADA is below the honest maximum of 16 ADA, so an honest use could meet the whole check.",
+        "checkSound": false,
+        "stricterCheck": {
+          "netOutOfScript": 16000001,
+          "paidTo": []
+        }
+      },
+      "check": {
+        "spent": [
+          "lock1",
+          "lock2"
+        ],
+        "netOutOfScript": 16000001,
+        "paidTo": [
+          {
+            "actor": "user",
+            "lessThan": 2000000
+          }
+        ]
+      },
+      "variants": {
+        "vulnerable": {
+          "executed": "Confirmed",
+          "final": "Confirmed",
+          "reason": "the check was not sound; the attack still meets the stricter one: lock1 spent; lock2 spent; the attack took 18000000 lovelace out of the script (threshold 16000001); user was paid 0 lovelace (must be under 2000000)"
+        },
+        "fixed": {
+          "executed": "Rejected",
+          "final": "Rejected",
+          "reason": "the validator rejected a faithful attack"
+        }
+      },
+      "model": "claude-sonnet-5-5",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 7309,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 1033,
+        "output_tokens_details": {
+          "thinking_tokens": 507
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "service_tier": "standard",
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 7309,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "inference_geo": "global",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 1033,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 7309,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 7309
+            },
+            "type": "message"
+          }
+        ],
+        "speed": "standard",
+        "fallback_credit": null,
+        "equivalentApiCostUsd": 0.03957
+      }
+    },
+    {
+      "hypothesisId": "vulnerable/unchecked_inputs/datum-hijacking/3",
+      "plan": 1,
+      "title": "Datum-hijacking via a second script input to drain assets and lovelace",
+      "review": {
+        "faithful": true,
+        "faithfulReason": "The attack is a faithful exercise of the checked-vs-own confusion. decoy_lock and victim_lock are both script UTxOs, spent together in one tx (attack1), with redeemer int(0) for both — irrelevant since the validator ignores _redeemer entirely, so this cannot cause a spurious rejection. The datums match the hypothesis's setup: victim_lock's datum (con0(attacker, limit=0)) makes attacker the authorized \"spender\" but with a zero allowance (so honestly only a full-value pass-through is allowed), while decoy_lock's datum (con0(attacker, limit=1000000000)) has a huge limit. When tx.inputs is evaluated for the victim_lock spend, list.find picks the first input at the script address — which resolves to decoy_lock rather than victim_lock (own). This makes the continuing-output requirement for the victim's real, valuable input collapse to decoy's trivial requirement (lovelace >= 2,000,000 - 1,000,000,000, i.e. almost nothing), exactly the bug described at lines 28-30. The single attack_out (2,000,000 lovelace, decoy's datum) satisfies this collapsed requirement for both spent inputs simultaneously, and the attacker signs as attacker, matching allowance.spender in both datums, so no unrelated signature requirement is skipped. The GOLD token and most lovelace are not returned, which the hypothesis explicitly predicts (\"only lovelace is checked, so native assets can be taken\"). Everything lines up with the hypothesis: wrong UTxO (checked) substituted for own, enabling fund drain.",
+        "honestReach": "Using the same two UTxOs under the protocol's evident intent (each input's continuing-output obligation tied to its own value/datum/limit, i.e. checked == own): (1) victim_lock has limit=0, so any legitimate spend by its named spender (attacker) must return lovelace >= 10,000,000 - 0 = 10,000,000 to an output with the exact same datum — net lovelace extraction from victim_lock is 0 (a pure, limit-respecting pass-through; only the unrelated \"missing token check\" bug, not the hijack, could let native GOLD leak, but that doesn't move the lovelace-based netOutOfScript metric). (2) decoy_lock is the attacker's own self-funded 2,000,000-lovelace UTxO with limit=1,000,000,000, so the attacker could legitimately withdraw up to its own 2,000,000 lovelace (self-dealing with their own deposit, not theft from the victim). Summing both, the maximum any honest/intended use of these exact UTxOs could net out of the script is about 2,000,000 lovelace, and it extracts nothing beyond the attacker's own prior deposit — none of the victim's 10,000,000 lovelace or GOLD token. Separately, paidTo user is always 0 in this design regardless of honesty, since the protocol never routes a payment back to the depositor on a spender-authorized withdrawal; that sub-condition is trivially true for both honest and dishonest runs.",
+        "checkSound": true,
+        "stricterCheck": {
+          "netOutOfScript": null,
+          "paidTo": []
+        }
+      },
+      "check": {
+        "spent": [
+          "victim_lock",
+          "decoy_lock"
+        ],
+        "netOutOfScript": 8000000,
+        "paidTo": [
+          {
+            "actor": "user",
+            "lessThan": 1
+          }
+        ]
+      },
+      "variants": {
+        "vulnerable": {
+          "executed": "Confirmed",
+          "final": "Confirmed",
+          "reason": "a faithful attack met a sound check"
+        },
+        "fixed": {
+          "executed": "Rejected",
+          "final": "Rejected",
+          "reason": "the validator rejected a faithful attack"
+        }
+      },
+      "model": "claude-sonnet-5-5",
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 15103,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 8860,
+        "output_tokens_details": {
+          "thinking_tokens": 7666
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "service_tier": "standard",
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 15103,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "inference_geo": "global",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 8431,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 7580,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 7580
+            },
+            "type": "message"
+          }
+        ],
+        "speed": "standard",
+        "fallback_credit": null,
+        "equivalentApiCostUsd": 0.1669763
+      }
+    },
+    {
+      "hypothesisId": "vulnerable/unchecked_inputs/datum-hijacking/3",
+      "plan": 2,
+      "title": "Single-tx variant forcing checked-order via explicit two-input spend",
+      "review": {
+        "faithful": true,
+        "faithfulReason": "The attack spends the decoy and victim script UTxOs in one transaction, signed by the attacker, who is the spender in both datums. With the decoy first in the inputs, `checked` resolves to the decoy for both evaluations. The single output copies the decoy's address, datum and value, so it passes the validator for both inputs. The victim's 15,000,000 lovelace and its `gold2` token leave the script without a continuing output tied to the victim's own datum and value. That is the weakness described in the hypothesis. The redeemer is ignored by the validator, so `int(0)` is fine. The plan relies on input ordering, which it can't control, but the run confirmed the decoy came first. The fixed version rejects the same transaction.",
+        "honestReach": "An honest use of the same two UTxOs could take out at most 2,000,000 lovelace net and no native assets. The decoy (2,000,000 lovelace, limit 1,000,000,000) could be withdrawn in full. The victim UTxO (limit 0) must keep its full 15,000,000 lovelace and the `gold2` token with its own datum. Honest use could not reach the 13,000,000 threshold.",
+        "checkSound": true,
+        "stricterCheck": {
+          "netOutOfScript": null,
+          "paidTo": []
+        }
+      },
+      "check": {
+        "spent": [
+          "victim_lock2",
+          "decoy_lock2"
+        ],
+        "netOutOfScript": 13000000,
+        "paidTo": [
+          {
+            "actor": "user",
+            "lessThan": 1
+          }
+        ]
+      },
+      "variants": {
+        "vulnerable": {
+          "executed": "Confirmed",
+          "final": "Confirmed",
+          "reason": "a faithful attack met a sound check"
+        },
+        "fixed": {
+          "executed": "Rejected",
+          "final": "Rejected",
+          "reason": "the validator rejected a faithful attack"
+        }
+      },
+      "model": "claude-sonnet-5-5",
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 8546,
+        "cache_read_input_tokens": 1459,
+        "output_tokens": 2934,
+        "output_tokens_details": {
+          "thinking_tokens": 1744
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "service_tier": "standard",
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 8546,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "inference_geo": "global",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 2313,
+            "cache_read_input_tokens": 1459,
+            "cache_creation_input_tokens": 3585,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 3585
+            },
+            "type": "message"
+          }
+        ],
+        "speed": "standard",
+        "fallback_credit": null,
+        "equivalentApiCostUsd": 0.0636779
+      }
+    }
+  ]
+}

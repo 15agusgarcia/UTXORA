@@ -109,3 +109,8 @@ research-eval *args: _install
 attack *args: _install
     @npm run --silent bundle-blueprint
     npx tsx src/sentinel/attack-cli.ts {{args}}
+
+# Agent 4, the Security Verifier: review the last executed attacks (`attack --execute`).
+# It can only make a verdict more cautious. e.g. just verify --engine claude-code --model claude-sonnet-5-5
+verify *args: _install
+    npx tsx src/sentinel/verify-cli.ts {{args}}

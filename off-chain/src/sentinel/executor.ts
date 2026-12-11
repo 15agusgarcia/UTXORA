@@ -18,10 +18,19 @@ import {
   type UTxO,
 } from "@meshsdk/core";
 
-import { type ActorName, type AttackPlan, type DataContext, toData, type TxPlan, validatePlan } from "./attack-plan.js";
+import {
+  type ActorName,
+  type AttackMetrics,
+  type AttackPlan,
+  checkHolds,
+  type DataContext,
+  toData,
+  type TxPlan,
+  validatePlan,
+} from "./attack-plan.js";
 import { type Actor, type Finding, type Lab, labScript, outputAt, send, totalLovelace, type Variant, verify } from "./lab.js";
 
-export type PlanResult = Finding & { scriptHash: string };
+export type PlanResult = Finding & { scriptHash: string; metrics?: AttackMetrics };
 
 const lovelaceOf = (utxo: UTxO) => totalLovelace([utxo]);
 
@@ -80,6 +89,7 @@ export async function executePlan(lab: Lab, variant: Variant, name: string, plan
   const addressOf = (to: "script" | ActorName) => (to === "script" ? script.address : actors[to].address);
 
   let netOut = 0n;
+  let metrics: AttackMetrics | undefined;
   const paid = new Map<ActorName, bigint>();
 
   async function run(tx: TxPlan, phase: "control" | "setup" | "attack"): Promise<string> {
@@ -141,28 +151,21 @@ export async function executePlan(lab: Lab, variant: Variant, name: string, plan
       for (const tx of plan.attack) txs.push(await run(tx, "attack"));
     },
     check: async () => {
-      const facts: string[] = [];
-      let violated = true;
+      const spent: Record<string, boolean> = {};
       for (const label of plan.check.spent) {
         const u = need(label);
-        const still = (await lab.provider.fetchAddressUTxOs(u.output.address)).some(
+        spent[label] = !(await lab.provider.fetchAddressUTxOs(u.output.address)).some(
           (x) => x.input.txHash === u.input.txHash && x.input.outputIndex === u.input.outputIndex,
         );
-        facts.push(`${label} ${still ? "still unspent" : "spent"}`);
-        if (still) violated = false;
       }
-      if (plan.check.netOutOfScript !== undefined) {
-        const ok = netOut >= BigInt(plan.check.netOutOfScript);
-        facts.push(`the attack took ${netOut} lovelace out of the script (threshold ${plan.check.netOutOfScript})`);
-        if (!ok) violated = false;
-      }
-      for (const p of plan.check.paidTo) {
-        const got = paid.get(p.actor) ?? 0n;
-        facts.push(`${p.actor} was paid ${got} lovelace (must be under ${p.lessThan})`);
-        if (got >= BigInt(p.lessThan)) violated = false;
-      }
-      return { violated, observed: `${facts.join("; ")}.` };
+      metrics = {
+        spent,
+        netOutOfScript: netOut.toString(),
+        paidTo: Object.fromEntries([...paid].map(([a, v]) => [a, v.toString()])),
+      };
+      const { holds, facts } = checkHolds(plan.check, metrics);
+      return { violated: holds, observed: `${facts.join("; ")}.` };
     },
   });
-  return { ...finding, scriptHash: script.hash };
+  return { ...finding, scriptHash: script.hash, ...(metrics ? { metrics } : {}) };
 }

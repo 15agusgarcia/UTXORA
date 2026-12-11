@@ -272,3 +272,53 @@ Known limits:
 - The check's thresholds come from the model. Nothing yet proves an honest use
   can't reach them; that is a job for the Security Verifier.
 - Only the lab validators are executed: one script, no addresses in data.
+
+## Agent 4: the Security Verifier
+
+`verifier.ts`, run with `just -f off-chain/Justfile verify [--engine …] [--model …]`
+after `attack --execute`. Execution gives each attack a verdict. The Verifier
+then has a model review the run, and applies its answers by fixed rules
+(`finalVerdict`). **The model can only make a verdict more cautious, never
+raise one.**
+
+The review answers two questions, from the hypothesis, the source, the plan
+and the execution with its measured metrics:
+
+- **faithful:** do the attack transactions exercise the hypothesis? A Rejected
+  or Confirmed run of an unfaithful plan becomes Inconclusive, with the
+  reason. A wrong redeemer is not a defense, and it is not a finding.
+- **checkSound:** could an honest use of the same UTxOs meet the check? If so,
+  the model proposes a stricter check. `tighten` keeps only changes that
+  make it harder: `netOutOfScript` only goes up, `paidTo.lessThan` only goes
+  down, nothing is dropped. The run's recorded metrics are judged again
+  against it, deterministically. If they still meet it, the result stays
+  Confirmed; if not, it is Inconclusive.
+
+The executor records the metrics with each run (`spent`, `netOutOfScript`,
+`paidTo`), so tightening needs no new transactions. Results:
+`reports/sentinel/attacks/verified.json`.
+
+### First run
+
+2026-12-11, `claude-code` engine, `claude-sonnet-5-5`, over a fresh execution
+of the saved plans:
+
+- The vault's dropped-tokens plan was rejected on both variants. The Verifier
+  found the redeemer was `Withdraw` (`con1()`), not `Deposit`. Both verdicts
+  became Inconclusive, and the hypothesis is still open.
+- The allowance's double satisfaction had a check an honest use reaches
+  (15 ADA; honest maximum 16). The Verifier tightened it to 16 ADA plus 1
+  lovelace. The attack had taken 18 ADA, so it stays Confirmed, now on a sound
+  check.
+- Every other verdict was kept.
+
+### Input order
+
+The two datum-hijacking plans on the allowance were Rejected in the first
+execution and Confirmed in the second, with the same plans. The ledger sorts a
+transaction's inputs by output reference (transaction hash first), and that
+validator checks only the first input at its address. Plans that lock their
+UTxOs in separate transactions get a random order on each run. One
+execution of such a plan is therefore not enough to call the validator safe.
+Two possible fixes: lock both UTxOs in one transaction, so that output order
+decides, or run the attack several times.
