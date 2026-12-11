@@ -34,6 +34,7 @@ export function Vesting({ provider, wallet }: { provider: Provider; wallet?: Wal
   const [pending, setPending] = useState(false);
   const [positions, setPositions] = useState<Position[]>([]);
   const [status, setStatus] = useState("");
+  const [readError, setReadError] = useState("");
   const [busy, setBusy] = useState(false);
   const [beneficiary, setBeneficiary] = useState("");
   const [amount, setAmount] = useState("10");
@@ -63,8 +64,12 @@ export function Vesting({ provider, wallet }: { provider: Provider; wallet?: Wal
       setPaused(state.paused);
       setPending(state.pending !== null);
       setPositions(await fetchPositions(provider, script.address));
-    } catch (e) {
-      setStatus(`Could not read the chain: ${e instanceof Error ? e.message : JSON.stringify(e)}`);
+      setReadError("");
+    } catch {
+      // Mesh's Koios provider turns any failed request (e.g. the public tier's
+      // rate limit) into "no UTxOs", so this is usually transient: keep the last
+      // good state and retry on the next refresh.
+      setReadError("Could not read the chain just now (Koios may be rate-limiting); showing the last state read. Retrying in 30 s.");
     }
   }, [settings, script, provider]);
 
@@ -232,6 +237,7 @@ export function Vesting({ provider, wallet }: { provider: Provider; wallet?: Wal
       )}
 
       {status && <p className="status" role="status">{status}</p>}
+      {readError && <p className="status">{readError}</p>}
 
       {script && (
         <section>
