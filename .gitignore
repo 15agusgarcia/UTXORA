@@ -4,6 +4,10 @@ build/
 dist/
 # Generated code (e.g. blueprint bundled into the off-chain library)
 *.generated.ts
+# The CIP-57 blueprint is a build artifact: `just build` regenerates it
+# (on-chain/plutus.json is what Aiken writes; the build copies it there).
+blueprint/plutus.json
+on-chain/plutus.json
 
 # Dependencies
 node_modules/
@@ -26,5 +30,7 @@ frontend/.env
 .DS_Store
 Thumbs.db
 
-# Yaci devnet logs
+# Yaci devnet logs and CLI history
 devnet/.yaci-devnet.log
+devnet/logs/
+devnet/yaci-cli.history
