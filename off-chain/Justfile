@@ -56,5 +56,11 @@ create token lovelace: _install
 redeem txhash: _install
     npx tsx src/cli.ts redeem {{txhash}}
 
+# Run the Sentinel attacks on the local devnet (needs INDEXER_URL in ../.env
+# or the environment). Writes ../reports/sentinel/lab-results.json.
+sentinel: _install
+    @npm run --silent bundle-blueprint
+    npx tsx src/sentinel/run.ts
+
 clean:
     @rm -rf node_modules dist

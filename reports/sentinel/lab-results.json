@@ -1,0 +1,142 @@
+{
+  "executedAt": "2026-12-11T01:54:30.622Z",
+  "environment": "local Yaci devnet",
+  "evaluator": "MeshJS local script evaluation (a Rejected attack is never submitted)",
+  "results": [
+    {
+      "id": "datum-hijacking",
+      "title": "Datum Hijacking",
+      "variant": "vulnerable",
+      "verdict": "Confirmed",
+      "setupTxs": [
+        "b42fea463374e0f3b2ff46245688fb8812aa7360cc5e596d211e8900b215ce80",
+        "3584f36562b1e1a7b94edbcc44e3caf1b53682a2c7ef54db6e491fca5ea4c13e"
+      ],
+      "attackTxs": [
+        "936994803ad937f1744e8cfdccd7b027e923e7a570c61e5935dfcfe164df741a",
+        "f9d5e5a09a6a702e80fed5d813b4c969bffef67214ee42bd03ae2129dcb9c286"
+      ],
+      "expected": "A deposit cannot change the owner of the vault.",
+      "observed": "The attacker rewrote the owner and then withdrew the 10 ADA the user had locked.",
+      "controlTx": "7a5e920dec5c0cde1223e549bdf4e13f331659131403d80227c69302a1755e05",
+      "scriptHash": "d893c1348e09d18793139dd46957c69576a1f7cca33f17fe7b29e2b1"
+    },
+    {
+      "id": "datum-hijacking",
+      "title": "Datum Hijacking",
+      "variant": "fixed",
+      "verdict": "Rejected",
+      "setupTxs": [
+        "ff961baae1d039c3044004947e4e2256c121b908264130829ad313ecd69fa858",
+        "a50048d67a35e7df3548124f0fa5f95ed8c104a0420362f01dd99d018c1326c8"
+      ],
+      "attackTxs": [],
+      "expected": "A deposit cannot change the owner of the vault.",
+      "observed": "spend: script evaluation failed: Spend[1] failed: Error evaluated\nscript: 95086ecef593b4aa5365b6a3c4a132f78a98df086a6ab773f553f81e\nspent budget: { mem: 76435, steps: 34978641 }",
+      "controlTx": "a58d8e4d4e4d11c1d3bd2f6f81005a89ecb9874514ce1a610baf8e67f5767a97",
+      "scriptHash": "95086ecef593b4aa5365b6a3c4a132f78a98df086a6ab773f553f81e"
+    },
+    {
+      "id": "missing-utxo-auth",
+      "title": "Missing UTxO Authentication",
+      "variant": "vulnerable",
+      "verdict": "Confirmed",
+      "setupTxs": [
+        "cb79e686e8fcaf1fdd28571b0842267c8252559bf095e14bb78af02227c7e7aa",
+        "6bd79215845edab3eb728f716f5ae252067616a0450d472e520e4f33a89bfbdd",
+        "f863353d6952a00abc9872e42dc5bc5add92492a939e2296f564bedf8b115f46",
+        "5af27d52d01b84c3d21011848fa91a50b6241ef50248fa13842e10bbe735af9d",
+        "4250fdaf23d5a8bbbee9a85b2f7541fa25d986f25df7030548de8f5f4ef4d877"
+      ],
+      "attackTxs": [
+        "4005a28c737e61720fde233209b6b4c1ab955ba4bba9206faf8ae82601f44fcb"
+      ],
+      "expected": "Nothing is released while the genuine config is paused.",
+      "observed": "Genuine config still paused: true. Locked funds released: true.",
+      "controlTx": "25892f669650a75a6a3808f53d21b679d9ef399e4ed91eae5e275c7c5e6e81cf",
+      "scriptHash": "996efc64a90644be864c471f0892b42567b0f96e17157624710a60ff"
+    },
+    {
+      "id": "missing-utxo-auth",
+      "title": "Missing UTxO Authentication",
+      "variant": "fixed",
+      "verdict": "Rejected",
+      "setupTxs": [
+        "3afb2d301c3d3e903e4f9315e8b2bedadd78165c61d28b67e1e82430e05e6817",
+        "82b0fd0f2164bb997ef9bab810d6bcf8d7d008eb025073a3b0dfdaae3cb5d9f0",
+        "da6d63f3287c9899abfd78071681012232785c4ec56fe08cdbcd27ac6b787fe2",
+        "b49004c638c3abb8e1cb37610ca876a2372d09b821b674f412b783b01e77400a",
+        "10bb8f0a505ce68eda7f55c2ee51520fbad08a8ff121f46d8c7bd5fcebadc592"
+      ],
+      "attackTxs": [],
+      "expected": "Nothing is released while the genuine config is paused.",
+      "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 05a2b39d774f2d403144663c82def5059565118d3b949045838007dd\nspent budget: { mem: 32551, steps: 9389799 }",
+      "controlTx": "b8b131a270d7cbd305274e3d48cccfa3b0b58c9ab9a052e0c0dc468b14b79471",
+      "scriptHash": "05a2b39d774f2d403144663c82def5059565118d3b949045838007dd"
+    },
+    {
+      "id": "double-satisfaction",
+      "title": "Double Satisfaction",
+      "variant": "vulnerable",
+      "verdict": "Confirmed",
+      "setupTxs": [
+        "36b3a6d3db3246a2f0fb537d67aeba9ac53c886f0cd2a77cc9b9f652e50f343d",
+        "fbd5025291bce057026c581e0b791dde2a9e67206843c31431a32e757de68932"
+      ],
+      "attackTxs": [
+        "78cbcb913e26d5ca92f24c94910fd0cb5f117cbef25fbece12e8fb739bfa30b7"
+      ],
+      "expected": "Each spent order is paid for separately.",
+      "observed": "Orders spent: 2 of 2. Seller received 5000000 lovelace; two orders cost 10000000.",
+      "controlTx": "e2ef4b9edfb5e43b35bd1513b950f83820670650878abbecf5dac748274a0796",
+      "scriptHash": "46bbfc6d726df5e1858f95b9520957ee9b299cf53b766fc919da74f1"
+    },
+    {
+      "id": "double-satisfaction",
+      "title": "Double Satisfaction",
+      "variant": "fixed",
+      "verdict": "Rejected",
+      "setupTxs": [
+        "5aa0ac92f3397ce0b1b05f41c31a952e0a89a87419b6973daddadd2a3f851bb2",
+        "728c5a843f6d712fd68bf694b4cb5bc290b23aa9703f3581b25d756800f4691a"
+      ],
+      "attackTxs": [],
+      "expected": "Each spent order is paid for separately.",
+      "observed": "spend: script evaluation failed: Spend[1] failed: Error evaluated\nscript: 384a6a4e25e545167684bf90dbfd86de065be7547de1e7cbe11dab43\nspent budget: { mem: 49278, steps: 19272029 }",
+      "controlTx": "e9aac9236314ee82bbb43b548545b7a0e61c4cfee4b295fa5bda012c716b80bf",
+      "scriptHash": "384a6a4e25e545167684bf90dbfd86de065be7547de1e7cbe11dab43"
+    },
+    {
+      "id": "unchecked-inputs",
+      "title": "Unchecked Inputs",
+      "variant": "vulnerable",
+      "verdict": "Confirmed",
+      "setupTxs": [
+        "744b969c343ef2be7c3ad69ca6b6f352fe7565c29e74fb9f4e1c1485243a15d6",
+        "d9dbdf91a06e7d4341128a3dea4b65eb83f08c9e54c1f6ed0a36527f341102dc"
+      ],
+      "attackTxs": [
+        "7cd7be2ea6908ed5a737a6a82c8de56cb2060437c2752d5e32615cdf7b183c9c"
+      ],
+      "expected": "One transaction removes at most the limit (1 ADA) from the vault.",
+      "observed": "Removed 101000000 lovelace in one transaction; the limit is 1000000.",
+      "controlTx": "46cbfa9f4ee76d30c895e10630fe523f9b1ec91b48499b81757c54232f55c62b",
+      "scriptHash": "b98bc70a33b5f86c339dab7f809d175800c84501bcdf363e2ac9360d"
+    },
+    {
+      "id": "unchecked-inputs",
+      "title": "Unchecked Inputs",
+      "variant": "fixed",
+      "verdict": "Rejected",
+      "setupTxs": [
+        "05d3dd94cb3c40e708a8c59c128cac92f46f10e5f3eacc5f6757bcc6ccbdd63c",
+        "6ab07b5aafdcabfd78b41c1bb38f953fe9050c2434d6a324968309e9c194b77b"
+      ],
+      "attackTxs": [],
+      "expected": "One transaction removes at most the limit (1 ADA) from the vault.",
+      "observed": "spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d\nspent budget: { mem: 49495, steps: 20120696 }",
+      "controlTx": "8fb351c2259aff47836b80bf616465d553e3259df5c7feabc3e585617bf09f29",
+      "scriptHash": "76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d"
+    }
+  ]
+}

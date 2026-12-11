@@ -1,0 +1,46 @@
+// `just sentinel`: run every attack against both variants on the local devnet
+// and write the evidence to ../reports/sentinel/lab-results.json.
+
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+
+import { config as loadDotenv } from "dotenv";
+
+import { createLab, VARIANTS } from "./lab.js";
+import { SCENARIOS } from "./scenarios.js";
+
+for (const path of ["../.env", ".env.local", ".env"]) {
+  if (existsSync(path)) loadDotenv({ path, override: false });
+}
+
+const indexerUrl = (process.env.INDEXER_URL ?? "").trim();
+const adminUrl = (process.env.YACI_ADMIN_URL ?? "http://localhost:10000").trim();
+if (!indexerUrl) {
+  console.error("No devnet: start one with `just -f devnet/Justfile dev`.");
+  process.exit(1);
+}
+
+const lab = await createLab(indexerUrl, adminUrl);
+const results = [];
+for (const scenario of SCENARIOS) {
+  for (const variant of VARIANTS) {
+    const result = await scenario.run(lab, variant);
+    results.push({ id: scenario.id, title: scenario.title, variant, ...result });
+    console.log(`${scenario.title} (${variant}): ${result.verdict}`);
+    if (result.verdict !== "Confirmed") console.log(`  ${result.observed.split("\n")[0]}`);
+  }
+}
+
+mkdirSync("../reports/sentinel", { recursive: true });
+writeFileSync(
+  "../reports/sentinel/lab-results.json",
+  `${JSON.stringify(
+    {
+      executedAt: new Date().toISOString(),
+      environment: "local Yaci devnet",
+      evaluator: "MeshJS local script evaluation (a Rejected attack is never submitted)",
+      results,
+    },
+    null,
+    2,
+  )}\n`,
+);
