@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
-import { config as loadDotenv } from "dotenv";
+import { config as loadDotenv, parse as parseDotenv } from "dotenv";
 import {
   BlockfrostProvider,
   customNetwork,
@@ -24,6 +24,34 @@ export type Network = keyof typeof NETWORK_IDS;
 // Demeter's Blockfrost-compatible API, authenticated by the key in the hostname.
 const demeterUrl = (network: Network, apiKey: string) =>
   `https://${apiKey}.cardano-${network}.blockfrost-m1.demeter.run/api/v0`;
+
+/**
+ * Load the port variables (DEMETER_<KIND>_<NET>_{PORT_ID,URL,URL_2,KEY}) from a
+ * Demeter agent-registration file, `../.env.demeter` by default. Its
+ * DEMETER_API_KEY is the project's management key, not a port key, so it is
+ * deliberately not loaded. Nothing already in `process.env` is overridden.
+ */
+export function loadDemeterPorts(path = "../.env.demeter"): void {
+  if (!existsSync(path)) return;
+  const vars = parseDotenv(readFileSync(path));
+  for (const [key, value] of Object.entries(vars)) {
+    if (/^DEMETER_[A-Z]+_[A-Z]+_(PORT_ID|URL|URL_\d|KEY)$/.test(key) && process.env[key] === undefined) {
+      process.env[key] = value;
+    }
+  }
+}
+
+/**
+ * The Blockfrost-compatible URL of a Demeter port for `network`, with its key
+ * in the hostname (Mesh's BlockfrostProvider cannot send headers): the port
+ * from ../.env.demeter, else the DEMETER_API_KEY of a port created by hand.
+ */
+export function demeterBlockfrostUrl(network: Network): string | undefined {
+  const port = process.env[`DEMETER_BLOCKFROST_${network.toUpperCase()}_URL_2`]?.trim();
+  if (port) return port;
+  const apiKey = (process.env.DEMETER_API_KEY ?? "").trim();
+  return apiKey ? demeterUrl(network, apiKey) : undefined;
+}
 
 // How this project reaches the chain. The choice is driven entirely by the
 // shared ../.env, which is the cardano-init interface contract's connection
@@ -68,6 +96,7 @@ export function loadEnv(
   for (const path of envFiles) {
     if (existsSync(path)) loadDotenv({ path, override: false });
   }
+  loadDemeterPorts();
 
   const network = (process.env.CARDANO_NETWORK ?? "preview") as Network;
   const mnemonicRaw = process.env.MNEMONIC ?? "";
@@ -83,12 +112,13 @@ export function loadEnv(
     const adminUrl = (process.env.YACI_ADMIN_URL ?? "").trim();
     provider = { kind: "yaci", url: indexerUrl, adminUrl: adminUrl || undefined };
   } else {
-    const apiKey = (process.env.DEMETER_API_KEY ?? "").trim();
-    if (!apiKey) missing.push("DEMETER_API_KEY (or start a local devnet: INDEXER_URL)");
-    provider = {
-      kind: "blockfrost",
-      url: demeterUrl(network in NETWORK_IDS ? network : "preview", apiKey),
-    };
+    const url = demeterBlockfrostUrl(network in NETWORK_IDS ? network : "preview");
+    if (!url) {
+      missing.push(
+        "a Demeter port (../.env.demeter or DEMETER_API_KEY), or a local devnet (INDEXER_URL)",
+      );
+    }
+    provider = { kind: "blockfrost", url: url ?? "" };
   }
 
   // A signing wallet is needed in both modes.

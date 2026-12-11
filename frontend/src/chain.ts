@@ -2,6 +2,7 @@
 
 import type { VestingDatum } from "@contracts-library/meshjs";
 import {
+  BlockfrostProvider,
   deserializeAddress,
   deserializeDatum,
   KoiosProvider,
@@ -11,14 +12,21 @@ import {
 
 export const NETWORK = "preprod" as const;
 
-export function createProvider(token: string): KoiosProvider {
+declare const __CHAIN_SOURCE__: "demeter" | "koios";
+
+/** Which provider the dev server proxies: a Demeter port when configured, else Koios. */
+export const CHAIN_SOURCE = __CHAIN_SOURCE__;
+
+export type Provider = BlockfrostProvider | KoiosProvider;
+
+export function createProvider(token: string): Provider {
+  // Demeter's Blockfrost API through the server proxy, which adds the key.
+  if (CHAIN_SOURCE === "demeter") return new BlockfrostProvider("/blockfrost");
   // A base URL plus a token works at runtime but is not in Mesh's types. The
   // server proxy drops an empty token (see vite.config.ts).
   const Provider = KoiosProvider as unknown as new (url: string, token: string) => KoiosProvider;
   return new Provider(`${window.location.origin}/koios`, token.trim());
 }
-
-export type Provider = KoiosProvider;
 
 type Cip30Entry = { name: string; icon?: string; enable: () => Promise<any> };
 

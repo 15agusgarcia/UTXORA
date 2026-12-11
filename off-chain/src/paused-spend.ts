@@ -17,7 +17,8 @@
 //
 // It reads the Settings deployment from settings.json (the "Deployment data"
 // JSON shown in the frontend). The chain connection follows the .env seam:
-// INDEXER_URL (a local devnet), else DEMETER_API_KEY, else Koios' public tier.
+// INDEXER_URL (a local devnet), else a Demeter port (../.env.demeter or
+// DEMETER_API_KEY), else Koios' public tier.
 
 import { existsSync } from "node:fs";
 
@@ -35,7 +36,9 @@ import {
 import { findSettingsUtxo } from "./contract.js";
 import {
   createProvider,
+  demeterBlockfrostUrl,
   DEPLOYMENT_FILE,
+  loadDemeterPorts,
   loadDeployment,
   type Network,
   resolveNetwork,
@@ -45,7 +48,7 @@ import { cancelParts, claimParts, decodeVestingDatum, pausableVestingScript } fr
 
 type Fetcher = IFetcher & { fetchLatestBlock?: () => Promise<{ time: number }> };
 
-async function connect(): Promise<{ provider: any; network: NetworkInput }> {
+async function connect(): Promise<{ provider: any; network: NetworkInput; source: string }> {
   for (const path of ["../.env", ".env.local", ".env"]) {
     if (existsSync(path)) loadDotenv({ path, override: false });
   }
@@ -55,18 +58,16 @@ async function connect(): Promise<{ provider: any; network: NetworkInput }> {
     const config = { kind: "yaci" as const, url: indexerUrl };
     const provider = createProvider(config);
     const env = { network, networkId: 0 as const, provider: config, mnemonic: [] };
-    return { provider, network: await resolveNetwork(env, provider) };
+    return { provider, network: await resolveNetwork(env, provider), source: "local devnet" };
   }
-  const demeter = (process.env.DEMETER_API_KEY ?? "").trim();
-  if (demeter) {
-    const url = `https://${demeter}.cardano-${network}.blockfrost-m1.demeter.run/api/v0`;
-    return { provider: createProvider({ kind: "blockfrost", url }), network };
-  }
+  loadDemeterPorts();
+  const url = demeterBlockfrostUrl(network);
+  if (url) return { provider: createProvider({ kind: "blockfrost", url }), network, source: "Demeter (Blockfrost API)" };
   if (network === "mainnet") throw new Error("Refusing to fall back to a public provider on mainnet");
   // By network name, with no token: given a URL, Mesh sends "Bearer undefined",
   // Koios refuses it and fetchAddressUTxOs silently returns [].
   const Provider = KoiosProvider as unknown as new (network: string) => KoiosProvider;
-  return { provider: new Provider(network), network };
+  return { provider: new Provider(network), network, source: "Koios public tier" };
 }
 
 /** The chain's "now" in POSIX ms: the validity range must start in the past. */
@@ -97,7 +98,7 @@ async function main(): Promise<void> {
     );
   }
 
-  const { provider, network } = await connect();
+  const { provider, network, source } = await connect();
   // Reading only: no wallet is needed (the frontend does the same).
   const settings = new ProtocolSettings({ provider, network, deployment, wallet: undefined as never });
   const script = pausableVestingScript(new TxBuilder({ network, provider }), settings.ref);
@@ -105,6 +106,7 @@ async function main(): Promise<void> {
   const settingsUtxo = await findSettingsUtxo(provider, settings.ref);
   if (!settingsUtxo) throw new Error("Settings UTxO not found on chain");
 
+  console.log(`Chain:          ${network === "preprod" || network === "preview" ? network : "devnet"} via ${source}`);
   console.log(`Vesting script: ${script.address}`);
   console.log(`Protocol:       ${state.paused ? "PAUSED" : "live"}`);
 

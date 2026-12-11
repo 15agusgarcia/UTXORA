@@ -69,10 +69,10 @@ export function Vesting({ provider, wallet }: { provider: Provider; wallet?: Wal
       setPositions(await fetchPositions(provider, script.address));
       setReadError("");
     } catch {
-      // Mesh's Koios provider turns any failed request (e.g. the public tier's
-      // rate limit) into "no UTxOs", so this is usually transient: keep the last
+      // Mesh's providers turn some failed requests (e.g. a rate limit) into
+      // "no UTxOs", so this is usually transient: keep the last
       // good state and retry on the next refresh.
-      setReadError("Could not read the chain just now (Koios may be rate-limiting); showing the last state read. Retrying in 30 s.");
+      setReadError("Could not read the chain just now (the provider may be rate-limiting); showing the last state read. Retrying in 30 s.");
     }
   }, [settings, script, provider]);
 

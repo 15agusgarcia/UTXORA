@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { connectWallet, createProvider, installedWallets, type Wallet } from "./chain.js";
+import { CHAIN_SOURCE, connectWallet, createProvider, installedWallets, type Wallet } from "./chain.js";
 import { Security } from "./Security.js";
 import { Vesting } from "./Vesting.js";
 
@@ -68,18 +68,22 @@ export function App() {
         <>
           <section>
             <h2>Connection</h2>
-            <label>
-              Koios Preprod token (optional)
-              <input
-                type="password"
-                value={token}
-                placeholder="public tier if empty"
-                onChange={(e) => {
-                  setToken(e.target.value);
-                  sessionStorage.setItem("koiosToken", e.target.value);
-                }}
-              />
-            </label>
+            {CHAIN_SOURCE === "demeter" ? (
+              <p>Chain: Preprod via Demeter.</p>
+            ) : (
+              <label>
+                Koios Preprod token (optional)
+                <input
+                  type="password"
+                  value={token}
+                  placeholder="public tier if empty"
+                  onChange={(e) => {
+                    setToken(e.target.value);
+                    sessionStorage.setItem("koiosToken", e.target.value);
+                  }}
+                />
+              </label>
+            )}
             {wallet ? (
               <p>
                 Connected: <code>{wallet.address}</code>

@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from "node:fs";
+
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv, type ProxyOptions } from "vite";
 import { nodePolyfills } from "vite-plugin-node-polyfills";
@@ -24,14 +26,50 @@ export default defineConfig(({ mode }) => {
     },
   };
 
+  // A Demeter Blockfrost port (../.env.demeter, see off-chain/.env.example) wins
+  // over Koios. The browser calls /blockfrost and this server adds the port's
+  // key, so the key never reaches the bundle.
+  const demeter = demeterPort("../.env.demeter");
+  const proxy: Record<string, ProxyOptions> = { "/koios": koios };
+  if (demeter) {
+    proxy["/blockfrost"] = {
+      target: demeter.url,
+      changeOrigin: true,
+      rewrite: (path) => path.replace(/^\/blockfrost/, ""),
+      configure: (p) => {
+        p.on("proxyReq", (request) => {
+          request.setHeader("dmtr-api-key", demeter.key);
+          request.removeHeader("origin");
+        });
+      },
+    };
+  }
+
   return {
+    // Not a secret: only which provider the app should use.
+    define: { __CHAIN_SOURCE__: JSON.stringify(demeter ? "demeter" : "koios") },
     plugins: [react(), wasm(), nodePolyfills()],
     // The off-chain package is linked from ../off-chain: keep one copy of these.
     resolve: { dedupe: ["@meshsdk/core", "@contracts-library/meshjs"] },
     // The wasm packages use top-level await, which current browsers support.
     build: { target: "esnext" },
     optimizeDeps: { esbuildOptions: { target: "esnext" } },
-    server: { port: 5173, proxy: { "/koios": koios }, fs: { allow: [".."] } },
-    preview: { port: 5173, proxy: { "/koios": koios } },
+    server: { port: 5173, proxy, fs: { allow: [".."] } },
+    preview: { port: 5173, proxy },
   };
 });
+
+/** The Preprod Blockfrost port in a Demeter agent-registration file, if any. */
+function demeterPort(path: string): { url: string; key: string } | undefined {
+  if (!existsSync(path)) return undefined;
+  const vars = Object.fromEntries(
+    readFileSync(path, "utf-8")
+      .split("\n")
+      .map((line) => line.match(/^([A-Z0-9_]+)=(.*)$/))
+      .filter((m): m is RegExpMatchArray => m !== null)
+      .map((m) => [m[1], m[2]!.trim().replace(/^"(.*)"$/, "$1")]),
+  );
+  const url = vars.DEMETER_BLOCKFROST_PREPROD_URL;
+  const key = vars.DEMETER_BLOCKFROST_PREPROD_KEY;
+  return url && key ? { url, key } : undefined;
+}
