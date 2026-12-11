@@ -17,10 +17,10 @@ import {
 import { bundledBlueprint, LANGUAGE_VERSION } from "../contract.js";
 import { resolveNetwork, waitForTx } from "../node.js";
 
-export type Variant = "vulnerable" | "fixed";
-export const VARIANTS: Variant[] = ["vulnerable", "fixed"];
+import type { Variant, Verdict } from "./model.js";
 
-export type Verdict = "Confirmed" | "Rejected" | "Inconclusive" | "Execution Error";
+export type { Variant, Verdict };
+export const VARIANTS: Variant[] = ["vulnerable", "fixed"];
 
 /** One attack against one variant, with the evidence behind its verdict. */
 export type Finding = {

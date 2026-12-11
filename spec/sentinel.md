@@ -57,3 +57,43 @@ invariant stated below. Reading the code is not enough.
 - **Flaw:** the rule is checked against the first input found at the script
   address, not the input being spent, and other inputs are not restricted.
 - **Fix:** check the input being spent and allow only one vault input.
+
+## Data contract
+
+Sentinel's stages exchange typed structures, never free text. The types live
+in `off-chain/src/sentinel/model.ts` (schema `sentinel-report/1`):
+
+| Stage | Produces |
+|-------|----------|
+| Vulnerability Researcher | `Hypothesis`: category, validator, code location, explanation, conditions |
+| Attack Generator | `AttackScenario`: property, inputs, outputs, datum, redeemer, transactions |
+| Transaction Builder + Security Verifier | `Execution`: verdict, control/setup/attack txs, observed result |
+| Remediation & Regression | `Remediation` (cause, changes, fixed location) and `Regression` (original vs fixed verdict, honest path) |
+| Security Report | `SecurityReport`: all of the above per finding, plus the vesting audit |
+
+Today the first two stages and the remediation are written by hand in the
+attack library, `off-chain/src/sentinel/catalog.ts`; execution is automatic
+(`just sentinel`). Agents that replace the hand-written parts must emit the
+same types.
+
+Code locations are stored as anchors (a unique line of text plus a span), not
+line numbers, and resolved when the report is built. A missing or ambiguous
+anchor fails the build of the report and the tests.
+
+## Security report
+
+`just -f off-chain/Justfile sentinel-report` merges the last run
+(`reports/sentinel/lab-results.json`) with the catalog into
+`reports/sentinel/security-report.json` and `.md`. It is deterministic and
+needs no devnet. Only findings whose attack was **Confirmed** against the
+vulnerable validator are reported as vulnerabilities. A regression is
+flagged when the fix does not reject the attack or no longer accepts the
+honest transaction.
+
+Severity levels:
+
+- **critical:** anyone can take funds they are not owed.
+- **high:** a party with some authority can take more than allowed.
+- **medium:** a security control is defeated, but funds still go to their
+  rightful owner.
+- **low:** no direct effect on funds or controls.

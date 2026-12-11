@@ -76,5 +76,10 @@ sentinel: _install
     @npm run --silent bundle-blueprint
     npx tsx src/sentinel/run.ts
 
+# Build reports/sentinel/security-report.{json,md} from the last `sentinel` run.
+# Needs no devnet.
+sentinel-report: _install
+    npx tsx src/sentinel/report-cli.ts
+
 clean:
     @rm -rf node_modules dist

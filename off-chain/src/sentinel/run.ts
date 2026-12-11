@@ -1,6 +1,7 @@
 // `just sentinel`: run every attack against both variants on the local devnet
 // and write the evidence to ../reports/sentinel/lab-results.json.
 
+import { execSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 
 import { config as loadDotenv } from "dotenv";
@@ -37,6 +38,16 @@ for (const result of await auditVesting(lab)) {
   if (result.verdict !== "Rejected") console.log(`  ${result.observed.split("\n")[0]}`);
 }
 
+// The code that ran, so the report can say which version its evidence is for.
+let commit: string | undefined;
+let dirty: boolean | undefined;
+try {
+  commit = execSync("git rev-parse HEAD").toString().trim();
+  dirty = execSync("git status --porcelain -- ../on-chain ../off-chain/src").toString().trim() !== "";
+} catch {
+  // not a git checkout
+}
+
 mkdirSync("../reports/sentinel", { recursive: true });
 writeFileSync(
   "../reports/sentinel/lab-results.json",
@@ -45,6 +56,8 @@ writeFileSync(
       executedAt: new Date().toISOString(),
       environment: "local Yaci devnet",
       evaluator: "MeshJS local script evaluation (a Rejected attack is never submitted)",
+      commit,
+      dirty,
       results,
     },
     null,
