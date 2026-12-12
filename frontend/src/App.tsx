@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { CHAIN_SOURCE, connectWallet, createProvider, installedWallets, type Wallet } from "./chain.js";
+import { useLang } from "./i18n.js";
 import { Overview } from "./Overview.js";
 import { Security } from "./Security.js";
 import { Vesting } from "./Vesting.js";
@@ -8,6 +9,7 @@ import { Vesting } from "./Vesting.js";
 const WALLET_KEY = "utxora.wallet";
 
 export function App() {
+  const { lang, setLang, tr } = useLang();
   type Tab = "home" | "vesting" | "security";
   const fromHash = (): Tab =>
     location.hash === "#security" ? "security" : location.hash === "#vesting" ? "vesting" : "home";
@@ -80,21 +82,27 @@ export function App() {
         <div className="brand">
           <div className="brand-mark" />
           <h1>
-            UTXORA<small>Security intelligence</small>
+            UTXORA<small>{tr("Security intelligence")}</small>
           </h1>
         </div>
         <nav>
           <button aria-pressed={tab === "home"} onClick={() => go("home")}>
-            Overview
+            {tr("Overview")}
           </button>
           <button aria-pressed={tab === "vesting"} onClick={() => go("vesting")}>
             Vesting
           </button>
           <button aria-pressed={tab === "security"} onClick={() => go("security")}>
-            Security report
+            {tr("Security report")}
           </button>
         </nav>
-        <div className="foot">Cardano Preprod</div>
+        <div className="foot">
+          <div className="lang" role="group" aria-label={tr("Language")}>
+            <button aria-pressed={lang === "es"} onClick={() => setLang("es")}>ES</button>
+            <button aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
+          </div>
+          {tr("Cardano Preprod")}
+        </div>
       </aside>
 
       <main className="content">
@@ -102,16 +110,16 @@ export function App() {
           <div>
             {depth > 0 && tab !== "home" && (
               <button className="back" onClick={() => history.back()}>
-                ← Back
+                {tr("← Back")}
               </button>
             )}
-            <h2>{tab === "security" ? "Security report" : tab === "home" ? "Overview" : "Vesting"}</h2>
+            <h2>{tab === "security" ? tr("Security report") : tab === "home" ? tr("Overview") : "Vesting"}</h2>
             <p>
               {tab === "security"
-                ? "Attacks run by Sentinel against the validators."
+                ? tr("Attacks run by Sentinel against the validators.")
                 : tab === "home"
-                  ? "Lock funds for someone and release them over time, with a contract that defends itself."
-                  : "Pausable vesting on Cardano Preprod, checked by the Security Gate."}
+                  ? tr("Lock funds for someone and release them over time, with a contract that defends itself.")
+                  : tr("Pausable vesting on Cardano Preprod, checked by the Security Gate.")}
             </p>
           </div>
           <div className="wallet">
@@ -128,14 +136,14 @@ export function App() {
             {wallet ? (
               roles.map((r) => (
                 <span key={r} className="badge role">
-                  {r}
+                  {tr(r)}
                 </span>
               ))
             ) : null}
             {wallet ? null : (
               <span className="chip">
                 <span className="dot" />
-                Not connected
+                {tr("Not connected")}
               </span>
             )}
           </div>
@@ -144,11 +152,11 @@ export function App() {
         {CHAIN_SOURCE !== "demeter" && (
           <section>
             <label>
-              Koios Preprod token (optional)
+              {tr("Koios Preprod token (optional)")}
               <input
                 type="password"
                 value={token}
-                placeholder="public tier if empty"
+                placeholder={tr("public tier if empty")}
                 onChange={(e) => {
                   setToken(e.target.value);
                   sessionStorage.setItem("koiosToken", e.target.value);
@@ -166,21 +174,20 @@ export function App() {
           <Vesting provider={provider} wallet={wallet} onRoles={setRoles} />
         ) : (
           <section className="welcome">
-            <h3>Welcome to UTXORA</h3>
+            <h3>{tr("Welcome to UTXORA")}</h3>
             <p>
-              Lock tADA for someone and let it be released over time. Every transaction is checked by the Security Gate
-              before you sign, and the contract has been attacked by Sentinel to prove it holds.
+              {tr("Lock tADA for someone and let it be released over time. Every transaction is checked by the Security Gate before you sign, and the contract has been attacked by Sentinel to prove it holds.")}
             </p>
-            <p className="muted">Connect a Cardano wallet set to Preprod to start. You sign with your own wallet; UTXORA never holds your keys.</p>
+            <p className="muted">{tr("Connect a Cardano wallet set to Preprod to start. You sign with your own wallet; UTXORA never holds your keys.")}</p>
             <div className="actions">
               {wallets.map((w) => (
                 <button key={w.id} className="primary" onClick={() => connect(w.id)}>
-                  Connect {w.name}
+                  {tr("Connect {name}", { name: w.name })}
                 </button>
               ))}
             </div>
             {wallets.length === 0 && (
-              <p className="muted">No Cardano wallet found. Install Lace or Eternl, set it to Preprod and reload.</p>
+              <p className="muted">{tr("No Cardano wallet found. Install Lace or Eternl, set it to Preprod and reload.")}</p>
             )}
           </section>
         )}

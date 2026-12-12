@@ -1,7 +1,80 @@
 // The idea of the project in plain words, with a worked example and what each field means.
+// Written out in full for each language, since the text carries inline markup.
+
+import { useLang } from "./i18n.js";
 
 export function Overview({ onStart }: { onStart: () => void }) {
-  return (
+  const { lang } = useLang();
+  return lang === "es" ? (
+    <>
+      <section>
+        <h3>¿Qué es UTXORA?</h3>
+        <p>
+          Una forma de <strong>bloquear plata para alguien y liberarla de a poco</strong>, en Cardano. Se llama
+          vesting: pensalo como un sueldo o una beca que se paga con el tiempo en vez de todo junto.
+        </p>
+        <p>
+          Lo que lo hace distinto es la seguridad. El contrato se puede <strong>pausar</strong> en una emergencia,
+          cada transacción la revisa el <strong>Security Gate</strong> antes de que la firmes, y una herramienta
+          llamada <strong>Sentinel</strong> lo ataca todo el tiempo para demostrar que aguanta.
+        </p>
+      </section>
+
+      <section>
+        <h3>Un ejemplo</h3>
+        <p>
+          Ana quiere darle a Bruno <strong>100 tADA</strong>, pagados durante <strong>60 minutos</strong>.
+        </p>
+        <ol className="story">
+          <li>Ana bloquea 100 tADA en el contrato y pone a Bruno como beneficiario.</li>
+          <li>A los 30 minutos ya se liberaron 50 tADA. Bruno puede reclamarlos.</li>
+          <li>A los 60 minutos los 100 son de él. Lo que no haya reclamado sigue disponible para él.</li>
+          <li>
+            Si Bruno nunca aparece, Ana puede recuperar lo que quede una vez pasado el tiempo de recuperación, así
+            que la plata nunca se pierde.
+          </li>
+        </ol>
+      </section>
+
+      <section>
+        <h3>Quién hace qué</h3>
+        <dl className="roles">
+          <dt>Quien bloquea</dt>
+          <dd>La persona que bloquea los fondos (Ana). Puede recuperar lo que quede pasado el tiempo de recuperación.</dd>
+          <dt>Beneficiario</dt>
+          <dd>La persona que los recibe (Bruno). Puede reclamar lo que ya se liberó.</dd>
+          <dt>Administrador</dt>
+          <dd>Quien desplegó el protocolo. Es la única que puede pausarlo, lo que congela todo reclamo y cancelación.</dd>
+        </dl>
+      </section>
+
+      <section>
+        <h3>Qué poner al bloquear fondos</h3>
+        <dl className="roles">
+          <dt>Beneficiario</dt>
+          <dd>
+            La dirección (empieza con <code>addr_test1…</code>) de quien va a recibir los fondos. Dejalo vacío para
+            bloquear para vos misma, que es la forma más fácil de probar.
+          </dd>
+          <dt>Monto</dt>
+          <dd>Cuántos tADA bloquear, mínimo 2. Probá con 10. Los tADA son monedas de prueba sin valor real.</dd>
+          <dt>Tiempo de vesting</dt>
+          <dd>Minutos hasta que todo esté disponible. Con 60, cada 6 minutos se libera cerca de 1 de cada 10 tADA.</dd>
+          <dt>Tiempo de recuperación</dt>
+          <dd>
+            Minutos después del final en que quien bloqueó puede recuperar lo no reclamado. 1440 son 24 horas. Para
+            probar una cancelación rápido, usá 1.
+          </dd>
+        </dl>
+      </section>
+
+      <div className="actions">
+        <button className="primary" onClick={onStart}>
+          Empezar con Vesting →
+        </button>
+      </div>
+    </>
+  ) : (
     <>
       <section>
         <h3>What is UTXORA?</h3>

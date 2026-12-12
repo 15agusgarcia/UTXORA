@@ -19,6 +19,7 @@ import {
 import { chainNow, fetchPositions, NETWORK, nodeEvaluator, type Position, type Provider, type Wallet } from "./chain.js";
 import committed from "./deployment.json";
 import { GatePanel } from "./Gate.js";
+import { useT } from "./i18n.js";
 
 const STORAGE = "utxora.settings";
 const ADA = 1_000_000n;
@@ -41,6 +42,7 @@ export function Vesting({
   wallet?: Wallet;
   onRoles?: (roles: string[]) => void;
 }) {
+  const tr = useT();
   const [deployment, setDeployment] = useState(savedDeployment);
   const [paused, setPaused] = useState<boolean>();
   const [pending, setPending] = useState(false);
@@ -86,7 +88,7 @@ export function Vesting({
       // Mesh's providers turn some failed requests (e.g. a rate limit) into
       // "no UTxOs", so this is usually transient: keep the last
       // good state and retry on the next refresh.
-      setReadError("Could not read the chain just now (the provider may be rate-limiting); showing the last state read. Retrying in 30 s.");
+      setReadError(tr("Could not read the chain just now (the provider may be rate-limiting); showing the last state read. Retrying in 30 s."));
     }
   }, [settings, script, provider]);
 
@@ -107,11 +109,11 @@ export function Vesting({
         // The address index can trail the tx by a moment: read now and again shortly.
         await refresh();
         setTimeout(() => void refresh(), 10_000);
-        setStatus(`${label} confirmed: ${txHash}.`);
+        setStatus(tr("{label} confirmed: {hash}.", { label: tr(label), hash: txHash }));
         return;
       }
     }
-    setStatus(`${label} submitted: ${txHash}, not seen on chain after 5 minutes. Press Refresh later.`);
+    setStatus(tr("{label} submitted: {hash}, not seen on chain after 5 minutes. Press Refresh later.", { label: tr(label), hash: txHash }));
   };
 
   /**
@@ -140,26 +142,26 @@ export function Vesting({
    */
   const submit = async (label: string, build: () => Promise<any>, intentOf?: Intent | (() => Intent | undefined)) => {
     setBusy(true);
-    setStatus(`${label}: building…`);
+    setStatus(tr("{label}: building…", { label: tr(label) }));
     setGateResult(undefined);
     try {
       const built = await build();
       const intent = typeof intentOf === "function" ? intentOf() : intentOf;
       if (intent) {
-        setStatus(`${label}: Security Gate checking the transaction…`);
+        setStatus(tr("{label}: Security Gate checking the transaction…", { label: tr(label) }));
         const result = await check(built.tx, intent);
         setGateResult({ label, result });
         if (!result.allowed) {
-          setStatus(`${label} blocked by the Security Gate: not signed.`);
+          setStatus(tr("{label} blocked by the Security Gate: not signed.", { label: tr(label) }));
           return;
         }
       }
       await built.sign();
       await built.submit();
-      setStatus(`${label} submitted: ${built.txHash}. Waiting for it to be on chain…`);
+      setStatus(tr("{label} submitted: {hash}. Waiting for it to be on chain…", { label: tr(label), hash: built.txHash }));
       await waitAndRefresh(label, built.txHash);
     } catch (e) {
-      setStatus(`${label} failed: ${e instanceof Error ? e.message : JSON.stringify(e)}`);
+      setStatus(tr("{label} failed: {error}", { label: tr(label), error: e instanceof Error ? e.message : JSON.stringify(e) }));
     } finally {
       setBusy(false);
     }
@@ -213,7 +215,7 @@ export function Vesting({
       action === "claim" ? "Claim" : "Cancel",
       async () => {
         const settingsUtxo = await findSettingsUtxo(provider, settings!.ref);
-        if (!settingsUtxo) throw new Error("Settings UTxO not found");
+        if (!settingsUtxo) throw new Error(tr("Settings UTxO not found"));
         const p = { script: script!, utxo, datum, validFrom: await chainNow(provider), settingsUtxo };
         return build(action === "claim" ? claimParts(p) : cancelParts(p));
       },
@@ -236,41 +238,41 @@ export function Vesting({
     <>
       <section className="guide">
         <details open={!deployment}>
-        <summary>How it works</summary>
+        <summary>{tr("How it works")}</summary>
         <ol className="steps">
           <li className={deployment ? "done" : "current"}>
-            <strong>Deploy the protocol</strong>
-            <span>Once per instance. It creates the pause switch; whoever deploys it is the administrator.</span>
+            <strong>{tr("Deploy the protocol")}</strong>
+            <span>{tr("Once per instance. It creates the pause switch; whoever deploys it is the administrator.")}</span>
           </li>
           <li className={!deployment ? "" : positions.length ? "done" : "current"}>
-            <strong>Lock funds</strong>
-            <span>Put tADA in the contract for a beneficiary. It becomes available little by little over time.</span>
+            <strong>{tr("Lock funds")}</strong>
+            <span>{tr("Put tADA in the contract for a beneficiary. It becomes available little by little over time.")}</span>
           </li>
           <li className={positions.length ? "current" : ""}>
-            <strong>Claim or cancel</strong>
-            <span>The beneficiary claims what has vested. The locker can recover the rest after the recovery time.</span>
+            <strong>{tr("Claim or cancel")}</strong>
+            <span>{tr("The beneficiary claims what has vested. The locker can recover the rest after the recovery time.")}</span>
           </li>
         </ol>
         <p className="muted">
-          Before your wallet is asked to sign, the <strong>Security Gate</strong> checks the transaction against the
-          protocol's rules. If something is off, it is blocked and never reaches your wallet.
+          {tr("Before your wallet is asked to sign, the")} <strong>Security Gate</strong>{" "}
+          {tr("checks the transaction against the protocol's rules. If something is off, it is blocked and never reaches your wallet.")}
         </p>
         </details>
       </section>
 
       <div className="stats">
         <div className="stat">
-          <div className="label">Protocol</div>
+          <div className="label">{tr("Protocol")}</div>
           <div className={`value ${!deployment || paused === undefined ? "muted" : paused ? "bad" : "ok"}`}>
-            {!deployment ? "Not deployed" : paused === undefined ? "Reading…" : paused ? "Paused" : "Live"}
+            {!deployment ? tr("Not deployed") : paused === undefined ? tr("Reading…") : paused ? tr("Paused") : tr("Live")}
           </div>
         </div>
         <div className="stat">
-          <div className="label">Open locks</div>
+          <div className="label">{tr("Open locks")}</div>
           <div className="value">{positions.length}</div>
         </div>
         <div className="stat">
-          <div className="label">Total locked</div>
+          <div className="label">{tr("Total locked")}</div>
           <div className="value">
             {ada(
               positions.reduce(
@@ -283,21 +285,20 @@ export function Vesting({
       </div>
 
       <section>
-        <h2>1. Protocol</h2>
+        <h2>{tr("1. Protocol")}</h2>
         {!deployment || !settings || !script ? (
           <>
             <p className="muted">
-              The contract that holds the locked funds and the pause switch. While it is paused, nobody can claim or
-              cancel.
+              {tr("The contract that holds the locked funds and the pause switch. While it is paused, nobody can claim or cancel.")}
             </p>
-            <p>Nothing deployed yet. Deploying makes your wallet the administrator, the only one who can pause.</p>
+            <p>{tr("Nothing deployed yet. Deploying makes your wallet the administrator, the only one who can pause.")}</p>
             <button className="primary" disabled={!wallet || busy} onClick={launch}>
-              Deploy protocol
+              {tr("Deploy protocol")}
             </button>
           </>
         ) : (
           <>
-            <button onClick={() => void refresh()}>Refresh</button>
+            <button onClick={() => void refresh()}>{tr("Refresh")}</button>
             {isAdmin && !pending && paused !== undefined && (
               <button
                 disabled={busy}
@@ -307,7 +308,7 @@ export function Vesting({
                   )
                 }
               >
-                {paused ? "Propose unpause" : "Propose pause"}
+                {tr(paused ? "Propose unpause" : "Propose pause")}
               </button>
             )}
             {isAdmin && pending && (
@@ -315,20 +316,20 @@ export function Vesting({
                 disabled={busy}
                 onClick={() => submit("Apply", async () => settings.apply(await chainNow(provider)))}
               >
-                Apply the pending change (available about 3 minutes after proposing)
+                {tr("Apply the pending change (available about 3 minutes after proposing)")}
               </button>
             )}
             <details>
-              <summary>Technical data</summary>
+              <summary>{tr("Technical data")}</summary>
               <dl>
-                <dt>Contract address</dt>
+                <dt>{tr("Contract address")}</dt>
                 <dd><code>{script.address}</code></dd>
-                <dt>Contract hash</dt>
+                <dt>{tr("Contract hash")}</dt>
                 <dd><code>{script.hash}</code></dd>
-                <dt>Pause switch ID</dt>
+                <dt>{tr("Pause switch ID")}</dt>
                 <dd><code>{settings.ref.policyId}</code></dd>
               </dl>
-              <p className="muted">Public data of this instance; share it to use the same one elsewhere.</p>
+              <p className="muted">{tr("Public data of this instance; share it to use the same one elsewhere.")}</p>
               <pre>{JSON.stringify(deployment, null, 2)}</pre>
             </details>
           </>
@@ -337,36 +338,36 @@ export function Vesting({
 
       {script && !showLock && positions.length > 0 && (
         <button className="primary" onClick={() => setShowLock(true)}>
-          + New lock
+          {tr("+ New lock")}
         </button>
       )}
       {script && (showLock || positions.length === 0) && (
         <section>
-          <h2>2. Lock funds</h2>
+          <h2>{tr("2. Lock funds")}</h2>
           <p className="muted">
-            The tADA go into the contract. The beneficiary can claim them gradually until the end of the vesting time.
+            {tr("The tADA go into the contract. The beneficiary can claim them gradually until the end of the vesting time.")}
           </p>
           <div className="fields">
           <label>
-            <span className="lbl">Beneficiary<small>Address of who can claim the funds (addr_test1…). Empty: yourself.</small></span>
+            <span className="lbl">{tr("Beneficiary")}<small>{tr("Address of who can claim the funds (addr_test1…). Empty: yourself.")}</small></span>
             <input value={beneficiary} onChange={(e) => setBeneficiary(e.target.value)} />
           </label>
           <label>
-            <span className="lbl">Amount (tADA)<small>Total to lock, at least 2. Example: 10.</small></span>
+            <span className="lbl">{tr("Amount (tADA)")}<small>{tr("Total to lock, at least 2. Example: 10.")}</small></span>
             <input type="number" min="2" value={amount} onChange={(e) => setAmount(e.target.value)} />
           </label>
           <label>
-            <span className="lbl">Vesting time (minutes)<small>Until everything is available. 60 = 1 hour.</small></span>
+            <span className="lbl">{tr("Vesting time (minutes)")}<small>{tr("Until everything is available. 60 = 1 hour.")}</small></span>
             <input type="number" min="1" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
           </label>
           <label>
-            <span className="lbl">Recovery time (minutes)<small>After the end, you can take back what is unclaimed. 1440 = 24 h.</small></span>
+            <span className="lbl">{tr("Recovery time (minutes)")}<small>{tr("After the end, you can take back what is unclaimed. 1440 = 24 h.")}</small></span>
             <input type="number" min="1" value={recovery} onChange={(e) => setRecovery(e.target.value)} />
           </label>
           </div>
           <div className="actions">
             <button className="primary" disabled={!wallet || busy} onClick={lock}>
-              Lock
+              {tr("Lock")}
             </button>
           </div>
         </section>
@@ -378,12 +379,11 @@ export function Vesting({
 
       {script && (
         <section>
-          <h2>3. Your locks</h2>
+          <h2>{tr("3. Your locks")}</h2>
           <p className="muted">
-            Claim takes what has already vested (beneficiary). Cancel returns the rest to whoever locked it, once the
-            recovery time has passed.
+            {tr("Claim takes what has already vested (beneficiary). Cancel returns the rest to whoever locked it, once the recovery time has passed.")}
           </p>
-          {positions.length === 0 && <p className="muted">No locks yet. Create one in step 2.</p>}
+          {positions.length === 0 && <p className="muted">{tr("No locks yet. Create one in step 2.")}</p>}
           {positions.map((position) => {
             const { utxo, datum } = position;
             const total = datum.vesting[0]?.total ?? 0n;
@@ -394,19 +394,25 @@ export function Vesting({
             return (
               <article key={`${utxo.input.txHash}#${utxo.input.outputIndex}`}>
                 <p>
-                  <strong>{ada(held)}</strong> locked of {ada(total)} originally; vested so far {ada(total - left)},
-                  claimable now {ada(claimable)}. From {when(datum.startTime)} to {when(datum.endTime)}.
+                  <strong>{ada(held)}</strong>{" "}
+                  {tr("locked of {total} originally; vested so far {vested}, claimable now {claimable}. From {from} to {to}.", {
+                    total: ada(total),
+                    vested: ada(total - left),
+                    claimable: ada(claimable),
+                    from: when(datum.startTime),
+                    to: when(datum.endTime),
+                  })}
                 </p>
                 <code>{utxo.input.txHash}#{utxo.input.outputIndex}</code>
                 <p>
                   {wallet?.keyHash === datum.beneficiary.hash && (
                     <button className="primary" disabled={busy || paused} onClick={() => act("claim", position)}>
-                      Claim what has vested
+                      {tr("Claim what has vested")}
                     </button>
                   )}
                   {wallet?.keyHash === datum.locker.hash && Date.now() > datum.recoveryTime && (
                     <button disabled={busy || paused} onClick={() => act("cancel", position)}>
-                      Cancel
+                      {tr("Cancel")}
                     </button>
                   )}
                 </p>

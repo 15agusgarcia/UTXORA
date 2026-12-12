@@ -188,3 +188,7 @@ button.back:hover { color: var(--ink); }
 dl.roles { grid-template-columns: max-content 1fr; }
 dl.roles dt { color: var(--ink); font-weight: 500; }
 @media (max-width: 760px) { dl.roles { grid-template-columns: 1fr; } }
+
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
+.lang button { margin: 0; border: 0; border-radius: 0; padding: 4px 12px; font-size: 12px; background: transparent; color: var(--muted); }
+.lang button[aria-pressed="true"] { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; }
