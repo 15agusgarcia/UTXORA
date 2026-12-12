@@ -353,3 +353,4 @@ pre.diff .hunk { color: #67e8f9; }
 .scan-title { margin: 8px 0 10px; font-size: 16px; }
 .scan-hyp { background: var(--card-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 0 0 8px; }
 .scan-hyp summary { color: var(--ink); cursor: pointer; } .scan-hyp summary .muted { font-size: 13px; }
+.scan-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .scan-row p { margin: 0; }

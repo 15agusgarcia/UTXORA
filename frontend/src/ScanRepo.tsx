@@ -49,6 +49,122 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
+/** One scan's result, in its own pages: summary, hypotheses and the validators not read. */
+function Result({ summary }: { summary: Summary }) {
+  const tr = useT();
+  const [tab, setTab] = useState<"summary" | "hypotheses" | "unread">("summary");
+  const total = summary.research.reduce((n, r) => n + r.hypotheses.length, 0);
+  const validators = summary.projects.reduce((n, p) => n + p.validators.length, 0);
+  const link = (path: string) => (SAFE.test(summary.repository) && /^[0-9a-f]{40}$/.test(summary.commit) ? `https://github.com/${summary.repository}/${path}` : undefined);
+  const firstSentence = (text: string) => text.split(/(?<=\.)\s/)[0]!;
+  return (
+    <>
+      <h3 className="scan-title">
+        {summary.repository} <span className="verdict warn">{tr("Not executed")}</span>
+      </h3>
+      <div className="subnav" role="tablist">
+        <button role="tab" aria-selected={tab === "summary"} onClick={() => setTab("summary")}>{tr("Summary")}</button>
+        <button role="tab" aria-selected={tab === "hypotheses"} onClick={() => setTab("hypotheses")}>
+          {tr("Hypotheses")} ({total})
+        </button>
+        {summary.skipped.length > 0 && (
+          <button role="tab" aria-selected={tab === "unread"} onClick={() => setTab("unread")}>
+            {tr("Not read")} ({summary.skipped.length})
+          </button>
+        )}
+      </div>
+
+      {tab === "summary" && (
+        <section>
+          <div className="scan-facts">
+            <div>
+              <span className="muted">{tr("Scanned")}</span>
+              <strong>{new Date(summary.analyzedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</strong>
+            </div>
+            <div>
+              <span className="muted">{tr("Commit")}</span>
+              <strong>
+                <code>{summary.commit.slice(0, 8)}</code>
+              </strong>
+            </div>
+            <div>
+              <span className="muted">{tr("License")}</span>
+              <strong>{summary.license.id ?? summary.license.kind}</strong>
+            </div>
+            <div>
+              <span className="muted">{tr("Validators read")}</span>
+              <strong>
+                {summary.research.length} / {validators}
+              </strong>
+            </div>
+            <div>
+              <span className="muted">{tr("Hypotheses")}</span>
+              <strong>{total}</strong>
+            </div>
+          </div>
+          {summary.errors.map((e) => (
+            <p key={e} className="error">{e}</p>
+          ))}
+          <p className="muted">
+            {total === 0
+              ? tr("No hypothesis was found in the validators that were read. That does not mean they are safe.")
+              : tr("Open Hypotheses to read each one. They are suspicions: nothing was executed.")}
+          </p>
+        </section>
+      )}
+
+      {tab === "hypotheses" && (
+        <section>
+          {total === 0 && <p className="muted">{tr("No hypothesis was found in the validators that were read. That does not mean they are safe.")}</p>}
+          {summary.research.flatMap((r) => r.hypotheses).map((h) => {
+            const href = link(`blob/${summary.commit}/${h.location.file}#L${h.location.startLine}-L${h.location.endLine}`);
+            return (
+              <details key={h.id} className="scan-hyp">
+                <summary>
+                  {h.confidence && <span className={`verdict ${CONFIDENCE[h.confidence]}`}>{tr(h.confidence)}</span>}{" "}
+                  <span className="verdict warn">{CATEGORY[h.category] ?? h.category}</span>{" "}
+                  <code>{h.location.file.split("/").pop()}</code>
+                  <span className="muted"> — {firstSentence(h.explanation)}</span>
+                </summary>
+                <p>{h.explanation}</p>
+                <p className="muted">
+                  {href ? (
+                    <a href={href} target="_blank" rel="noreferrer noopener">
+                      {h.location.file}:{h.location.startLine}-{h.location.endLine}
+                    </a>
+                  ) : (
+                    <code>{h.location.file}:{h.location.startLine}</code>
+                  )}
+                </p>
+                <pre>{h.location.excerpt}</pre>
+                <h4>{tr("Conditions")}</h4>
+                <ul>
+                  {h.conditions.map((c) => (
+                    <li key={c}>{c}</li>
+                  ))}
+                </ul>
+              </details>
+            );
+          })}
+        </section>
+      )}
+
+      {tab === "unread" && (
+        <section>
+          <p className="muted">{tr("Only the number of validators you chose was read. Scan again with a higher number to read these.")}</p>
+          <ul className="scan-skipped">
+            {summary.skipped.map((entry) => (
+              <li key={entry}>
+                <code>{entry.split(": ")[0]}</code>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}
+
 export function ScanRepo() {
   const tr = useT();
   const [url, setUrl] = useState("");
@@ -58,9 +174,9 @@ export function ScanRepo() {
   const [available, setAvailable] = useState<boolean>();
   const [listed, setListed] = useState<Listed[]>([]);
   const [summary, setSummary] = useState<Summary>();
+  const [viewing, setViewing] = useState<Summary>();
   const wasRunning = useRef(false);
   const [page, setPage] = useState<"scan" | "history">("scan");
-  const [tab, setTab] = useState<"summary" | "hypotheses" | "unread">("summary");
 
   const refresh = useCallback(async () => {
     try {
@@ -73,11 +189,15 @@ export function ScanRepo() {
       setAvailable(false);
     }
   }, []);
-  const open = useCallback(async (slug: string) => {
+  /** A finished scan's result goes to "New scan"; one picked from the list opens inside the list. */
+  const open = useCallback(async (slug: string, into: "scan" | "history" = "scan") => {
     try {
-      setSummary(await api<Summary>(`/result?slug=${encodeURIComponent(slug)}`));
-      setPage("scan");
-      setTab("summary");
+      const result = await api<Summary>(`/result?slug=${encodeURIComponent(slug)}`);
+      if (into === "history") setViewing(result);
+      else {
+        setSummary(result);
+        setPage("scan");
+      }
     } catch (e) {
       setError((e as Error).message);
     }
@@ -110,10 +230,6 @@ export function ScanRepo() {
     }
   };
 
-  const total = summary?.research.reduce((n, r) => n + r.hypotheses.length, 0) ?? 0;
-  const validators = summary?.projects.reduce((n, p) => n + p.validators.length, 0) ?? 0;
-  const link = (path: string) => (summary && SAFE.test(summary.repository) && /^[0-9a-f]{40}$/.test(summary.commit) ? `https://github.com/${summary.repository}/${path}` : undefined);
-  const firstSentence = (text: string) => text.split(/(?<=\.)\s/)[0]!;
 
   return (
     <>
@@ -144,7 +260,7 @@ export function ScanRepo() {
       {available && (
         <div className="subnav" role="tablist">
           <button role="tab" aria-selected={page === "scan"} onClick={() => setPage("scan")}>{tr("New scan")}</button>
-          <button role="tab" aria-selected={page === "history"} onClick={() => setPage("history")}>
+          <button role="tab" aria-selected={page === "history"} onClick={() => { setPage("history"); setViewing(undefined); }}>
             {tr("Earlier scans")} ({listed.length})
           </button>
         </div>
@@ -184,131 +300,38 @@ export function ScanRepo() {
             {status.state === "error" && <p className="error">{tr("The scan did not finish. See the progress above.")}</p>}
           </section>
 
-          {summary && (
-            <>
-              <h3 className="scan-title">
-                {summary.repository} <span className="verdict warn">{tr("Not executed")}</span>
-              </h3>
-              <div className="subnav" role="tablist">
-                <button role="tab" aria-selected={tab === "summary"} onClick={() => setTab("summary")}>{tr("Summary")}</button>
-                <button role="tab" aria-selected={tab === "hypotheses"} onClick={() => setTab("hypotheses")}>
-                  {tr("Hypotheses")} ({total})
-                </button>
-                {summary.skipped.length > 0 && (
-                  <button role="tab" aria-selected={tab === "unread"} onClick={() => setTab("unread")}>
-                    {tr("Not read")} ({summary.skipped.length})
-                  </button>
-                )}
-              </div>
-
-              {tab === "summary" && (
-                <section>
-                  <div className="scan-facts">
-                    <div>
-                      <span className="muted">{tr("Scanned")}</span>
-                      <strong>{new Date(summary.analyzedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</strong>
-                    </div>
-                    <div>
-                      <span className="muted">{tr("Commit")}</span>
-                      <strong>
-                        <code>{summary.commit.slice(0, 8)}</code>
-                      </strong>
-                    </div>
-                    <div>
-                      <span className="muted">{tr("License")}</span>
-                      <strong>{summary.license.id ?? summary.license.kind}</strong>
-                    </div>
-                    <div>
-                      <span className="muted">{tr("Validators read")}</span>
-                      <strong>
-                        {summary.research.length} / {validators}
-                      </strong>
-                    </div>
-                    <div>
-                      <span className="muted">{tr("Hypotheses")}</span>
-                      <strong>{total}</strong>
-                    </div>
-                  </div>
-                  {summary.errors.map((e) => (
-                    <p key={e} className="error">{e}</p>
-                  ))}
-                  <p className="muted">
-                    {total === 0
-                      ? tr("No hypothesis was found in the validators that were read. That does not mean they are safe.")
-                      : tr("Open Hypotheses to read each one. They are suspicions: nothing was executed.")}
-                  </p>
-                </section>
-              )}
-
-              {tab === "hypotheses" && (
-                <section>
-                  {total === 0 && <p className="muted">{tr("No hypothesis was found in the validators that were read. That does not mean they are safe.")}</p>}
-                  {summary.research.flatMap((r) => r.hypotheses).map((h) => {
-                    const href = link(`blob/${summary.commit}/${h.location.file}#L${h.location.startLine}-L${h.location.endLine}`);
-                    return (
-                      <details key={h.id} className="scan-hyp">
-                        <summary>
-                          {h.confidence && <span className={`verdict ${CONFIDENCE[h.confidence]}`}>{tr(h.confidence)}</span>}{" "}
-                          <span className="verdict warn">{CATEGORY[h.category] ?? h.category}</span>{" "}
-                          <code>{h.location.file.split("/").pop()}</code>
-                          <span className="muted"> — {firstSentence(h.explanation)}</span>
-                        </summary>
-                        <p>{h.explanation}</p>
-                        <p className="muted">
-                          {href ? (
-                            <a href={href} target="_blank" rel="noreferrer noopener">
-                              {h.location.file}:{h.location.startLine}-{h.location.endLine}
-                            </a>
-                          ) : (
-                            <code>{h.location.file}:{h.location.startLine}</code>
-                          )}
-                        </p>
-                        <pre>{h.location.excerpt}</pre>
-                        <h4>{tr("Conditions")}</h4>
-                        <ul>
-                          {h.conditions.map((c) => (
-                            <li key={c}>{c}</li>
-                          ))}
-                        </ul>
-                      </details>
-                    );
-                  })}
-                </section>
-              )}
-
-              {tab === "unread" && (
-                <section>
-                  <p className="muted">{tr("Only the number of validators you chose was read. Scan again with a higher number to read these.")}</p>
-                  <ul className="scan-skipped">
-                    {summary.skipped.map((entry) => (
-                      <li key={entry}>
-                        <code>{entry.split(": ")[0]}</code>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-            </>
-          )}
+          {summary && <Result summary={summary} />}
         </>
       )}
 
       {available && page === "history" && (
-        <section>
-          <h3>{tr("Earlier scans on this machine")}</h3>
-          {listed.length === 0 && <p className="muted">{tr("No scan yet.")}</p>}
-          {listed.map((l) => (
-            <article key={l.slug}>
+        <>
+          {viewing ? (
+            <>
               <p>
-                <button onClick={() => void open(l.slug)}>{l.repository}</button>{" "}
-                <span className="muted">
-                  {l.hypotheses} {tr("hypotheses")} · <code>{l.commit.slice(0, 8)}</code> ·{" "}
-                  {new Date(l.analyzedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
-                </span>
+                <button onClick={() => setViewing(undefined)}>← {tr("Back to earlier scans")}</button>
               </p>
-            </article>
-          ))}
-        </section>
+              <Result summary={viewing} />
+            </>
+          ) : (
+            <section>
+              <h3>{tr("Earlier scans on this machine")}</h3>
+              {listed.length === 0 && <p className="muted">{tr("No scan yet.")}</p>}
+              {listed.map((l) => (
+                <article key={l.slug} className="scan-row">
+                  <p>
+                    <strong>{l.repository}</strong>{" "}
+                    <span className="muted">
+                      {l.hypotheses} {tr("hypotheses")} · <code>{l.commit.slice(0, 8)}</code> ·{" "}
+                      {new Date(l.analyzedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
+                    </span>
+                  </p>
+                  <button onClick={() => void open(l.slug, "history")}>{tr("Open")}</button>
+                </article>
+              ))}
+            </section>
+          )}
+        </>
       )}
     </>
   );

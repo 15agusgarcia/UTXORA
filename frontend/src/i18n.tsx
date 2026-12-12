@@ -287,6 +287,8 @@ const ES: Record<string, string> = {
   "No scan yet.": "Todavía no hay escaneos.",
   "No hypothesis was found in the validators that were read. That does not mean they are safe.": "No se encontró ninguna hipótesis en los validators leídos. Eso no significa que sean seguros.",
   "Open Hypotheses to read each one. They are suspicions: nothing was executed.": "Abre Hipótesis para leer cada una. Son sospechas: no se ejecutó nada.",
+  "Back to earlier scans": "Volver a los escaneos anteriores",
+  "Open": "Abrir",
   "Summary": "Resumen", "Corrected code": "Código corregido", "Copy patch": "Copiar parche", "Copied": "Copiado",
   "Fix verified": "Corrección verificada", "Fix not verified": "Corrección no verificada", "compiles": "compila", "tests": "tests",
   "No fixes have been proposed yet.": "Todavía no se propuso ninguna corrección.",
