@@ -164,7 +164,16 @@ hand-written plans (`VESTING_PREPROD_PLANS`, no model involved): a cancel
 before `recovery_time`, a cancel by someone who is not the locker, a claim by
 someone who is not the beneficiary, and a claim before the schedule starts.
 Each has an honest control (a mature position claimed or cancelled by its own
-party) and is expected to be Rejected. First run, 2026-12-12, protocol live: in each of the four plans both
+party) and is expected to be Rejected. Four more plans hold a token (10 units, half vested; the tokens are
+hypothetical, since a plan cannot mint): claim all the tokens and leave the
+ADA, swap the token for a fake one in the remainder, one remainder for two
+positions, and lower the token total in the datum. The lovelace side of each
+is kept valid, so a rejection can only come from the token. An `outputs.tokens`
+list now repeats a label to hold several units. A control transaction that runs
+no script (a lock) is not evaluated, but the control must spend a script output
+at least once. The checks still have no token predicate.
+
+First run, 2026-12-12, protocol live: in each of the eight plans both
 evaluators accepted the control and both rejected the attack with a script
 failure of the vesting validator (results in
 `reports/sentinel/attacks/preprod-results.json`). The generated-plan path with

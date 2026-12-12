@@ -26,6 +26,7 @@ import {
   checkHolds,
   type DataContext,
   toData,
+  tokenUnits,
   type TxPlan,
   validatePlan,
 } from "./attack-plan.js";
@@ -128,7 +129,7 @@ export async function executePlan(
       parts.push(
         output({
           address: addressOf(o.to),
-          value: { lovelace: BigInt(o.lovelace), ...Object.fromEntries(o.tokens.map((t) => [policyId + tokenNames.get(t)!, 1n])) },
+          value: { lovelace: BigInt(o.lovelace), ...tokenUnits(o.tokens, (t) => policyId + tokenNames.get(t)!) },
           ...(o.datum ? { datum: { type: "inline" as const, data: toData(o.datum, ctx) } } : {}),
         }),
       );

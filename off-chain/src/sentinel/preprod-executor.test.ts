@@ -55,6 +55,10 @@ const plan = (over: Partial<AttackPlan> = {}): AttackPlan => ({
       label: "honest", payer: "user", spend: [], referenceInputs: ["settings"], mint: [], signers: ["user"],
       outputs: [{ label: "locked", to: "script", lovelace: 10_000_000, datum: "con0(time(-1000), time(1000))", tokens: [] }],
     },
+    {
+      label: "honest_claim", payer: "user", spend: [{ utxo: "locked", redeemer: "con0()" }], referenceInputs: ["settings"], mint: [], signers: ["user"],
+      outputs: [{ label: "paid", to: "user", lovelace: 9_500_000, tokens: [] }],
+    },
   ],
   setup: [
     {
@@ -95,7 +99,7 @@ describe("evaluatePlanOnPreprod", () => {
     }) as unknown as TxBuilder;
     const result = await evaluatePlanOnPreprod(target(refuse(), refuse()), plan());
     expect(result.verdict).toBe("Rejected");
-    expect(result.evaluations.map((e) => `${e.phase}:${e.label}`)).toEqual(["control:honest", "attack:steal"]);
+    expect(result.evaluations.map((e) => `${e.phase}:${e.label}`)).toEqual(["control:honest_claim", "attack:steal"]);
   });
 
   it("is Confirmed when both accept an attack whose check holds", async () => {
@@ -123,7 +127,7 @@ describe("evaluatePlanOnPreprod", () => {
   it("is an Execution Error when the control is refused", async () => {
     const result = await evaluatePlanOnPreprod(target(stub([broken]), stub([ok])), plan());
     expect(result.verdict).toBe("Execution Error");
-    expect(result.observed).toContain("control honest");
+    expect(result.observed).toContain("control honest_claim");
     expect(result.evaluations).toHaveLength(1);
   });
 
@@ -176,7 +180,17 @@ describe("the hand-written vesting plans", () => {
     for (const r of VESTING_PREPROD_PLANS) {
       expect(validatePlan(r.plan, { existing: ["settings"] }), r.id).toEqual([]);
       const result = await evaluatePlanOnPreprod(target(stub([ok]), stub([ok])), r.plan);
-      expect(result.evaluations.map((e) => e.phase), r.id).toEqual(["control", "control", "attack"]);
+      expect(result.evaluations.map((e) => e.phase), r.id).toEqual(["control", "attack"]);
     }
+  });
+});
+
+describe("a control that never runs the validator", () => {
+  it("is refused: it proves nothing", async () => {
+    const p = plan();
+    p.control = p.control.slice(0, 1);
+    const result = await evaluatePlanOnPreprod(target(stub([ok]), stub([ok])), p);
+    expect(result.verdict).toBe("Execution Error");
+    expect(result.observed).toContain("never runs the validator");
   });
 });

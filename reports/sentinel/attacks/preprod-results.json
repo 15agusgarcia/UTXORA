@@ -1,5 +1,5 @@
 {
-  "executedAt": "2026-12-12T03:35:43.710Z",
+  "executedAt": "2026-12-12T03:57:03.392Z",
   "environment": "Cardano Preprod via Demeter",
   "note": "Nothing was signed or submitted. Outputs a plan creates are hypothetical; the Settings UTxO is real. Confirmed means both evaluators accept the attack.",
   "vestingScriptHash": "1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04",
@@ -15,18 +15,6 @@
       "observed": "attack attack rejected by both evaluators: rejected: spend: script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s).",
       "scriptHash": "1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04",
       "evaluations": [
-        {
-          "phase": "control",
-          "label": "c_lock",
-          "local": {
-            "result": "accepted",
-            "detail": ""
-          },
-          "node": {
-            "result": "accepted",
-            "detail": ""
-          }
-        },
         {
           "phase": "control",
           "label": "c_act",
@@ -65,18 +53,6 @@
       "evaluations": [
         {
           "phase": "control",
-          "label": "c_lock",
-          "local": {
-            "result": "accepted",
-            "detail": ""
-          },
-          "node": {
-            "result": "accepted",
-            "detail": ""
-          }
-        },
-        {
-          "phase": "control",
           "label": "c_act",
           "local": {
             "result": "accepted",
@@ -111,18 +87,6 @@
       "observed": "attack attack rejected by both evaluators: rejected: spend: script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s).",
       "scriptHash": "1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04",
       "evaluations": [
-        {
-          "phase": "control",
-          "label": "c_lock",
-          "local": {
-            "result": "accepted",
-            "detail": ""
-          },
-          "node": {
-            "result": "accepted",
-            "detail": ""
-          }
-        },
         {
           "phase": "control",
           "label": "c_act",
@@ -161,7 +125,7 @@
       "evaluations": [
         {
           "phase": "control",
-          "label": "c_lock",
+          "label": "c_act",
           "local": {
             "result": "accepted",
             "detail": ""
@@ -171,6 +135,30 @@
             "detail": ""
           }
         },
+        {
+          "phase": "attack",
+          "label": "attack",
+          "local": {
+            "result": "rejected",
+            "detail": "spend: script evaluation failed: Spend[1] failed: Error evaluated\nscript: 1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04\nspent budget: { mem: 172294, steps: 69885903 }\nSPEND[1]: Spend[1] failed: Error evaluated\nscript: 1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04\nspent budget: { mem: 172294, steps: 69885903 }"
+          },
+          "node": {
+            "result": "rejected",
+            "detail": "spend: script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s).\nSPEND[1]: An error has occurred:\nThe machine terminated because of an error, either from a built-in function or from an explicit use of 'error'.\nCaused by: (error)"
+          }
+        }
+      ]
+    },
+    {
+      "hypothesisId": "vesting-token-strip",
+      "category": "unchecked-inputs",
+      "plan": 1,
+      "title": "Claim all the tokens, leave the ADA",
+      "verdict": "Rejected",
+      "expected": "A claim leaves at the script the part of every asset that has not vested, tokens included.",
+      "observed": "attack attack rejected by both evaluators: rejected: spend: script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s).",
+      "scriptHash": "1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04",
+      "evaluations": [
         {
           "phase": "control",
           "label": "c_act",
@@ -188,7 +176,115 @@
           "label": "attack",
           "local": {
             "result": "rejected",
-            "detail": "spend: script evaluation failed: Spend[1] failed: Error evaluated\nscript: 1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04\nspent budget: { mem: 172294, steps: 69885903 }\nSPEND[1]: Spend[1] failed: Error evaluated\nscript: 1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04\nspent budget: { mem: 172294, steps: 69885903 }"
+            "detail": "spend: script evaluation failed: Spend[1] failed: Error evaluated\nscript: 1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04\nspent budget: { mem: 290346, steps: 114016528 }\nSPEND[1]: Spend[1] failed: Error evaluated\nscript: 1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04\nspent budget: { mem: 290346, steps: 114016528 }"
+          },
+          "node": {
+            "result": "rejected",
+            "detail": "spend: script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s).\nSPEND[1]: An error has occurred:\nThe machine terminated because of an error, either from a built-in function or from an explicit use of 'error'.\nCaused by: (error)"
+          }
+        }
+      ]
+    },
+    {
+      "hypothesisId": "vesting-token-swap",
+      "category": "unchecked-inputs",
+      "plan": 1,
+      "title": "Swap the vested token for a fake one",
+      "verdict": "Rejected",
+      "expected": "The remainder of a claim holds the vested token itself, not another asset.",
+      "observed": "attack attack rejected by both evaluators: rejected: spend: script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s).",
+      "scriptHash": "1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04",
+      "evaluations": [
+        {
+          "phase": "control",
+          "label": "c_act",
+          "local": {
+            "result": "accepted",
+            "detail": ""
+          },
+          "node": {
+            "result": "accepted",
+            "detail": ""
+          }
+        },
+        {
+          "phase": "attack",
+          "label": "attack",
+          "local": {
+            "result": "rejected",
+            "detail": "spend: script evaluation failed: Spend[1] failed: Error evaluated\nscript: 1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04\nspent budget: { mem: 255104, steps: 102010815 }\nSPEND[1]: Spend[1] failed: Error evaluated\nscript: 1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04\nspent budget: { mem: 255104, steps: 102010815 }"
+          },
+          "node": {
+            "result": "rejected",
+            "detail": "spend: script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s).\nSPEND[1]: An error has occurred:\nThe machine terminated because of an error, either from a built-in function or from an explicit use of 'error'.\nCaused by: (error)"
+          }
+        }
+      ]
+    },
+    {
+      "hypothesisId": "vesting-token-two-positions",
+      "category": "unchecked-inputs",
+      "plan": 1,
+      "title": "Two token positions, one remainder",
+      "verdict": "Rejected",
+      "expected": "Each spent position keeps its own remainder, with its own tokens.",
+      "observed": "attack attack rejected by both evaluators: rejected: script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s).",
+      "scriptHash": "1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04",
+      "evaluations": [
+        {
+          "phase": "control",
+          "label": "c_act",
+          "local": {
+            "result": "accepted",
+            "detail": ""
+          },
+          "node": {
+            "result": "accepted",
+            "detail": ""
+          }
+        },
+        {
+          "phase": "attack",
+          "label": "attack",
+          "local": {
+            "result": "rejected",
+            "detail": "spend: script evaluation failed: Spend[1] failed: Error evaluated\nscript: 1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04\nspent budget: { mem: 206633, steps: 91319567 }\nSPEND[1]: Spend[1] failed: Error evaluated\nscript: 1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04\nspent budget: { mem: 206633, steps: 91319567 }"
+          },
+          "node": {
+            "result": "rejected",
+            "detail": "script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s).\nSPEND[1]: An error has occurred:\nThe machine terminated because of an error, either from a built-in function or from an explicit use of 'error'.\nCaused by: (error)\nSPEND[2]: An error has occurred:\nThe machine terminated because of an error, either from a built-in function or from an explicit use of 'error'.\nCaused by: (error)"
+          }
+        }
+      ]
+    },
+    {
+      "hypothesisId": "vesting-token-rewrite-total",
+      "category": "unchecked-inputs",
+      "plan": 1,
+      "title": "Lower the token total in the datum",
+      "verdict": "Rejected",
+      "expected": "A claim never changes the datum of what stays locked, including the token amounts.",
+      "observed": "attack attack rejected by both evaluators: rejected: spend: script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s).",
+      "scriptHash": "1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04",
+      "evaluations": [
+        {
+          "phase": "control",
+          "label": "c_act",
+          "local": {
+            "result": "accepted",
+            "detail": ""
+          },
+          "node": {
+            "result": "accepted",
+            "detail": ""
+          }
+        },
+        {
+          "phase": "attack",
+          "label": "attack",
+          "local": {
+            "result": "rejected",
+            "detail": "spend: script evaluation failed: Spend[1] failed: Error evaluated\nscript: 1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04\nspent budget: { mem: 195049, steps: 82774504 }\nSPEND[1]: Spend[1] failed: Error evaluated\nscript: 1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04\nspent budget: { mem: 195049, steps: 82774504 }"
           },
           "node": {
             "result": "rejected",

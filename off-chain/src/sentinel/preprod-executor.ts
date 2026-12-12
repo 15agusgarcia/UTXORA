@@ -44,6 +44,7 @@ import {
   checkHolds,
   type DataContext,
   toData,
+  tokenUnits,
   type TxPlan,
   validatePlan,
 } from "./attack-plan.js";
@@ -172,7 +173,7 @@ export async function evaluatePlanOnPreprod(target: PreprodTarget, plan: AttackP
           address: addressOf(o.to),
           amount: [
             { unit: "lovelace", quantity: String(o.lovelace) },
-            ...o.tokens.map((t) => ({ unit: FAKE_POLICY + tokenNames.get(t)!, quantity: "1" })),
+            ...Object.entries(tokenUnits(o.tokens, (t) => FAKE_POLICY + tokenNames.get(t)!)).map(([unit, n]) => ({ unit, quantity: n.toString() })),
           ],
           ...(o.datum ? { plutusData: serializeData(toData(o.datum, ctx), "Mesh") } : {}),
         },
@@ -199,7 +200,7 @@ export async function evaluatePlanOnPreprod(target: PreprodTarget, plan: AttackP
       parts.push(
         output({
           address: addressOf(o.to),
-          value: { lovelace: BigInt(o.lovelace), ...Object.fromEntries(o.tokens.map((t) => [FAKE_POLICY + tokenNames.get(t)!, 1n])) },
+          value: { lovelace: BigInt(o.lovelace), ...tokenUnits(o.tokens, (t) => FAKE_POLICY + tokenNames.get(t)!) },
           ...(o.datum ? { datum: { type: "inline" as const, data: toData(o.datum, ctx) } } : {}),
         }),
       );
@@ -220,14 +221,25 @@ export async function evaluatePlanOnPreprod(target: PreprodTarget, plan: AttackP
     return { local, node };
   };
 
+  /** Whether a transaction runs the validator: only those are worth evaluating. */
+  const runsScript = (tx: TxPlan) => tx.spend.some((s) => need(s.utxo).output.address === target.script.address);
   try {
+    // A lock runs no script and may hold tokens that exist only in this evaluation.
+    // The control must still run the validator at least once, or it proves nothing.
+    let controlRuns = false;
     for (const tx of plan.control) {
+      if (!runsScript(tx)) {
+        create(tx);
+        continue;
+      }
+      controlRuns = true;
       const { local, node } = await judge("control", tx);
       if (local.result !== "accepted" || node.result !== "accepted") {
         return fail(`control ${tx.label} was not accepted by both evaluators (local ${line(local)}; node ${line(node)})`, evaluations);
       }
       create(tx);
     }
+    if (!controlRuns) return fail("the control never runs the validator: it must spend a script output", evaluations);
     for (const tx of plan.setup) create(tx);
 
     let netOut = 0n;

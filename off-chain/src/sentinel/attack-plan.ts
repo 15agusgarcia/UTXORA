@@ -29,7 +29,7 @@ const TxPlan = z.object({
       to: z.enum(["script", ...ACTORS]),
       lovelace: z.number().int().min(2_000_000),
       datum: dataExpr.optional(),
-      tokens: z.array(label).describe("One unit of each listed token."),
+      tokens: z.array(label).describe("One unit of each listed token; list a token n times to hold n units."),
     }),
   ),
   signers: z.array(z.enum(ACTORS)).describe("Required signers; only the payer can sign."),
@@ -62,6 +62,13 @@ export const AttackPlan = z.object({
   }),
 });
 export type AttackPlan = z.infer<typeof AttackPlan>;
+
+/** The units an output's `tokens` list stands for: each listing is one unit. */
+export function tokenUnits(tokens: string[], unitOf: (token: string) => string): Record<string, bigint> {
+  const units: Record<string, bigint> = {};
+  for (const t of tokens) units[unitOf(t)] = (units[unitOf(t)] ?? 0n) + 1n;
+  return units;
+}
 
 // ------------------------------- Plutus data ---------------------------------
 
