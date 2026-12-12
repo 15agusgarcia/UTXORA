@@ -289,3 +289,11 @@ button.link { display: inline-flex; align-items: center; gap: 8px; }
 .line-chart .cross { stroke: var(--muted); stroke-width: 1; }
 .line-chart .dot { fill: var(--primary); stroke: var(--card); stroke-width: 2; }
 .line-chart .endlabel { fill: var(--ink); font-size: 11px; font-weight: 600; }
+
+.subnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.subnav button { background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.subnav button[aria-selected="true"] { background: rgba(139, 92, 246, 0.16); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.4); }
+pre.diff { overflow-x: auto; font-size: 12.5px; line-height: 1.5; }
+pre.diff .add { color: #4ade80; background: rgba(74, 222, 128, 0.08); display: inline-block; width: 100%; }
+pre.diff .del { color: #f87171; background: rgba(248, 113, 113, 0.08); display: inline-block; width: 100%; }
+pre.diff .hunk { color: #67e8f9; }

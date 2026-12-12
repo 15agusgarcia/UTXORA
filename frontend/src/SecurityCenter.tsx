@@ -4,7 +4,10 @@
 
 import run from "../../reports/sentinel/agents/run.json";
 import report from "../../reports/sentinel/agents/security-report.json";
+import { useState } from "react";
+
 import { BarList, ChartGrid } from "./Charts.js";
+import { Fixes } from "./Fixes.js";
 import { Icon } from "./Icon.js";
 import { NodeEvaluation } from "./NodeEvaluation.js";
 import { useT } from "./i18n.js";
@@ -199,96 +202,127 @@ function FindingCard({ f }: { f: Finding }) {
   );
 }
 
+type Page = "summary" | "findings" | "fixes" | "other" | "contract";
+const PAGES: { id: Page; title: string }[] = [
+  { id: "summary", title: "Summary" },
+  { id: "findings", title: "Findings" },
+  { id: "fixes", title: "Corrected code" },
+  { id: "other", title: "Other lab attacks" },
+  { id: "contract", title: "Your contract" },
+];
+
 export function Reports() {
   const tr = useT();
+  const [page, setPage] = useState<Page>("summary");
   const count = (l: string) => report.findings.filter((f) => f.severity.level === l).length;
   return (
     <>
-      <section>
-        <h3>{tr("What is being attacked")}</h3>
-        <article>
-          <p>
-            <span className="verdict warn">{tr("Lab")}</span> <strong>{tr("Practice contracts, vulnerable on purpose")}</strong>
-          </p>
-          <p className="muted">
-            {tr("Four small contracts built with known flaws, each with a fixed twin. Sentinel's agents attack them on a local devnet to prove they find real flaws and that the fixes work. The findings and charts below come from these. They are not about your vesting.")}
-          </p>
-        </article>
-        <article>
-          <p>
-            <span className="verdict good">{tr("Your contract")}</span> <strong>{tr("UTXORA vesting, deployed on Preprod")}</strong>
-          </p>
-          <p className="muted">
-            {tr("The real contract. It is attacked at the bottom of this page, where a Preprod node judges each attack. Every attack should be rejected: a Confirmed one would be a bug in UTXORA.")}
-          </p>
-        </article>
-      </section>
-      <h3>{tr("Lab results")}</h3>
-      <div className="stats">
-        <div className="stat">
-          <div className="label">{tr("Findings")}</div>
-          <div className="value">{report.findings.length}</div>
-        </div>
-        <div className="stat">
-          <div className="label">Critical</div>
-          <div className={`value ${count("critical") ? "bad" : ""}`}>{count("critical")}</div>
-        </div>
-        <div className="stat">
-          <div className="label">High</div>
-          <div className={`value ${count("high") ? "warn" : ""}`}>{count("high")}</div>
-        </div>
-        <div className="stat">
-          <div className="label">{tr("Fixes verified")}</div>
-          <div className="value ok">
-            {report.findings.filter((f) => f.regression.fixed === "Rejected").length}/{report.findings.length}
-          </div>
-        </div>
+      <div className="subnav" role="tablist">
+        {PAGES.map((p) => (
+          <button key={p.id} role="tab" aria-selected={page === p.id} onClick={() => setPage(p.id)}>
+            {tr(p.title)}
+          </button>
+        ))}
       </div>
-      <ChartGrid>
-        <BarList
-          title={tr("Findings by severity")}
-          bars={[
-            { label: "Critical", value: count("critical"), color: "var(--critical)" },
-            { label: "High", value: count("high"), color: "var(--high)" },
-          ]}
-        />
-        <BarList
-          title={tr("Findings by category")}
-          bars={Object.entries(
-            report.findings.reduce<Record<string, number>>((m, f) => ({ ...m, [f.category]: (m[f.category] ?? 0) + 1 }), {}),
-          )
-            .sort((a, b) => b[1] - a[1])
-            .map(([label, value]) => ({ label, value }))}
-        />
-      </ChartGrid>
-      <section>
-        <h3>{tr("Findings")}</h3>
-        {report.findings.map((f) => (
-          <FindingCard key={f.id} f={f} />
-        ))}
-      </section>
-      <section>
-        <h3>{tr("Other lab attacks")}</h3>
-        <p className="muted">
-          {tr("Lab attacks that did not become a confirmed finding, with the verdict after the Security Verifier.")}
-        </p>
-        {report.audit.map((a) => (
-          <article key={a.id}>
-            <p>
-              <span className="verdict warn">{a.execution.verdict}</span> <strong>{a.title}</strong>
-            </p>
-            <p className="muted">{a.execution.observed}</p>
-          </article>
-        ))}
-      </section>
-      <NodeEvaluation />
-      <p className="muted">
-        {tr("Generated")} {new Date(report.generatedAt).toLocaleString()} · commit <code>{report.sourceCommit.slice(0, 8)}</code>.{" "}
-        {tr("Reproduce")}: <code>{report.reproduce.join(" → ")}</code>
-      </p>
-      {report.notes.map((n: string) => (
-        <p key={n} className="muted">{n}</p>
-      ))}
+
+      {page === "summary" && (
+        <>
+          <section>
+            <h3>{tr("What is being attacked")}</h3>
+            <article>
+              <p>
+                <span className="verdict warn">{tr("Lab")}</span> <strong>{tr("Practice contracts, vulnerable on purpose")}</strong>
+              </p>
+              <p className="muted">
+                {tr("Four small contracts built with known flaws, each with a fixed twin. Sentinel's agents attack them on a local devnet to prove they find real flaws and that the fixes work. The findings and charts below come from these. They are not about your vesting.")}
+              </p>
+            </article>
+            <article>
+              <p>
+                <span className="verdict good">{tr("Your contract")}</span> <strong>{tr("UTXORA vesting, deployed on Preprod")}</strong>
+              </p>
+              <p className="muted">
+                {tr("The real contract. It is attacked in the Your contract page, where a Preprod node judges each attack. Every attack should be rejected: a Confirmed one would be a bug in UTXORA.")}
+              </p>
+            </article>
+          </section>
+          <h3>{tr("Lab results")}</h3>
+          <div className="stats">
+            <div className="stat">
+              <div className="label">{tr("Findings")}</div>
+              <div className="value">{report.findings.length}</div>
+            </div>
+            <div className="stat">
+              <div className="label">Critical</div>
+              <div className={`value ${count("critical") ? "bad" : ""}`}>{count("critical")}</div>
+            </div>
+            <div className="stat">
+              <div className="label">High</div>
+              <div className={`value ${count("high") ? "warn" : ""}`}>{count("high")}</div>
+            </div>
+            <div className="stat">
+              <div className="label">{tr("Fixes verified")}</div>
+              <div className="value ok">
+                {report.findings.filter((f) => f.regression.fixed === "Rejected").length}/{report.findings.length}
+              </div>
+            </div>
+          </div>
+          <ChartGrid>
+            <BarList
+              title={tr("Findings by severity")}
+              bars={[
+                { label: "Critical", value: count("critical"), color: "var(--critical)" },
+                { label: "High", value: count("high"), color: "var(--high)" },
+              ]}
+            />
+            <BarList
+              title={tr("Findings by category")}
+              bars={Object.entries(
+                report.findings.reduce<Record<string, number>>((m, f) => ({ ...m, [f.category]: (m[f.category] ?? 0) + 1 }), {}),
+              )
+                .sort((a, b) => b[1] - a[1])
+                .map(([label, value]) => ({ label, value }))}
+            />
+          </ChartGrid>
+          <p className="muted">
+            {tr("Generated")} {new Date(report.generatedAt).toLocaleString()} · commit <code>{report.sourceCommit.slice(0, 8)}</code>.{" "}
+            {tr("Reproduce")}: <code>{report.reproduce.join(" → ")}</code>
+          </p>
+          {report.notes.map((n: string) => (
+            <p key={n} className="muted">{n}</p>
+          ))}
+        </>
+      )}
+
+      {page === "findings" && (
+        <section>
+          <h3>{tr("Findings")}</h3>
+          {report.findings.map((f) => (
+            <FindingCard key={f.id} f={f} />
+          ))}
+        </section>
+      )}
+
+      {page === "fixes" && <Fixes />}
+
+      {page === "other" && (
+        <section>
+          <h3>{tr("Other lab attacks")}</h3>
+          <p className="muted">
+            {tr("Lab attacks that did not become a confirmed finding, with the verdict after the Security Verifier.")}
+          </p>
+          {report.audit.map((a) => (
+            <article key={a.id}>
+              <p>
+                <span className="verdict warn">{a.execution.verdict}</span> <strong>{a.title}</strong>
+              </p>
+              <p className="muted">{a.execution.observed}</p>
+            </article>
+          ))}
+        </section>
+      )}
+
+      {page === "contract" && <NodeEvaluation />}
     </>
   );
 }
