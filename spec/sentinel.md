@@ -536,3 +536,37 @@ per deployment, so the record holds the base code, not that hash.
 **Not proved:** that the source did not change after the record was made, nor
 that a given on-chain transaction deployed this script. Regenerate the record
 and compare.
+
+## Audit certificate
+
+`just -f off-chain/Justfile audit-certificate` writes
+`reports/sentinel/audit-certificate.json` from the provenance record and the
+Sentinel reports. It has a `body`, the `hash` of that body and an Ed25519
+`signature`.
+
+- **Body.** The code audited (commit, source tree hash, compiler, the vesting
+  validator's base hash), the evidence by sha-256 (the agents' security report,
+  the attack results and the provenance record), the method (engine, model,
+  blind run, environment, evaluator), the results (findings by severity, fixes
+  verified, regressions, attacks on the lab validators and on the UTXORA
+  vesting) and its limits.
+- **Canonical form.** The hash and the signature are over the body as JSON with
+  keys sorted at every level and no whitespace. The generator and the frontend
+  use the same rule.
+- **Key.** Created on first use in `.sentinel/keys/audit-ed25519.pem` (git-ignored,
+  mode 600); the public key and its id are in the certificate. Losing the key
+  does not invalidate past certificates; leaking it lets anyone issue a
+  certificate that verifies.
+- **Checks in the browser** (Audit Certificates page): the hash matches the
+  body, the signature verifies (WebCrypto Ed25519; an older browser reports
+  "could not check", never a pass), and the three evidence files hash to what
+  the body names. Changing the body or any of those files breaks one of them.
+- **Recording on Cardano.** The page can submit a transaction with a CIP-20
+  message (`["UTXORA audit certificate", <hash>]`) from the user's wallet. This
+  fixes the date and the content. It was **not** exercised against a wallet when
+  written; try it on Preprod and record the transaction here.
+
+**Not claimed:** the certificate is not an audit opinion. The signature proves
+the holder of the key issued it, not who the holder is. Regenerate it after any
+change to the evidence; an old certificate stays valid for the evidence it
+names.

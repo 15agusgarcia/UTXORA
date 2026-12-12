@@ -1,0 +1,116 @@
+{
+  "body": {
+    "schema": "utxora-audit-certificate/1",
+    "issuedAt": "2026-12-12T00:45:42.636Z",
+    "project": "UTXORA",
+    "subject": {
+      "commit": "4a70e818445b0a3c3c87a40ae4e32aa48e7d02eb4bf387c6627acc18ac32bde8",
+      "onChainModified": false,
+      "sourceTreeSha256": "e08df934c22f8576ccc45c2a3c8994e162ebe05d8cf6ef9304bb1242657aa4a2",
+      "compiler": {
+        "name": "Aiken",
+        "version": "v1.1.24+bacbeb3",
+        "plutus": "v3"
+      },
+      "blueprintSha256": "09706b979eb5a9d8b4ca15d0dbe3ceb7875f4841b469a0ff9bbc40b9c77d4001",
+      "reproducibleBuild": {
+        "checked": true,
+        "identical": true,
+        "validators": 22
+      },
+      "deployedValidator": {
+        "title": "vesting.pausable_vesting.spend",
+        "hash": "101e62770343520a9b883f70c3cba9be11efebe224673be4551675f0"
+      }
+    },
+    "evidence": {
+      "securityReport": {
+        "file": "reports/sentinel/agents/security-report.json",
+        "sha256": "2d0c20e6589092ea847cbac11c7faa9d0b109b4aaadda5864de63b780e0e99cd"
+      },
+      "attackResults": {
+        "file": "reports/sentinel/lab-results.json",
+        "sha256": "cb7b8b0a47d89a599c391163c28f22c16061e98476f0ba500af3f9f0685cdc87"
+      },
+      "provenance": {
+        "file": "reports/sentinel/provenance.json",
+        "sha256": "567e5582a0b54e8a02044d5919b6a3c0196bab2f4e0f4c1753543bbd6f07c44c"
+      }
+    },
+    "method": {
+      "engine": "Claude Code (subscription)",
+      "model": "claude-sonnet-5-5",
+      "blind": true,
+      "agentsRunAt": {
+        "start": "2026-12-11T19:30:38.581Z",
+        "end": "2026-12-11T19:43:42.491Z"
+      },
+      "attacksExecutedAt": "2026-12-11T02:43:58.956Z",
+      "environment": "local Yaci devnet",
+      "evaluator": "MeshJS local script evaluation (a Rejected attack is never submitted)"
+    },
+    "results": {
+      "findings": {
+        "total": 4,
+        "critical": 2,
+        "high": 2,
+        "fixesVerified": 4,
+        "regressions": 2
+      },
+      "attacks": {
+        "total": 14,
+        "confirmedOnVulnerableLab": 4,
+        "rejectedOnFixedLab": 4,
+        "onUtxoraVesting": {
+          "total": 6,
+          "rejected": 6
+        }
+      },
+      "utxoraVesting": [
+        {
+          "id": "vesting-datum-hijacking",
+          "title": "Datum Hijacking: shorten the schedule on a claim",
+          "verdict": "Rejected"
+        },
+        {
+          "id": "vesting-forged-settings",
+          "title": "Missing UTxO Authentication: bypass the pause with a forged Settings",
+          "verdict": "Rejected"
+        },
+        {
+          "id": "vesting-double-satisfaction",
+          "title": "Double Satisfaction: one remainder for two positions",
+          "verdict": "Rejected"
+        },
+        {
+          "id": "vesting-unchecked-inputs",
+          "title": "Unchecked Inputs: drain a second position behind a small one",
+          "verdict": "Rejected"
+        },
+        {
+          "id": "vesting-claim-while-paused",
+          "title": "Claim while paused",
+          "verdict": "Rejected"
+        },
+        {
+          "id": "vesting-cancel-while-paused",
+          "title": "Cancel while paused",
+          "verdict": "Rejected"
+        }
+      ]
+    },
+    "limitations": [
+      "It certifies that these attacks were run and what they returned. It is not an audit opinion and does not prove the absence of other flaws.",
+      "Findings come from intentionally vulnerable lab validators; the UTXORA vesting validator was attacked with the attacks listed above.",
+      "The vesting script's final hash depends on each deployment's Settings reference; the certificate names the base validator.",
+      "The signature proves the holder of the key issued this certificate, not who that holder is. Compare the key id with one you trust, or record the hash on Cardano."
+    ]
+  },
+  "hash": "b05996cffe3be44856ad0f5f9a6e9851e814f9a919c2e97e762b4d788b714500",
+  "signature": {
+    "algorithm": "ed25519",
+    "publicKey": "0357778037815e376d5a72fb22bea4f5a40f19d24b81907bc3c561ffa4fe6c22",
+    "keyId": "524651147b06619e",
+    "value": "a431e4ff41287d9b5a012cb68e098bbe6c94f09b4323d5d0c47ce42b44379b4872198b1fcc0b3975a1d0d62fdbdb2f52c1a4fb41ecbacfc30600017a4ecd3b0e"
+  }
+}

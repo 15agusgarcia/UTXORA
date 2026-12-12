@@ -147,3 +147,9 @@ gate-check address *args: _install
 # ../reports/sentinel/provenance.json (the Script Verification page reads it).
 provenance: _install
     node scripts/provenance.mjs
+
+# Issue a signed audit certificate from the provenance record and the Sentinel
+# reports. Writes ../reports/sentinel/audit-certificate.json. Creates a signing
+# key in ../.sentinel/keys/ the first time (git-ignored; keep it private).
+audit-certificate: _install
+    node scripts/audit-certificate.mjs

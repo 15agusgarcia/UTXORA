@@ -5,6 +5,7 @@ import { useLang } from "./i18n.js";
 import { Overview } from "./Overview.js";
 import { Security } from "./Security.js";
 import { ScriptVerification } from "./ScriptVerification.js";
+import { AuditCertificates } from "./AuditCertificates.js";
 import { Engine, GateInfo, Reports, Soon } from "./SecurityCenter.js";
 import { Vesting } from "./Vesting.js";
 
@@ -194,7 +195,7 @@ export function App() {
         ) : tab === "reports" ? (
           <Reports />
         ) : tab === "certificates" ? (
-          <Soon title="Audit Certificates" what="A signed certificate of each audit: which contract was analysed, which tests ran and their results, with its hash ready to be recorded on Cardano." />
+          <AuditCertificates provider={provider} wallet={wallet} />
         ) : tab === "provenance" ? (
           <ScriptVerification provider={provider} />
         ) : tab === "monitoring" ? (
