@@ -164,8 +164,13 @@ hand-written plans (`VESTING_PREPROD_PLANS`, no model involved): a cancel
 before `recovery_time`, a cancel by someone who is not the locker, a claim by
 someone who is not the beneficiary, and a claim before the schedule starts.
 Each has an honest control (a mature position claimed or cancelled by its own
-party) and is expected to be Rejected. **Not yet run:** this path against Preprod (it needs a payer address
-with tADA and a model run for the Researcher and Generator).
+party) and is expected to be Rejected. First run, 2026-12-12, protocol live: in each of the four plans both
+evaluators accepted the control and both rejected the attack with a script
+failure of the vesting validator (results in
+`reports/sentinel/attacks/preprod-results.json`). The generated-plan path with
+the Researcher and Generator has not run, because the Researcher proposed no
+hypothesis for `vesting.ak`. Evaluation says what the validator accepts, not
+why it refuses: the rejections show a script failure, not which rule failed.
 
 ## Agent 1: the Vulnerability Researcher
 
