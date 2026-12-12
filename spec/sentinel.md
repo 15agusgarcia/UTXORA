@@ -121,6 +121,11 @@ First run, 2026-12-11, protocol live: the control passed and the four attacks
 (over-claim, datum hijacking, double satisfaction, Settings without the NFT)
 were rejected by both evaluators.
 
+These results appear in the Security Center (Reports, "Node evaluation on
+Preprod") and, when `preprod-results.json` exists, as a section of
+`security-report.md` written by `just sentinel-report`. The report's JSON
+schema is unchanged.
+
 ## Agent 1: the Vulnerability Researcher
 
 `off-chain/src/sentinel/researcher.ts`. Reads an Aiken validator and the

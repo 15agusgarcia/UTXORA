@@ -1,6 +1,6 @@
 # UTXORA Sentinel security report
 
-- Generated: 2026-12-11T17:23:49.835Z from commit `328280a802da487db4112251a5d4c2f582c6806cca9bc5234954f4b32c1696db`
+- Generated: 2026-12-12T02:53:56.386Z from commit `6d6b6ca80a5e34e6447c6952bff0708a27a6ce1b084bee01f6e1466bf77350df`
 - Run: 2026-12-11T02:43:58.956Z on a local Yaci devnet, commit not recorded
 - Evaluator: MeshJS local script evaluation (a Rejected attack is never submitted)
 - Schema: `sentinel-report/1`
@@ -659,3 +659,17 @@ spend: script evaluation failed: Spend[0] failed: Error evaluated
 script: 628452bf4fe755d0cb524d731becdefe966732c70f8827d1d6e68701
 spent budget: { mem: 78164, steps: 27673461 }
 ```
+
+## Node evaluation on Preprod
+
+Each attack is judged by Mesh's local evaluator and by a Preprod node through Ogmios. Nothing was signed or submitted; the attacked positions are hypothetical UTxOs, the Settings UTxO is real.
+
+Run: 2026-12-11T17:45:37.627Z, protocol live.
+
+| Attack | Local | Node | Verdict |
+|--------|-------|------|---------|
+| Honest claim (control) | accepted | accepted | Control OK |
+| Unchecked Inputs: claim more than has vested | rejected | rejected | Rejected |
+| Datum Hijacking: shorten the schedule on a claim | rejected | rejected | Rejected |
+| Double Satisfaction: one remainder for two positions | rejected | rejected | Rejected |
+| Missing UTxO Authentication: a Settings UTxO without the NFT | rejected | rejected | Rejected |

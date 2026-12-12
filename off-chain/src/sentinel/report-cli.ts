@@ -24,7 +24,31 @@ try {
 
 const report = buildReport({ root, run, sourceCommit });
 writeFileSync(resolve(root, "reports/sentinel/security-report.json"), `${JSON.stringify(report, null, 2)}\n`);
-writeFileSync(resolve(root, "reports/sentinel/security-report.md"), renderMarkdown(report));
+// The node's verdicts (`just sentinel-preprod`), when that run exists.
+let nodeSection = "";
+const preprodFile = resolve(root, "reports/sentinel/preprod-results.json");
+if (existsSync(preprodFile)) {
+  const p = JSON.parse(readFileSync(preprodFile, "utf-8")) as {
+    executedAt: string;
+    protocolPaused: boolean;
+    note: string;
+    results: { title: string; verdict: string; local: { result: string }; node: { result: string } }[];
+  };
+  nodeSection = [
+    "",
+    "## Node evaluation on Preprod",
+    "",
+    `Each attack is judged by Mesh's local evaluator and by a Preprod node through Ogmios. ${p.note}`,
+    "",
+    `Run: ${p.executedAt}, protocol ${p.protocolPaused ? "paused" : "live"}.`,
+    "",
+    "| Attack | Local | Node | Verdict |",
+    "|--------|-------|------|---------|",
+    ...p.results.map((r) => `| ${r.title} | ${r.local.result} | ${r.node.result} | ${r.verdict} |`),
+    "",
+  ].join("\n");
+}
+writeFileSync(resolve(root, "reports/sentinel/security-report.md"), renderMarkdown(report) + nodeSection);
 const s = report.summary;
 console.log(
   `Security report: ${s.confirmed} confirmed, ${s.fixedRejected} rejected by their fix, ` +

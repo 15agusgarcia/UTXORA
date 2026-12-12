@@ -6,6 +6,7 @@ import run from "../../reports/sentinel/agents/run.json";
 import report from "../../reports/sentinel/agents/security-report.json";
 import { BarList, ChartGrid } from "./Charts.js";
 import { Icon } from "./Icon.js";
+import { NodeEvaluation } from "./NodeEvaluation.js";
 import { useT } from "./i18n.js";
 
 const SEVERITY: Record<string, string> = { critical: "bad", high: "warn", medium: "warn", low: "good" };
@@ -260,6 +261,7 @@ export function Reports() {
           </article>
         ))}
       </section>
+      <NodeEvaluation />
       <p className="muted">
         {tr("Generated")} {new Date(report.generatedAt).toLocaleString()} · commit <code>{report.sourceCommit.slice(0, 8)}</code>.{" "}
         {tr("Reproduce")}: <code>{report.reproduce.join(" → ")}</code>

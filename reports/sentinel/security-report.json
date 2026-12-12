@@ -1,8 +1,8 @@
 {
   "schema": "sentinel-report/1",
   "project": "UTXORA",
-  "generatedAt": "2026-12-11T17:23:49.835Z",
-  "sourceCommit": "328280a802da487db4112251a5d4c2f582c6806cca9bc5234954f4b32c1696db",
+  "generatedAt": "2026-12-12T02:53:56.386Z",
+  "sourceCommit": "6d6b6ca80a5e34e6447c6952bff0708a27a6ce1b084bee01f6e1466bf77350df",
   "run": {
     "executedAt": "2026-12-11T02:43:58.956Z",
     "environment": "local Yaci devnet",
