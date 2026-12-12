@@ -186,7 +186,7 @@ export function App() {
         )}
 
         {tab === "home" ? (
-          <Overview onStart={() => go("vesting")} />
+          <Overview onGo={(t) => go(t as Tab)} />
         ) : tab === "engine" ? (
           <Engine />
         ) : tab === "simulator" ? (

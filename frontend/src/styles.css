@@ -200,3 +200,10 @@ dl.roles dt { color: var(--ink); font-weight: 500; }
 .plain li { padding: 4px 0; }
 h4 { margin: 14px 0 6px; font-size: 13px; }
 .sidebar { overflow-y: auto; }
+
+.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.split > section { margin: 0 0 16px; }
+.links li { display: grid; gap: 0; padding: 6px 0; border-top: 1px solid var(--line); }
+.links li:first-child { border-top: 0; }
+button.link { margin: 0; padding: 0; border: 0; background: none; color: #c4b5fd; font-weight: 500; text-align: left; }
+button.link:hover { text-decoration: underline; }
