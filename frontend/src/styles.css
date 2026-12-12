@@ -350,3 +350,6 @@ pre.diff .hunk { color: #67e8f9; }
 .scan-facts div { background: var(--card-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; }
 .scan-facts .muted { font-size: 12px; } .scan-facts strong { font-size: 15px; }
 .scan-skipped { columns: 2 280px; margin: 8px 0 0; padding-left: 18px; font-size: 12.5px; }
+.scan-title { margin: 8px 0 10px; font-size: 16px; }
+.scan-hyp { background: var(--card-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 0 0 8px; }
+.scan-hyp summary { color: var(--ink); cursor: pointer; } .scan-hyp summary .muted { font-size: 13px; }

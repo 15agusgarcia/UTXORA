@@ -59,6 +59,8 @@ export function ScanRepo() {
   const [listed, setListed] = useState<Listed[]>([]);
   const [summary, setSummary] = useState<Summary>();
   const wasRunning = useRef(false);
+  const [page, setPage] = useState<"scan" | "history">("scan");
+  const [tab, setTab] = useState<"summary" | "hypotheses" | "unread">("summary");
 
   const refresh = useCallback(async () => {
     try {
@@ -74,6 +76,8 @@ export function ScanRepo() {
   const open = useCallback(async (slug: string) => {
     try {
       setSummary(await api<Summary>(`/result?slug=${encodeURIComponent(slug)}`));
+      setPage("scan");
+      setTab("summary");
     } catch (e) {
       setError((e as Error).message);
     }
@@ -107,7 +111,9 @@ export function ScanRepo() {
   };
 
   const total = summary?.research.reduce((n, r) => n + r.hypotheses.length, 0) ?? 0;
+  const validators = summary?.projects.reduce((n, p) => n + p.validators.length, 0) ?? 0;
   const link = (path: string) => (summary && SAFE.test(summary.repository) && /^[0-9a-f]{40}$/.test(summary.commit) ? `https://github.com/${summary.repository}/${path}` : undefined);
+  const firstSentence = (text: string) => text.split(/(?<=\.)\s/)[0]!;
 
   return (
     <>
@@ -136,136 +142,168 @@ export function ScanRepo() {
       )}
 
       {available && (
-        <section>
-          <h3>{tr("Repository link")}</h3>
-          <div className="scan-form">
-            <input
-              type="url"
-              value={url}
-              placeholder="https://github.com/owner/repo"
-              onChange={(e) => setUrl(e.target.value)}
-              disabled={status.state === "running"}
-            />
-            <label>
-              {tr("Validators to read")}
-              <select value={max} onChange={(e) => setMax(Number(e.target.value))} disabled={status.state === "running"}>
-                {[1, 3, 5, 10].map((n) => (
-                  <option key={n}>{n}</option>
-                ))}
-              </select>
-            </label>
-            <button className="primary" onClick={start} disabled={status.state === "running" || !url.trim()}>
-              {status.state === "running" ? tr("Scanning…") : tr("Scan")}
-            </button>
-          </div>
-          {error && <p className="error">{error}</p>}
-          {status.log.length > 0 && (
-            <details open={status.state === "running"}>
-              <summary>{tr("Progress")}</summary>
-              <pre className="scan-log">{status.log.join("\n")}</pre>
-            </details>
-          )}
-          {status.state === "error" && <p className="error">{tr("The scan did not finish. See the progress above.")}</p>}
-        </section>
+        <div className="subnav" role="tablist">
+          <button role="tab" aria-selected={page === "scan"} onClick={() => setPage("scan")}>{tr("New scan")}</button>
+          <button role="tab" aria-selected={page === "history"} onClick={() => setPage("history")}>
+            {tr("Earlier scans")} ({listed.length})
+          </button>
+        </div>
       )}
 
-      {summary && (
+      {available && page === "scan" && (
         <>
           <section>
-            <h3>
-              {summary.repository} <span className="verdict warn">{tr("Not executed")}</span>
-            </h3>
-            <div className="scan-facts">
-              <div>
-                <span className="muted">{tr("Scanned")}</span>
-                <strong>{new Date(summary.analyzedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</strong>
-              </div>
-              <div>
-                <span className="muted">{tr("Commit")}</span>
-                <strong>
-                  <code>{summary.commit.slice(0, 8)}</code>
-                </strong>
-              </div>
-              <div>
-                <span className="muted">{tr("License")}</span>
-                <strong>{summary.license.id ?? summary.license.kind}</strong>
-              </div>
-              <div>
-                <span className="muted">{tr("Validators read")}</span>
-                <strong>
-                  {summary.research.length} / {summary.projects.reduce((n, p) => n + p.validators.length, 0)}
-                </strong>
-              </div>
-              <div>
-                <span className="muted">{tr("Hypotheses")}</span>
-                <strong>{total}</strong>
-              </div>
-            </div>
-            {summary.errors.map((e) => (
-              <p key={e} className="error">{e}</p>
-            ))}
-            {summary.skipped.length > 0 && (
-              <details>
-                <summary>{tr("{n} validators were not read", { n: summary.skipped.length })}</summary>
-                <p className="muted">{tr("Only the number of validators you chose was read. Scan again with a higher number to read these.")}</p>
-                <ul className="scan-skipped">
-                  {summary.skipped.map((entry) => (
-                    <li key={entry}>
-                      <code>{entry.split(": ")[0]}</code>
-                    </li>
+            <h3>{tr("Repository link")}</h3>
+            <div className="scan-form">
+              <input
+                type="url"
+                value={url}
+                placeholder="https://github.com/owner/repo"
+                onChange={(e) => setUrl(e.target.value)}
+                disabled={status.state === "running"}
+              />
+              <label>
+                {tr("Validators to read")}
+                <select value={max} onChange={(e) => setMax(Number(e.target.value))} disabled={status.state === "running"}>
+                  {[1, 3, 5, 10].map((n) => (
+                    <option key={n}>{n}</option>
                   ))}
-                </ul>
+                </select>
+              </label>
+              <button className="primary" onClick={start} disabled={status.state === "running" || !url.trim()}>
+                {status.state === "running" ? tr("Scanning…") : tr("Scan")}
+              </button>
+            </div>
+            {error && <p className="error">{error}</p>}
+            {status.log.length > 0 && (
+              <details open={status.state === "running"}>
+                <summary>{tr("Progress")}</summary>
+                <pre className="scan-log">{status.log.join("\n")}</pre>
               </details>
             )}
+            {status.state === "error" && <p className="error">{tr("The scan did not finish. See the progress above.")}</p>}
           </section>
-          {summary.research.map((r) => (
-            <section key={r.validatorFile}>
-              <h3>
-                <code>{r.validatorFile}</code>
+
+          {summary && (
+            <>
+              <h3 className="scan-title">
+                {summary.repository} <span className="verdict warn">{tr("Not executed")}</span>
               </h3>
-              {r.hypotheses.length === 0 && <p className="muted">{tr("No hypothesis for this validator. That does not mean it is safe.")}</p>}
-              {r.hypotheses.map((h) => {
-                const href = link(`blob/${summary.commit}/${h.location.file}#L${h.location.startLine}-L${h.location.endLine}`);
-                return (
-                  <article key={h.id}>
-                    <p>
-                      {h.confidence && <span className={`verdict ${CONFIDENCE[h.confidence]}`}>{tr(h.confidence)}</span>}{" "}
-                      <span className="verdict warn">{CATEGORY[h.category] ?? h.category}</span>{" "}
-                      {href ? (
-                        <a href={href} target="_blank" rel="noreferrer noopener">
-                          {h.location.file}:{h.location.startLine}-{h.location.endLine}
-                        </a>
-                      ) : (
-                        <code>{h.location.file}:{h.location.startLine}</code>
-                      )}
-                    </p>
-                    <p>{h.explanation}</p>
-                    <details>
-                      <summary>{tr("Code and conditions")}</summary>
-                      <pre>{h.location.excerpt}</pre>
-                      <ul>
-                        {h.conditions.map((c) => (
-                          <li key={c}>{c}</li>
-                        ))}
-                      </ul>
-                    </details>
-                  </article>
-                );
-              })}
-            </section>
-          ))}
+              <div className="subnav" role="tablist">
+                <button role="tab" aria-selected={tab === "summary"} onClick={() => setTab("summary")}>{tr("Summary")}</button>
+                <button role="tab" aria-selected={tab === "hypotheses"} onClick={() => setTab("hypotheses")}>
+                  {tr("Hypotheses")} ({total})
+                </button>
+                {summary.skipped.length > 0 && (
+                  <button role="tab" aria-selected={tab === "unread"} onClick={() => setTab("unread")}>
+                    {tr("Not read")} ({summary.skipped.length})
+                  </button>
+                )}
+              </div>
+
+              {tab === "summary" && (
+                <section>
+                  <div className="scan-facts">
+                    <div>
+                      <span className="muted">{tr("Scanned")}</span>
+                      <strong>{new Date(summary.analyzedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</strong>
+                    </div>
+                    <div>
+                      <span className="muted">{tr("Commit")}</span>
+                      <strong>
+                        <code>{summary.commit.slice(0, 8)}</code>
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="muted">{tr("License")}</span>
+                      <strong>{summary.license.id ?? summary.license.kind}</strong>
+                    </div>
+                    <div>
+                      <span className="muted">{tr("Validators read")}</span>
+                      <strong>
+                        {summary.research.length} / {validators}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="muted">{tr("Hypotheses")}</span>
+                      <strong>{total}</strong>
+                    </div>
+                  </div>
+                  {summary.errors.map((e) => (
+                    <p key={e} className="error">{e}</p>
+                  ))}
+                  <p className="muted">
+                    {total === 0
+                      ? tr("No hypothesis was found in the validators that were read. That does not mean they are safe.")
+                      : tr("Open Hypotheses to read each one. They are suspicions: nothing was executed.")}
+                  </p>
+                </section>
+              )}
+
+              {tab === "hypotheses" && (
+                <section>
+                  {total === 0 && <p className="muted">{tr("No hypothesis was found in the validators that were read. That does not mean they are safe.")}</p>}
+                  {summary.research.flatMap((r) => r.hypotheses).map((h) => {
+                    const href = link(`blob/${summary.commit}/${h.location.file}#L${h.location.startLine}-L${h.location.endLine}`);
+                    return (
+                      <details key={h.id} className="scan-hyp">
+                        <summary>
+                          {h.confidence && <span className={`verdict ${CONFIDENCE[h.confidence]}`}>{tr(h.confidence)}</span>}{" "}
+                          <span className="verdict warn">{CATEGORY[h.category] ?? h.category}</span>{" "}
+                          <code>{h.location.file.split("/").pop()}</code>
+                          <span className="muted"> — {firstSentence(h.explanation)}</span>
+                        </summary>
+                        <p>{h.explanation}</p>
+                        <p className="muted">
+                          {href ? (
+                            <a href={href} target="_blank" rel="noreferrer noopener">
+                              {h.location.file}:{h.location.startLine}-{h.location.endLine}
+                            </a>
+                          ) : (
+                            <code>{h.location.file}:{h.location.startLine}</code>
+                          )}
+                        </p>
+                        <pre>{h.location.excerpt}</pre>
+                        <h4>{tr("Conditions")}</h4>
+                        <ul>
+                          {h.conditions.map((c) => (
+                            <li key={c}>{c}</li>
+                          ))}
+                        </ul>
+                      </details>
+                    );
+                  })}
+                </section>
+              )}
+
+              {tab === "unread" && (
+                <section>
+                  <p className="muted">{tr("Only the number of validators you chose was read. Scan again with a higher number to read these.")}</p>
+                  <ul className="scan-skipped">
+                    {summary.skipped.map((entry) => (
+                      <li key={entry}>
+                        <code>{entry.split(": ")[0]}</code>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </>
+          )}
         </>
       )}
 
-      {available && listed.length > 0 && (
+      {available && page === "history" && (
         <section>
           <h3>{tr("Earlier scans on this machine")}</h3>
+          {listed.length === 0 && <p className="muted">{tr("No scan yet.")}</p>}
           {listed.map((l) => (
             <article key={l.slug}>
               <p>
                 <button onClick={() => void open(l.slug)}>{l.repository}</button>{" "}
                 <span className="muted">
-                  {l.hypotheses} {tr("hypotheses")} · <code>{l.commit.slice(0, 8)}</code> · {new Date(l.analyzedAt).toLocaleString()}
+                  {l.hypotheses} {tr("hypotheses")} · <code>{l.commit.slice(0, 8)}</code> ·{" "}
+                  {new Date(l.analyzedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
                 </span>
               </p>
             </article>
