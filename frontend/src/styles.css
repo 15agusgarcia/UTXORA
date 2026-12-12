@@ -169,3 +169,10 @@ button.back:hover { color: var(--ink); }
 .badge.role { color: #c4b5fd; border-color: rgba(139, 92, 246, 0.5); background: rgba(139, 92, 246, 0.12); }
 .welcome { max-width: 560px; margin: 48px auto 0; text-align: center; padding: 32px; }
 .welcome h3 { font-size: 20px; margin-bottom: 12px; }
+
+/* Lock form: the address on its own row, the three numbers side by side with their inputs on one line */
+.fields { grid-template-columns: repeat(3, 1fr); align-items: stretch; }
+.fields > label { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
+.fields > label:first-child { grid-column: 1 / -1; }
+.fields > label input { margin-top: 0; }
+@media (max-width: 760px) { .fields { grid-template-columns: 1fr; } }
