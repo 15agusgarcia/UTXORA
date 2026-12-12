@@ -216,8 +216,17 @@ on the fixed one. The five hand-written checks of the Preprod audit
 (`just sentinel-preprod`) stay in `preprod-audit.ts`: one of them needs a forged
 Settings UTxO, which the plan language cannot write.
 
-First run on Preprod, 2026-12-12: 8 vesting cases passed. The 7 lab cases were
-skipped (no devnet) and have not been re-run from the library yet.
+First run on Preprod, 2026-12-12: 8 vesting cases passed. The lab cases ran the
+same day on the local devnet (`regress --lab`): the first run flagged 2
+regressions in the two `unchecked_inputs` cases that depend on input order, and
+three more runs of just those cases got 1 pass in 6 (`p1` never, `p2` once).
+The validator had not changed. Their attack works only when the decoy input
+sorts before the victim's, which the hash of the setup transactions decides, so
+about half of the runs. A case can now say `attempts` (here 8): the vulnerable
+run tries until it is Confirmed, and the fixed run runs the same number of times
+and fails on any run that is not Rejected, so retrying can show that an attack
+works but never hides one that does. After that, 7 of 7 lab cases pass. The
+ledger keeps the two runs that flagged the flaky cases.
 
 ## Agent 1: the Vulnerability Researcher
 

@@ -54,3 +54,31 @@ export async function regress(cases: AttackCase[], run: Runner): Promise<CaseRun
   }
   return out;
 }
+
+/**
+ * Run a lab case on both variants. Most cases run once on each. A case with
+ * `attempts` has an attack that works only in an input order the chain decides,
+ * so the vulnerable run may try up to that many times, stopping at the first
+ * attempt that is not Rejected. Retrying only helps to show that the attack
+ * CAN work, so the fixed run gets no such leniency: it runs the same number of
+ * times and one run that is not Rejected is a failure.
+ */
+export async function runLab(
+  c: AttackCase,
+  exec: (variant: "vulnerable" | "fixed") => Promise<{ verdict: Verdict; observed: string }>,
+): Promise<{ got: Record<string, Got>; observed: string }> {
+  const attempts = c.attempts ?? 1;
+  let vulnerable = await exec("vulnerable");
+  let tried = 1;
+  while (vulnerable.verdict === "Rejected" && tried < attempts) {
+    vulnerable = await exec("vulnerable");
+    tried++;
+  }
+  let fixed = await exec("fixed");
+  for (let i = 1; i < attempts && fixed.verdict === "Rejected"; i++) fixed = await exec("fixed");
+  const times = attempts > 1 ? ` (vulnerable: ${tried} of up to ${attempts} attempts; fixed: ${attempts} runs)` : "";
+  return {
+    got: { vulnerable: vulnerable.verdict, fixed: fixed.verdict },
+    observed: `vulnerable: ${vulnerable.observed.slice(0, 160)} | fixed: ${fixed.observed.slice(0, 160)}${times}`,
+  };
+}

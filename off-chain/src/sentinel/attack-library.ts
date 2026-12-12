@@ -30,9 +30,19 @@ export const AttackCase = z
     ]),
     /** The verdict each run must get. vesting: `vesting`; lab: `vulnerable` and `fixed`. */
     expect: z.object({ vesting: VERDICT, vulnerable: VERDICT, fixed: VERDICT }).partial(),
+    /**
+     * For a lab case whose attack works only in an input order the chain decides
+     * (by the hash of the setup transactions): the vulnerable run may try this
+     * many times until it is Confirmed, and the fixed run must reject every time.
+     */
+    attempts: z.number().int().min(2).max(12).optional(),
+    note: z.string().optional(),
     plan: AttackPlan,
   })
   .superRefine((c, ctx) => {
+    if (c.attempts && (c.target.kind !== "lab" || c.expect.vulnerable !== "Confirmed")) {
+      ctx.addIssue({ code: "custom", message: "attempts only applies to a lab case that expects Confirmed on the vulnerable validator" });
+    }
     const want = c.target.kind === "vesting" ? ["vesting"] : ["vulnerable", "fixed"];
     const have = Object.keys(c.expect).sort();
     if (have.join() !== [...want].sort().join()) {

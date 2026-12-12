@@ -14,6 +14,8 @@
     "vulnerable": "Confirmed",
     "fixed": "Rejected"
   },
+  "attempts": 8,
+  "note": "The attack works only when the decoy input sorts before the victim's, which the hash of the setup transactions decides (about half of the runs), so the vulnerable run may try up to 8 times.",
   "plan": {
     "title": "Single-tx variant forcing checked-order via explicit two-input spend",
     "description": "Same hijacking idea but structured so the decoy UTxO is the cheaper, smaller-value input listed first, maximizing the chance that on-chain input ordering (canonical by output reference) places it before the victim's input so that `list.find` resolves `checked` to the decoy during the victim input's script evaluation. This is a fallback in case transaction-level input ordering in the first plan does not land as intended.",

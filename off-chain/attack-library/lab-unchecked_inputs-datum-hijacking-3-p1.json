@@ -14,6 +14,8 @@
     "vulnerable": "Confirmed",
     "fixed": "Rejected"
   },
+  "attempts": 8,
+  "note": "The attack works only when the decoy input sorts before the victim's, which the hash of the setup transactions decides (about half of the runs), so the vulnerable run may try up to 8 times.",
   "plan": {
     "title": "Datum-hijacking via a second script input to drain assets and lovelace",
     "description": "The validator checks the continuing output against `checked` (the first tx input at the script address) instead of against `own` (the input actually being validated). By including a cheap, attacker-forged second UTxO at the same script address with a huge `limit`, the attacker makes `checked` resolve to that decoy for the victim's real input, so the real (valuable) input's required continuing output collapses to the decoy's trivial requirement. One tiny output back to the script then satisfies both consumed inputs, letting the attacker walk away with the victim's lovelace and native assets.",

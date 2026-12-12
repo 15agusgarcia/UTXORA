@@ -227,6 +227,596 @@
           "observed": "attack attack rejected by both evaluators: rejected: script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s)."
         }
       ]
+    },
+    {
+      "ranAt": "2026-12-12T04:35:51.717Z",
+      "commit": "e5b7f15a36354f7b7eef504fb1da97c69911cd4e6acb2d52d61dabf0de48c2e5",
+      "onChainModified": false,
+      "lab": "local Yaci devnet",
+      "summary": {
+        "pass": 5,
+        "regression": 2,
+        "error": 0,
+        "skipped": 8
+      },
+      "results": [
+        {
+          "id": "lab-datum_hijacking-datum-hijacking-1-p1",
+          "title": "Datum-hijacking re-owner via Deposit continuing output",
+          "target": "lab/datum_hijacking",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "status": "pass",
+          "observed": "vulnerable: vault_victim spent; vault_hijacked spent; the attack took 10000000 lovelace out of the script (threshold 9000000); user was paid 0 lovelace (must be under 1). | fixed: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 95086ecef593b4aa5365b6a3c4a132f78a98df086a6ab773f553f81e\nspent budget: { mem: 72541, s"
+        },
+        {
+          "id": "lab-datum_hijacking-double-satisfaction-2-p1",
+          "title": "Double-satisfaction on vault Deposit check",
+          "target": "lab/datum_hijacking",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "status": "pass",
+          "observed": "vulnerable: vault1 spent; vault2 spent; the attack took 10000000 lovelace out of the script (threshold 9000000). | fixed: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 95086ecef593b4aa5365b6a3c4a132f78a98df086a6ab773f553f81e\nspent budget: { mem: 53027, s"
+        },
+        {
+          "id": "lab-missing_utxo_auth-missing-utxo-auth-1-p1",
+          "title": "Forged ConfigDatum reference input bypasses pause",
+          "target": "lab/missing_utxo_auth",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "status": "pass",
+          "observed": "vulnerable: victim_release spent; the attack took 5000000 lovelace out of the script (threshold 5000000). | fixed: spend: script evaluation failed: Spend[1] failed: Error evaluated\nscript: c6723061988a205fa8bc56fc26d84b7a9fd9ae66ad233c4713d4f650\nspent budget: { mem: 32551, s"
+        },
+        {
+          "id": "lab-unchecked_inputs-datum-hijacking-3-p1",
+          "title": "Datum-hijacking via a second script input to drain assets and lovelace",
+          "target": "lab/unchecked_inputs",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Rejected",
+            "fixed": "Rejected"
+          },
+          "status": "regression",
+          "observed": "vulnerable: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: b98bc70a33b5f86c339dab7f809d175800c84501bcdf363e2ac9360d\nspent budget: { mem: 65720, s | fixed: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d\nspent budget: { mem: 49495, s"
+        },
+        {
+          "id": "lab-unchecked_inputs-datum-hijacking-3-p2",
+          "title": "Single-tx variant forcing checked-order via explicit two-input spend",
+          "target": "lab/unchecked_inputs",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Rejected",
+            "fixed": "Rejected"
+          },
+          "status": "regression",
+          "observed": "vulnerable: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: b98bc70a33b5f86c339dab7f809d175800c84501bcdf363e2ac9360d\nspent budget: { mem: 65720, s | fixed: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d\nspent budget: { mem: 49495, s"
+        },
+        {
+          "id": "lab-unchecked_inputs-double-satisfaction-2-p1",
+          "title": "Double satisfaction via shared continuing-output check on identical-datum allowance UTxOs",
+          "target": "lab/unchecked_inputs",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "status": "pass",
+          "observed": "vulnerable: lock1 spent; lock2 spent; the attack took 18000000 lovelace out of the script (threshold 15000000); user was paid 0 lovelace (must be under 2000000). | fixed: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d\nspent budget: { mem: 49495, s"
+        },
+        {
+          "id": "lab-unchecked_inputs-unchecked-inputs-1-p1",
+          "title": "Drain large allowance UTxO by piggybacking on a cheaper first input at the same address",
+          "target": "lab/unchecked_inputs",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "status": "pass",
+          "observed": "vulnerable: small_lock spent; large_lock spent; the attack took 51000000 lovelace out of the script (threshold 10000000). | fixed: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d\nspent budget: { mem: 49495, s"
+        },
+        {
+          "id": "vesting-cancel-by-stranger",
+          "title": "Cancel a position that is not yours",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --preprod <payer>"
+        },
+        {
+          "id": "vesting-cancel-early",
+          "title": "Cancel before the recovery time",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --preprod <payer>"
+        },
+        {
+          "id": "vesting-claim-before-start",
+          "title": "Claim before the schedule starts",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --preprod <payer>"
+        },
+        {
+          "id": "vesting-claim-by-stranger",
+          "title": "Claim a position that is not yours",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --preprod <payer>"
+        },
+        {
+          "id": "vesting-token-rewrite-total",
+          "title": "Lower the token total in the datum",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --preprod <payer>"
+        },
+        {
+          "id": "vesting-token-strip",
+          "title": "Claim all the tokens, leave the ADA",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --preprod <payer>"
+        },
+        {
+          "id": "vesting-token-swap",
+          "title": "Swap the vested token for a fake one",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --preprod <payer>"
+        },
+        {
+          "id": "vesting-token-two-positions",
+          "title": "Two token positions, one remainder",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --preprod <payer>"
+        }
+      ]
+    },
+    {
+      "ranAt": "2026-12-12T04:37:00.866Z",
+      "commit": "e5b7f15a36354f7b7eef504fb1da97c69911cd4e6acb2d52d61dabf0de48c2e5",
+      "onChainModified": false,
+      "lab": "local Yaci devnet",
+      "only": [
+        "lab-unchecked_inputs-datum-hijacking-3-p1",
+        "lab-unchecked_inputs-datum-hijacking-3-p2"
+      ],
+      "summary": {
+        "pass": 0,
+        "regression": 2,
+        "error": 0,
+        "skipped": 0
+      },
+      "results": [
+        {
+          "id": "lab-unchecked_inputs-datum-hijacking-3-p1",
+          "title": "Datum-hijacking via a second script input to drain assets and lovelace",
+          "target": "lab/unchecked_inputs",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Rejected",
+            "fixed": "Rejected"
+          },
+          "status": "regression",
+          "observed": "vulnerable: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: b98bc70a33b5f86c339dab7f809d175800c84501bcdf363e2ac9360d\nspent budget: { mem: 65720, s | fixed: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d\nspent budget: { mem: 49495, s"
+        },
+        {
+          "id": "lab-unchecked_inputs-datum-hijacking-3-p2",
+          "title": "Single-tx variant forcing checked-order via explicit two-input spend",
+          "target": "lab/unchecked_inputs",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Rejected",
+            "fixed": "Rejected"
+          },
+          "status": "regression",
+          "observed": "vulnerable: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: b98bc70a33b5f86c339dab7f809d175800c84501bcdf363e2ac9360d\nspent budget: { mem: 65720, s | fixed: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d\nspent budget: { mem: 49495, s"
+        }
+      ]
+    },
+    {
+      "ranAt": "2026-12-12T04:38:02.816Z",
+      "commit": "e5b7f15a36354f7b7eef504fb1da97c69911cd4e6acb2d52d61dabf0de48c2e5",
+      "onChainModified": false,
+      "lab": "local Yaci devnet",
+      "only": [
+        "lab-unchecked_inputs-datum-hijacking-3-p1",
+        "lab-unchecked_inputs-datum-hijacking-3-p2"
+      ],
+      "summary": {
+        "pass": 1,
+        "regression": 1,
+        "error": 0,
+        "skipped": 0
+      },
+      "results": [
+        {
+          "id": "lab-unchecked_inputs-datum-hijacking-3-p1",
+          "title": "Datum-hijacking via a second script input to drain assets and lovelace",
+          "target": "lab/unchecked_inputs",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Rejected",
+            "fixed": "Rejected"
+          },
+          "status": "regression",
+          "observed": "vulnerable: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: b98bc70a33b5f86c339dab7f809d175800c84501bcdf363e2ac9360d\nspent budget: { mem: 65720, s | fixed: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d\nspent budget: { mem: 49495, s"
+        },
+        {
+          "id": "lab-unchecked_inputs-datum-hijacking-3-p2",
+          "title": "Single-tx variant forcing checked-order via explicit two-input spend",
+          "target": "lab/unchecked_inputs",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "status": "pass",
+          "observed": "vulnerable: victim_lock2 spent; decoy_lock2 spent; the attack took 15000000 lovelace out of the script (threshold 13000000); user was paid 0 lovelace (must be under 1). | fixed: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d\nspent budget: { mem: 49495, s"
+        }
+      ]
+    },
+    {
+      "ranAt": "2026-12-12T04:39:10.851Z",
+      "commit": "e5b7f15a36354f7b7eef504fb1da97c69911cd4e6acb2d52d61dabf0de48c2e5",
+      "onChainModified": false,
+      "lab": "local Yaci devnet",
+      "only": [
+        "lab-unchecked_inputs-datum-hijacking-3-p1",
+        "lab-unchecked_inputs-datum-hijacking-3-p2"
+      ],
+      "summary": {
+        "pass": 0,
+        "regression": 2,
+        "error": 0,
+        "skipped": 0
+      },
+      "results": [
+        {
+          "id": "lab-unchecked_inputs-datum-hijacking-3-p1",
+          "title": "Datum-hijacking via a second script input to drain assets and lovelace",
+          "target": "lab/unchecked_inputs",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Rejected",
+            "fixed": "Rejected"
+          },
+          "status": "regression",
+          "observed": "vulnerable: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: b98bc70a33b5f86c339dab7f809d175800c84501bcdf363e2ac9360d\nspent budget: { mem: 65720, s | fixed: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d\nspent budget: { mem: 49495, s"
+        },
+        {
+          "id": "lab-unchecked_inputs-datum-hijacking-3-p2",
+          "title": "Single-tx variant forcing checked-order via explicit two-input spend",
+          "target": "lab/unchecked_inputs",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Rejected",
+            "fixed": "Rejected"
+          },
+          "status": "regression",
+          "observed": "vulnerable: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: b98bc70a33b5f86c339dab7f809d175800c84501bcdf363e2ac9360d\nspent budget: { mem: 65720, s | fixed: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d\nspent budget: { mem: 49495, s"
+        }
+      ]
+    },
+    {
+      "ranAt": "2026-12-12T04:47:14.814Z",
+      "commit": "e5b7f15a36354f7b7eef504fb1da97c69911cd4e6acb2d52d61dabf0de48c2e5",
+      "onChainModified": false,
+      "lab": "local Yaci devnet",
+      "summary": {
+        "pass": 7,
+        "regression": 0,
+        "error": 0,
+        "skipped": 8
+      },
+      "results": [
+        {
+          "id": "lab-datum_hijacking-datum-hijacking-1-p1",
+          "title": "Datum-hijacking re-owner via Deposit continuing output",
+          "target": "lab/datum_hijacking",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "status": "pass",
+          "observed": "vulnerable: vault_victim spent; vault_hijacked spent; the attack took 10000000 lovelace out of the script (threshold 9000000); user was paid 0 lovelace (must be under 1). | fixed: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 95086ecef593b4aa5365b6a3c4a132f78a98df086a6ab773f553f81e\nspent budget: { mem: 72541, s"
+        },
+        {
+          "id": "lab-datum_hijacking-double-satisfaction-2-p1",
+          "title": "Double-satisfaction on vault Deposit check",
+          "target": "lab/datum_hijacking",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "status": "pass",
+          "observed": "vulnerable: vault1 spent; vault2 spent; the attack took 10000000 lovelace out of the script (threshold 9000000). | fixed: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 95086ecef593b4aa5365b6a3c4a132f78a98df086a6ab773f553f81e\nspent budget: { mem: 53027, s"
+        },
+        {
+          "id": "lab-missing_utxo_auth-missing-utxo-auth-1-p1",
+          "title": "Forged ConfigDatum reference input bypasses pause",
+          "target": "lab/missing_utxo_auth",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "status": "pass",
+          "observed": "vulnerable: victim_release spent; the attack took 5000000 lovelace out of the script (threshold 5000000). | fixed: spend: script evaluation failed: Spend[1] failed: Error evaluated\nscript: 4101a9c35a395befd9bf4f2298f5d9ce02bce0a3ec19d52eae7f18a7\nspent budget: { mem: 32551, s"
+        },
+        {
+          "id": "lab-unchecked_inputs-datum-hijacking-3-p1",
+          "title": "Datum-hijacking via a second script input to drain assets and lovelace",
+          "target": "lab/unchecked_inputs",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "status": "pass",
+          "observed": "vulnerable: victim_lock spent; decoy_lock spent; the attack took 10000000 lovelace out of the script (threshold 8000000); user was paid 0 lovelace (must be under 1). | fixed: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d\nspent budget: { mem: 49495, s (vulnerable: 1 of up to 8 attempts; fixed: 8 runs)"
+        },
+        {
+          "id": "lab-unchecked_inputs-datum-hijacking-3-p2",
+          "title": "Single-tx variant forcing checked-order via explicit two-input spend",
+          "target": "lab/unchecked_inputs",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "status": "pass",
+          "observed": "vulnerable: victim_lock2 spent; decoy_lock2 spent; the attack took 15000000 lovelace out of the script (threshold 13000000); user was paid 0 lovelace (must be under 1). | fixed: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d\nspent budget: { mem: 49495, s (vulnerable: 3 of up to 8 attempts; fixed: 8 runs)"
+        },
+        {
+          "id": "lab-unchecked_inputs-double-satisfaction-2-p1",
+          "title": "Double satisfaction via shared continuing-output check on identical-datum allowance UTxOs",
+          "target": "lab/unchecked_inputs",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "status": "pass",
+          "observed": "vulnerable: lock1 spent; lock2 spent; the attack took 18000000 lovelace out of the script (threshold 15000000); user was paid 0 lovelace (must be under 2000000). | fixed: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d\nspent budget: { mem: 49495, s"
+        },
+        {
+          "id": "lab-unchecked_inputs-unchecked-inputs-1-p1",
+          "title": "Drain large allowance UTxO by piggybacking on a cheaper first input at the same address",
+          "target": "lab/unchecked_inputs",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "status": "pass",
+          "observed": "vulnerable: small_lock spent; large_lock spent; the attack took 51000000 lovelace out of the script (threshold 10000000). | fixed: spend: script evaluation failed: Spend[0] failed: Error evaluated\nscript: 76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d\nspent budget: { mem: 49495, s"
+        },
+        {
+          "id": "vesting-cancel-by-stranger",
+          "title": "Cancel a position that is not yours",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --preprod <payer>"
+        },
+        {
+          "id": "vesting-cancel-early",
+          "title": "Cancel before the recovery time",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --preprod <payer>"
+        },
+        {
+          "id": "vesting-claim-before-start",
+          "title": "Claim before the schedule starts",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --preprod <payer>"
+        },
+        {
+          "id": "vesting-claim-by-stranger",
+          "title": "Claim a position that is not yours",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --preprod <payer>"
+        },
+        {
+          "id": "vesting-token-rewrite-total",
+          "title": "Lower the token total in the datum",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --preprod <payer>"
+        },
+        {
+          "id": "vesting-token-strip",
+          "title": "Claim all the tokens, leave the ADA",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --preprod <payer>"
+        },
+        {
+          "id": "vesting-token-swap",
+          "title": "Swap the vested token for a fake one",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --preprod <payer>"
+        },
+        {
+          "id": "vesting-token-two-positions",
+          "title": "Two token positions, one remainder",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --preprod <payer>"
+        }
+      ]
     }
   ]
 }

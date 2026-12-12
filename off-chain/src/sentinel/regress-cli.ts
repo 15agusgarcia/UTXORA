@@ -20,9 +20,9 @@ import { config as loadDotenv } from "dotenv";
 
 import { loadLibrary } from "./attack-library.js";
 import { executePlan } from "./executor.js";
-import { createLab, type Variant } from "./lab.js";
+import { createLab } from "./lab.js";
 import { connectPreprod, evaluatePlanOnPreprod } from "./preprod-executor.js";
-import { type CaseRun, type Got, regress, type Runner } from "./regress.js";
+import { type CaseRun, regress, runLab, type Runner } from "./regress.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const args = process.argv.slice(2);
@@ -61,14 +61,11 @@ const run: Runner = async (c) => {
     return { got: { vesting: r.verdict }, observed: r.observed };
   }
   if (!lab) return { got: { vulnerable: "Skipped", fixed: "Skipped" }, observed: "not run: needs --lab" };
-  const got: Record<string, Got> = {};
-  const seen: string[] = [];
-  for (const variant of ["vulnerable", "fixed"] as Variant[]) {
-    const r = await executePlan(lab, variant, c.target.validator, c.plan);
-    got[variant] = r.verdict;
-    seen.push(`${variant}: ${r.observed.slice(0, 160)}`);
-  }
-  return { got, observed: seen.join(" | ") };
+  const { validator } = c.target;
+  return runLab(c, async (variant) => {
+    const r = await executePlan(lab!, variant, validator, c.plan);
+    return { verdict: r.verdict, observed: r.observed };
+  });
 };
 
 const results = await regress(library, run);
