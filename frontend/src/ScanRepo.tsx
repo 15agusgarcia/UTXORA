@@ -158,10 +158,6 @@ export function ScanRepo() {
               {status.state === "running" ? tr("Scanning…") : tr("Scan")}
             </button>
           </div>
-          <p className="muted">
-            {tr("Uses")} {status.engine === "api" ? tr("the Claude API (billed to your key)") : tr("your Claude Code session")}.{" "}
-            {tr("Each validator is one model call and a scan can take several minutes. Only github.com links are accepted, and the repository's code is read, never run.")}
-          </p>
           {error && <p className="error">{error}</p>}
           {status.log.length > 0 && (
             <details open={status.state === "running"}>
