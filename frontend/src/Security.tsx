@@ -1,5 +1,6 @@
 // The evidence of the last Sentinel run (reports/sentinel/lab-results.json).
 
+import { StackedBars } from "./Charts.js";
 import { useT } from "./i18n.js";
 import report from "../../reports/sentinel/lab-results.json";
 
@@ -16,8 +17,6 @@ export function Security() {
   const count = (v: string) => report.results.filter((r) => r.verdict === v).length;
   const confirmed = count("Confirmed");
   const rejected = count("Rejected");
-  const other = report.results.length - confirmed - rejected;
-  const total = report.results.length || 1;
   const utxora = report.results.filter((r) => r.variant === "utxora");
   const utxoraBroken = utxora.filter((r) => r.verdict === "Confirmed").length;
 
@@ -49,16 +48,26 @@ export function Security() {
 
       <section>
         <h3>{tr("Results")}</h3>
-        <div className="bar" role="img" aria-label={`${confirmed} confirmed, ${rejected} rejected, ${other} other`}>
-          <span style={{ width: `${(confirmed / total) * 100}%`, background: "var(--critical)" }} />
-          <span style={{ width: `${(rejected / total) * 100}%`, background: "var(--success)" }} />
-          <span style={{ width: `${(other / total) * 100}%`, background: "var(--high)" }} />
-        </div>
-        <div className="legend">
-          <span><i style={{ background: "var(--critical)" }} />{tr("Confirmed {n}", { n: confirmed })}</span>
-          <span><i style={{ background: "var(--success)" }} />{tr("Rejected {n}", { n: rejected })}</span>
-          <span><i style={{ background: "var(--high)" }} />{tr("Other {n}", { n: other })}</span>
-        </div>
+        <StackedBars
+          title={tr("Verdicts by validator")}
+          legend={[
+            { label: tr("Confirmed"), value: 0, color: "var(--critical)" },
+            { label: tr("Rejected"), value: 0, color: "var(--success)" },
+            { label: tr("Other"), value: 0, color: "var(--high)" },
+          ]}
+          rows={(["vulnerable", "fixed", "utxora"] as const).map((variant) => {
+            const of = report.results.filter((r) => r.variant === variant);
+            const n = (v: string) => of.filter((r) => r.verdict === v).length;
+            return {
+              label: tr(LABELS[variant]!),
+              segments: [
+                { label: tr("Confirmed"), value: n("Confirmed"), color: "var(--critical)" },
+                { label: tr("Rejected"), value: n("Rejected"), color: "var(--success)" },
+                { label: tr("Other"), value: of.length - n("Confirmed") - n("Rejected"), color: "var(--high)" },
+              ],
+            };
+          })}
+        />
         <p className="muted" style={{ marginTop: 12 }}>
           {tr(
             "Executed {date} on a {env}. Confirmed: the attack ran and broke the invariant on chain. Rejected: the validator refused it ({evaluator}). These results cover these attacks only; they are not an audit.",

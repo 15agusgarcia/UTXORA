@@ -8,6 +8,7 @@ import { TxBuilder } from "@meshsdk/core";
 import { monitor, pausableVestingScript, ProtocolSettings, type MonitorReport, type SettingsDeployment } from "utxora-off-chain";
 
 import { NETWORK, orEmpty, type Provider } from "./chain.js";
+import { BarList, ChartGrid, type Point, StepLine } from "./Charts.js";
 import { useT } from "./i18n.js";
 
 const EVERY_MS = 30_000;
@@ -76,6 +77,21 @@ export function Monitoring({ provider }: { provider: Provider }) {
 
   const critical = report?.alerts.filter((a) => a.severity === "critical").length ?? 0;
   const warnings = report?.alerts.filter((a) => a.severity === "warn").length ?? 0;
+  // tADA held by the vesting script after each lock, claim or cancel.
+  const balance: Point[] = [];
+  const kinds: Record<string, number> = {};
+  if (report) {
+    let held = 0;
+    for (const e of report.events) {
+      kinds[e.kind] = (kinds[e.kind] ?? 0) + 1;
+      if (!e.time) continue;
+      if (e.kind === "lock" || e.kind === "stray") held += Number(e.lovelace);
+      else if (e.kind === "claim" || e.kind === "cancel" || e.kind === "spend") held -= Number(e.lovelace);
+      else continue;
+      balance.push({ t: e.time, v: Math.max(0, held) / 1e6, note: tr(KIND[e.kind] ?? e.kind) });
+    }
+  }
+  const tada = (v: number) => `${v.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
   const rules = [
     "Spent while the protocol was paused",
     "More than what had vested left the script",
@@ -117,6 +133,18 @@ export function Monitoring({ provider }: { provider: Provider }) {
           <div className="value">{report?.events.length ?? "–"}</div>
         </div>
       </div>
+
+      {report && report.events.length > 0 && (
+        <ChartGrid>
+          {balance.length >= 2 && <StepLine title={tr("tADA held by the contract")} points={balance} unit="tADA" format={tada} />}
+          <BarList
+            title={tr("Activity by type")}
+            bars={Object.entries(kinds)
+              .sort((a, b) => b[1] - a[1])
+              .map(([k, value]) => ({ label: tr(KIND[k] ?? k), value }))}
+          />
+        </ChartGrid>
+      )}
 
       <section className={`gate ${critical ? "gate-blocked" : "gate-allowed"}`}>
         <h3>{tr("Alerts")}</h3>

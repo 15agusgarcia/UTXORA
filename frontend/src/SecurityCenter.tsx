@@ -4,6 +4,7 @@
 
 import run from "../../reports/sentinel/agents/run.json";
 import report from "../../reports/sentinel/agents/security-report.json";
+import { BarList, ChartGrid } from "./Charts.js";
 import { Icon } from "./Icon.js";
 import { useT } from "./i18n.js";
 
@@ -65,6 +66,7 @@ function lastRun() {
 export function Engine() {
   const tr = useT();
   const last = lastRun();
+  const confirmed = (run as any).attempts.filter((a: any) => a.final.vulnerable.verdict === "Confirmed").length;
   const did: Record<number, string> = {
     1: tr("{validators} validators studied, {hypotheses} hypotheses proposed.", last[1]),
     2: tr("{plans} attack plans written.", last[2]),
@@ -104,6 +106,17 @@ export function Engine() {
           </li>
         ))}
       </ol>
+
+      <BarList
+        title={tr("From hypothesis to fix")}
+        bars={[
+          { label: tr("Hypotheses"), value: last[1].hypotheses },
+          { label: tr("Attack plans"), value: last[2].plans },
+          { label: tr("Executed"), value: last[3].executed },
+          { label: tr("Confirmed on chain"), value: confirmed, note: tr("Attacks that broke the invariant") },
+          { label: tr("Fixes verified"), value: report.findings.filter((f) => f.regression.fixed === "Rejected").length },
+        ]}
+      />
 
       <div className="stats">
         <div className="stat">
@@ -210,6 +223,23 @@ export function Reports() {
           </div>
         </div>
       </div>
+      <ChartGrid>
+        <BarList
+          title={tr("Findings by severity")}
+          bars={[
+            { label: "Critical", value: count("critical"), color: "var(--critical)" },
+            { label: "High", value: count("high"), color: "var(--high)" },
+          ]}
+        />
+        <BarList
+          title={tr("Findings by category")}
+          bars={Object.entries(
+            report.findings.reduce<Record<string, number>>((m, f) => ({ ...m, [f.category]: (m[f.category] ?? 0) + 1 }), {}),
+          )
+            .sort((a, b) => b[1] - a[1])
+            .map(([label, value]) => ({ label, value }))}
+        />
+      </ChartGrid>
       <section>
         <h3>{tr("Findings")}</h3>
         {report.findings.map((f) => (

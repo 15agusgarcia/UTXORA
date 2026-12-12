@@ -45,6 +45,13 @@ const ES: Record<string, string> = {
   "Propose pause": "Proponer pausa",
   "Propose unpause": "Proponer reanudar",
   // Security Center
+  "View as a table": "Ver como tabla", "Item": "Elemento", "Value": "Valor", "Time": "Hora", "Event": "Evento",
+  "Findings by severity": "Hallazgos por severidad", "Findings by category": "Hallazgos por categoría",
+  "Critical": "Crítica", "High": "Alta",
+  "From hypothesis to fix": "De la hipótesis a la corrección",
+  "Hypotheses": "Hipótesis", "Attack plans": "Planes de ataque", "Executed": "Ejecutados", "Confirmed on chain": "Confirmados", "Attacks that broke the invariant": "Ataques que rompieron la invariante",
+  "Verdicts by validator": "Veredictos por validador", "Confirmed": "Confirmado", "Rejected": "Rechazado", "Other": "Otro",
+  "tADA held by the contract": "tADA en el contrato", "Activity by type": "Actividad por tipo",
   "Vulnerability Researcher": "Investigador de vulnerabilidades", "Attack Generator": "Generador de ataques", "Transaction Builder": "Constructor de transacciones", "Security Verifier": "Verificador de seguridad", "Remediation & Regression": "Remediación y regresión",
   "Reads the validator's source and proposes where it could be broken. It works blind: it is not told the known flaws.": "Lee el código del validador y propone dónde podría romperse. Trabaja a ciegas: no se le dicen las fallas conocidas.",
   "Builds those transactions and runs them against the real validator, next to an honest control. No AI runs here, so the verdict cannot be argued.": "Arma esas transacciones y las ejecuta contra el validador real, junto a un control honesto. Aquí no corre ninguna IA, así que el veredicto no se puede discutir.",

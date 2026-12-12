@@ -137,8 +137,10 @@ sentinel-repo url *args: _install
     npx tsx src/sentinel/repo-cli.ts {{quote(url)}} {{args}}
 
 # The Security Gate on a real Preprod lock built from <address> (never signed
-# or submitted). --tamper beneficiary|amount|recipient builds it differently
-# from what was asked, and the Gate must block it.
+# or submitted). --claim or --cancel [txHash#index] checks one of <address>'s
+# open positions instead. --tamper beneficiary|amount|recipient builds it
+# differently from what was asked, and the Gate must block it (a claim or
+# cancel can only be tampered with "recipient").
 gate-check address *args: _install
     npx tsx src/gate-cli.ts {{quote(address)}} {{args}}
 
