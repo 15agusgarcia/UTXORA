@@ -36,7 +36,7 @@ const GROUPS = [
 ] as const;
 
 export function App() {
-  const { lang, setLang, tr } = useLang();
+  const { tr } = useLang();
   const fromHash = (): Tab => {
     const h = location.hash.slice(1);
     return (TABS.find((t) => t.id === h)?.id ?? "home") as Tab;
@@ -128,10 +128,6 @@ export function App() {
           ))}
         </nav>
         <div className="foot">
-          <div className="lang" role="group" aria-label={tr("Language")}>
-            <button aria-pressed={lang === "es"} onClick={() => setLang("es")}>ES</button>
-            <button aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
-          </div>
           {tr("Cardano Preprod")}
         </div>
       </aside>
