@@ -32,7 +32,15 @@ function savedDeployment(): SettingsDeployment | null {
   return committed.settings as SettingsDeployment | null;
 }
 
-export function Vesting({ provider, wallet }: { provider: Provider; wallet?: Wallet }) {
+export function Vesting({
+  provider,
+  wallet,
+  onRoles,
+}: {
+  provider: Provider;
+  wallet?: Wallet;
+  onRoles?: (roles: string[]) => void;
+}) {
   const [deployment, setDeployment] = useState(savedDeployment);
   const [paused, setPaused] = useState<boolean>();
   const [pending, setPending] = useState(false);
@@ -213,27 +221,87 @@ export function Vesting({ provider, wallet }: { provider: Provider; wallet?: Wal
 
   const isAdmin = wallet && deployment?.authKeyHash === wallet.keyHash;
 
+  // Tell the header what this wallet is here: admin, beneficiary and/or locker.
+  const roleKey = [
+    isAdmin ? "Administrator" : "",
+    positions.some((p) => p.datum.beneficiary.hash === wallet?.keyHash) ? "Beneficiary" : "",
+    positions.some((p) => p.datum.locker.hash === wallet?.keyHash) ? "Locker" : "",
+  ]
+    .filter(Boolean)
+    .join(",");
+  useEffect(() => onRoles?.(roleKey ? roleKey.split(",") : []), [roleKey]);
+
   return (
     <>
+      <section className="guide">
+        <h3>How it works</h3>
+        <ol className="steps">
+          <li className={deployment ? "done" : "current"}>
+            <strong>Deploy the protocol</strong>
+            <span>Once per instance. It creates the pause switch; whoever deploys it is the administrator.</span>
+          </li>
+          <li className={!deployment ? "" : positions.length ? "done" : "current"}>
+            <strong>Lock funds</strong>
+            <span>Put tADA in the contract for a beneficiary. It becomes available little by little over time.</span>
+          </li>
+          <li className={positions.length ? "current" : ""}>
+            <strong>Claim or cancel</strong>
+            <span>The beneficiary claims what has vested. The locker can recover the rest after the recovery time.</span>
+          </li>
+        </ol>
+        <p className="muted">
+          Before your wallet is asked to sign, the <strong>Security Gate</strong> checks the transaction against the
+          protocol's rules. If something is off, it is blocked and never reaches your wallet.
+        </p>
+      </section>
+
+      <div className="stats">
+        <div className="stat">
+          <div className="label">Protocol</div>
+          <div className={`value ${!deployment || paused === undefined ? "muted" : paused ? "bad" : "ok"}`}>
+            {!deployment ? "Not deployed" : paused === undefined ? "Reading…" : paused ? "Paused" : "Live"}
+          </div>
+        </div>
+        <div className="stat">
+          <div className="label">Open locks</div>
+          <div className="value">{positions.length}</div>
+        </div>
+        <div className="stat">
+          <div className="label">Total locked</div>
+          <div className="value">
+            {ada(
+              positions.reduce(
+                (sum, { utxo }) => sum + BigInt(utxo.output.amount.find((a) => a.unit === "lovelace")?.quantity ?? "0"),
+                0n,
+              ),
+            )}
+          </div>
+        </div>
+      </div>
+
       <section>
-        <h2>Protocol instance</h2>
+        <h2>1. Protocol</h2>
+        <p className="muted">
+          The contract that holds the locked funds and the pause switch. While it is paused, nobody can claim or
+          cancel.
+        </p>
         {!deployment || !settings || !script ? (
           <>
-            <p>No instance yet. Deploying one makes your wallet its administrator.</p>
-            <button disabled={!wallet || busy} onClick={launch}>
-              Deploy instance
+            <p>Nothing deployed yet. Deploying makes your wallet the administrator, the only one who can pause.</p>
+            <button className="primary" disabled={!wallet || busy} onClick={launch}>
+              Deploy protocol
             </button>
           </>
         ) : (
           <>
             <dl>
-              <dt>Vesting script address</dt>
+              <dt>Contract address</dt>
               <dd><code>{script.address}</code></dd>
-              <dt>Vesting script hash</dt>
+              <dt>Contract hash</dt>
               <dd><code>{script.hash}</code></dd>
-              <dt>Settings policy ID</dt>
+              <dt>Pause switch ID</dt>
               <dd><code>{settings.ref.policyId}</code></dd>
-              <dt>State</dt>
+              <dt>Status</dt>
               <dd>{paused === undefined ? "reading…" : paused ? "Paused" : "Live"}</dd>
             </dl>
             <button onClick={() => void refresh()}>Refresh</button>
@@ -254,11 +322,11 @@ export function Vesting({ provider, wallet }: { provider: Provider; wallet?: Wal
                 disabled={busy}
                 onClick={() => submit("Apply", async () => settings.apply(await chainNow(provider)))}
               >
-                Apply pending change (about 3 minutes after proposing)
+                Apply the pending change (available about 3 minutes after proposing)
               </button>
             )}
             <details>
-              <summary>Deployment data (public)</summary>
+              <summary>Technical data (public, share it to use this instance elsewhere)</summary>
               <pre>{JSON.stringify(deployment, null, 2)}</pre>
             </details>
           </>
@@ -267,26 +335,33 @@ export function Vesting({ provider, wallet }: { provider: Provider; wallet?: Wal
 
       {script && (
         <section>
-          <h2>Lock funds</h2>
+          <h2>2. Lock funds</h2>
+          <p className="muted">
+            The tADA go into the contract. The beneficiary can claim them gradually until the end of the vesting time.
+          </p>
+          <div className="fields">
           <label>
-            Beneficiary address (empty: yourself)
+            Who receives the funds (address; leave empty for yourself)
             <input value={beneficiary} onChange={(e) => setBeneficiary(e.target.value)} />
           </label>
           <label>
-            Amount (tADA)
+            How much (tADA, minimum 2)
             <input type="number" min="2" value={amount} onChange={(e) => setAmount(e.target.value)} />
           </label>
           <label>
-            Vests linearly over (minutes)
+            Released gradually over (minutes)
             <input type="number" min="1" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
           </label>
           <label>
-            Locker can recover the rest after (minutes past the end; 1440 = 24 h)
+            You can recover what is left after (minutes past the end; 1440 = 24 h)
             <input type="number" min="1" value={recovery} onChange={(e) => setRecovery(e.target.value)} />
           </label>
-          <button disabled={!wallet || busy} onClick={lock}>
-            Lock
-          </button>
+          </div>
+          <div className="actions">
+            <button className="primary" disabled={!wallet || busy} onClick={lock}>
+              Lock
+            </button>
+          </div>
         </section>
       )}
 
@@ -296,8 +371,12 @@ export function Vesting({ provider, wallet }: { provider: Provider; wallet?: Wal
 
       {script && (
         <section>
-          <h2>Positions</h2>
-          {positions.length === 0 && <p>None yet.</p>}
+          <h2>3. Your locks</h2>
+          <p className="muted">
+            Claim takes what has already vested (beneficiary). Cancel returns the rest to whoever locked it, once the
+            recovery time has passed.
+          </p>
+          {positions.length === 0 && <p className="muted">No locks yet. Create one in step 2.</p>}
           {positions.map((position) => {
             const { utxo, datum } = position;
             const total = datum.vesting[0]?.total ?? 0n;
@@ -314,8 +393,8 @@ export function Vesting({ provider, wallet }: { provider: Provider; wallet?: Wal
                 <code>{utxo.input.txHash}#{utxo.input.outputIndex}</code>
                 <p>
                   {wallet?.keyHash === datum.beneficiary.hash && (
-                    <button disabled={busy || paused} onClick={() => act("claim", position)}>
-                      Claim vested
+                    <button className="primary" disabled={busy || paused} onClick={() => act("claim", position)}>
+                      Claim what has vested
                     </button>
                   )}
                   {wallet?.keyHash === datum.locker.hash && Date.now() > datum.recoveryTime && (
