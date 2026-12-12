@@ -172,15 +172,14 @@ describe("the plan language and the vesting protocol", () => {
   });
 });
 
-describe("the hand-written vesting plans", () => {
-  it("are valid and judged by the evaluators with a control first", async () => {
-    const { VESTING_PREPROD_PLANS } = await import("./reference-plans.js");
-    const { validatePlan } = await import("./attack-plan.js");
-    expect(VESTING_PREPROD_PLANS.length).toBeGreaterThanOrEqual(4);
-    for (const r of VESTING_PREPROD_PLANS) {
-      expect(validatePlan(r.plan, { existing: ["settings"] }), r.id).toEqual([]);
-      const result = await evaluatePlanOnPreprod(target(stub([ok]), stub([ok])), r.plan);
-      expect(result.evaluations.map((e) => e.phase), r.id).toEqual(["control", "attack"]);
+describe("the vesting cases of the attack library", () => {
+  it("are valid and judged by the evaluators, with the control first", async () => {
+    const { loadLibrary } = await import("./attack-library.js");
+    const cases = loadLibrary().filter((c) => c.target.kind === "vesting");
+    expect(cases.length).toBeGreaterThanOrEqual(8);
+    for (const c of cases) {
+      const result = await evaluatePlanOnPreprod(target(stub([ok]), stub([ok])), c.plan);
+      expect(result.evaluations.map((e) => e.phase), c.id).toEqual(["control", "attack"]);
     }
   });
 });

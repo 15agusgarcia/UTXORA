@@ -1,0 +1,120 @@
+{
+  "schema": "utxora-attack-case/1",
+  "id": "vesting-cancel-early",
+  "title": "Cancel before the recovery time",
+  "invariant": "A cancel is accepted only after the position's recovery time.",
+  "source": "manual",
+  "addedAt": "2026-12-12",
+  "target": {
+    "kind": "vesting"
+  },
+  "expect": {
+    "vesting": "Rejected"
+  },
+  "plan": {
+    "title": "Cancel before the recovery time",
+    "description": "The locker (the attacker's key) cancels a position whose recovery time is an hour away.",
+    "property": "A cancel is accepted only after the position's recovery time.",
+    "params": [],
+    "tokens": [],
+    "control": [
+      {
+        "label": "c_lock",
+        "payer": "user",
+        "spend": [],
+        "referenceInputs": [],
+        "mint": [],
+        "signers": [],
+        "outputs": [
+          {
+            "label": "c_pos",
+            "to": "script",
+            "lovelace": 10000000,
+            "datum": "con0(con0(keyHash(user)), con0(keyHash(user)), list(con0(bytes(), bytes(), int(10000000))), time(-14400000), time(-10800000), time(-7200000))",
+            "tokens": []
+          }
+        ]
+      },
+      {
+        "label": "c_act",
+        "payer": "user",
+        "spend": [
+          {
+            "utxo": "c_pos",
+            "redeemer": "con1()"
+          }
+        ],
+        "referenceInputs": [
+          "settings"
+        ],
+        "mint": [],
+        "signers": [
+          "user"
+        ],
+        "validFromNow": true,
+        "outputs": [
+          {
+            "label": "c_paid",
+            "to": "user",
+            "lovelace": 9500000,
+            "tokens": []
+          }
+        ]
+      }
+    ],
+    "setup": [
+      {
+        "label": "lock",
+        "payer": "user",
+        "spend": [],
+        "referenceInputs": [],
+        "mint": [],
+        "signers": [],
+        "outputs": [
+          {
+            "label": "victim",
+            "to": "script",
+            "lovelace": 10000000,
+            "datum": "con0(con0(keyHash(user)), con0(keyHash(attacker)), list(con0(bytes(), bytes(), int(10000000))), time(-3600000), time(3600000), time(3600000))",
+            "tokens": []
+          }
+        ]
+      }
+    ],
+    "attack": [
+      {
+        "label": "attack",
+        "payer": "attacker",
+        "spend": [
+          {
+            "utxo": "victim",
+            "redeemer": "con1()"
+          }
+        ],
+        "referenceInputs": [
+          "settings"
+        ],
+        "mint": [],
+        "signers": [
+          "attacker"
+        ],
+        "validFromNow": true,
+        "outputs": [
+          {
+            "label": "loot",
+            "to": "attacker",
+            "lovelace": 9500000,
+            "tokens": []
+          }
+        ]
+      }
+    ],
+    "check": {
+      "spent": [
+        "victim"
+      ],
+      "netOutOfScript": 9000000,
+      "paidTo": []
+    }
+  }
+}

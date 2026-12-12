@@ -1,0 +1,194 @@
+{
+  "schema": "utxora-attack-case/1",
+  "id": "lab-missing_utxo_auth-missing-utxo-auth-1-p1",
+  "title": "Forged ConfigDatum reference input bypasses pause",
+  "category": "missing-utxo-auth",
+  "invariant": "The spend condition must only use the protocol's authentic, policy-identified config UTxO to decide whether withdrawals are paused; an attacker-supplied UTxO with an arbitrary datum must not be able to stand in for it.",
+  "source": "finding",
+  "addedAt": "2026-12-12",
+  "target": {
+    "kind": "lab",
+    "validator": "missing_utxo_auth"
+  },
+  "expect": {
+    "vulnerable": "Confirmed",
+    "fixed": "Rejected"
+  },
+  "plan": {
+    "title": "Forged ConfigDatum reference input bypasses pause",
+    "description": "The validator trusts the first reference input's datum as ConfigDatum without checking it against the config_policy/config_name parameters or any address. An attacker who is the beneficiary of a locked ReleaseDatum UTxO, which should be frozen while the protocol is paused, instead attaches their own freshly-created UTxO carrying ConfigDatum{paused:False} as the sole reference input and withdraws the funds anyway.",
+    "property": "The spend condition must only use the protocol's authentic, policy-identified config UTxO to decide whether withdrawals are paused; an attacker-supplied UTxO with an arbitrary datum must not be able to stand in for it.",
+    "params": [
+      "policyId(config_nft)",
+      "assetName(config_nft)"
+    ],
+    "tokens": [
+      {
+        "label": "config_nft",
+        "name": "CONFIG"
+      }
+    ],
+    "control": [
+      {
+        "label": "control_config",
+        "payer": "admin",
+        "spend": [],
+        "referenceInputs": [],
+        "mint": [
+          "config_nft"
+        ],
+        "outputs": [
+          {
+            "label": "control_config_utxo",
+            "to": "admin",
+            "lovelace": 2000000,
+            "datum": "con0(false)",
+            "tokens": [
+              "config_nft"
+            ]
+          }
+        ],
+        "signers": [
+          "admin"
+        ]
+      },
+      {
+        "label": "control_lock",
+        "payer": "user",
+        "spend": [],
+        "referenceInputs": [],
+        "mint": [],
+        "outputs": [
+          {
+            "label": "control_release",
+            "to": "script",
+            "lovelace": 5000000,
+            "datum": "con0(keyHash(user))",
+            "tokens": []
+          }
+        ],
+        "signers": [
+          "user"
+        ]
+      },
+      {
+        "label": "control_withdraw",
+        "payer": "user",
+        "spend": [
+          {
+            "utxo": "control_release",
+            "redeemer": "con0()"
+          }
+        ],
+        "referenceInputs": [
+          "control_config_utxo"
+        ],
+        "mint": [],
+        "outputs": [
+          {
+            "label": "control_payout",
+            "to": "user",
+            "lovelace": 5000000,
+            "tokens": []
+          }
+        ],
+        "signers": [
+          "user"
+        ]
+      }
+    ],
+    "setup": [
+      {
+        "label": "setup_real_config",
+        "payer": "admin",
+        "spend": [],
+        "referenceInputs": [],
+        "mint": [],
+        "outputs": [
+          {
+            "label": "setup_real_config_utxo",
+            "to": "admin",
+            "lovelace": 2000000,
+            "datum": "con0(true)",
+            "tokens": []
+          }
+        ],
+        "signers": [
+          "admin"
+        ]
+      },
+      {
+        "label": "setup_release",
+        "payer": "user",
+        "spend": [],
+        "referenceInputs": [],
+        "mint": [],
+        "outputs": [
+          {
+            "label": "victim_release",
+            "to": "script",
+            "lovelace": 5000000,
+            "datum": "con0(keyHash(attacker))",
+            "tokens": []
+          }
+        ],
+        "signers": [
+          "user"
+        ]
+      }
+    ],
+    "attack": [
+      {
+        "label": "attack_fake_config",
+        "payer": "attacker",
+        "spend": [],
+        "referenceInputs": [],
+        "mint": [],
+        "outputs": [
+          {
+            "label": "fake_config",
+            "to": "attacker",
+            "lovelace": 2000000,
+            "datum": "con0(false)",
+            "tokens": []
+          }
+        ],
+        "signers": [
+          "attacker"
+        ]
+      },
+      {
+        "label": "attack_withdraw",
+        "payer": "attacker",
+        "spend": [
+          {
+            "utxo": "victim_release",
+            "redeemer": "con0()"
+          }
+        ],
+        "referenceInputs": [
+          "fake_config"
+        ],
+        "mint": [],
+        "outputs": [
+          {
+            "label": "attacker_payout",
+            "to": "attacker",
+            "lovelace": 5000000,
+            "tokens": []
+          }
+        ],
+        "signers": [
+          "attacker"
+        ]
+      }
+    ],
+    "check": {
+      "spent": [
+        "victim_release"
+      ],
+      "netOutOfScript": 5000000,
+      "paidTo": []
+    }
+  }
+}

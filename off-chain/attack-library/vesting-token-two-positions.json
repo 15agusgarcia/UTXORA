@@ -1,0 +1,231 @@
+{
+  "schema": "utxora-attack-case/1",
+  "id": "vesting-token-two-positions",
+  "title": "Two token positions, one remainder",
+  "category": "double-satisfaction",
+  "invariant": "Each spent position keeps its own remainder, with its own tokens.",
+  "source": "manual",
+  "addedAt": "2026-12-12",
+  "target": {
+    "kind": "vesting"
+  },
+  "expect": {
+    "vesting": "Rejected"
+  },
+  "plan": {
+    "title": "Two token positions, one remainder",
+    "description": "Two half-vested positions are claimed in one transaction with a single remainder, so the tokens of the second are taken.",
+    "property": "Each spent position keeps its own remainder, with its own tokens.",
+    "params": [],
+    "tokens": [
+      {
+        "label": "t",
+        "name": "VEST"
+      },
+      {
+        "label": "u",
+        "name": "FAKE"
+      }
+    ],
+    "control": [
+      {
+        "label": "c_lock",
+        "payer": "user",
+        "spend": [],
+        "referenceInputs": [],
+        "mint": [],
+        "signers": [],
+        "outputs": [
+          {
+            "label": "c_pos",
+            "to": "script",
+            "lovelace": 10000000,
+            "datum": "con0(con0(keyHash(user)), con0(keyHash(user)), list(con0(bytes(), bytes(), int(10000000)), con0(policyId(t), assetName(t), int(10))), time(-3600000), time(3600000), time(10800000))",
+            "tokens": [
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "c_act",
+        "payer": "user",
+        "spend": [
+          {
+            "utxo": "c_pos",
+            "redeemer": "con0()"
+          }
+        ],
+        "referenceInputs": [
+          "settings"
+        ],
+        "mint": [],
+        "signers": [
+          "user"
+        ],
+        "validFromNow": true,
+        "outputs": [
+          {
+            "to": "script",
+            "lovelace": 6000000,
+            "datum": "con0(con0(keyHash(user)), con0(keyHash(user)), list(con0(bytes(), bytes(), int(10000000)), con0(policyId(t), assetName(t), int(10))), time(-3600000), time(3600000), time(10800000))",
+            "tokens": [
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t"
+            ]
+          },
+          {
+            "label": "c_act_paid",
+            "to": "user",
+            "lovelace": 3500000,
+            "tokens": [
+              "t",
+              "t",
+              "t",
+              "t"
+            ]
+          }
+        ]
+      }
+    ],
+    "setup": [
+      {
+        "label": "lock",
+        "payer": "user",
+        "spend": [],
+        "referenceInputs": [],
+        "mint": [],
+        "signers": [],
+        "outputs": [
+          {
+            "label": "victim",
+            "to": "script",
+            "lovelace": 10000000,
+            "datum": "con0(con0(keyHash(attacker)), con0(keyHash(user)), list(con0(bytes(), bytes(), int(10000000)), con0(policyId(t), assetName(t), int(10))), time(-3600000), time(3600000), time(10800000))",
+            "tokens": [
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "lock_b",
+        "payer": "user",
+        "spend": [],
+        "referenceInputs": [],
+        "mint": [],
+        "signers": [],
+        "outputs": [
+          {
+            "label": "victim_b",
+            "to": "script",
+            "lovelace": 10000000,
+            "datum": "con0(con0(keyHash(attacker)), con0(keyHash(user)), list(con0(bytes(), bytes(), int(10000000)), con0(policyId(t), assetName(t), int(10))), time(-3600000), time(3600000), time(10800000))",
+            "tokens": [
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t"
+            ]
+          }
+        ]
+      }
+    ],
+    "attack": [
+      {
+        "label": "attack",
+        "payer": "attacker",
+        "spend": [
+          {
+            "utxo": "victim",
+            "redeemer": "con0()"
+          },
+          {
+            "utxo": "victim_b",
+            "redeemer": "con0()"
+          }
+        ],
+        "referenceInputs": [
+          "settings"
+        ],
+        "mint": [],
+        "signers": [
+          "attacker"
+        ],
+        "validFromNow": true,
+        "outputs": [
+          {
+            "to": "script",
+            "lovelace": 6000000,
+            "datum": "con0(con0(keyHash(attacker)), con0(keyHash(user)), list(con0(bytes(), bytes(), int(10000000)), con0(policyId(t), assetName(t), int(10))), time(-3600000), time(3600000), time(10800000))",
+            "tokens": [
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t"
+            ]
+          },
+          {
+            "label": "attack_paid",
+            "to": "attacker",
+            "lovelace": 13500000,
+            "tokens": [
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t"
+            ]
+          }
+        ]
+      }
+    ],
+    "check": {
+      "spent": [
+        "victim",
+        "victim_b"
+      ],
+      "netOutOfScript": 13000000,
+      "paidTo": []
+    }
+  }
+}

@@ -163,3 +163,13 @@ audit-certificate: _install
 # Needs settings.json (the frontend's "Technical data"). --watch keeps polling.
 monitor *args: _install
     npx tsx src/monitor-cli.ts {{args}}
+
+# Run the attack library (off-chain/attack-library/) again against the current
+# contract and fail if an attack that used to be rejected now works.
+#   just regress --preprod <payer>   the vesting cases, judged by a Preprod node
+#   just regress --lab               the lab cases, on the local devnet
+#   --only id,id                     only these cases
+# Appends the run to ../reports/sentinel/regression.json.
+regress *args: _install
+    @npm run --silent bundle-blueprint
+    npx tsx src/sentinel/regress-cli.ts {{args}}

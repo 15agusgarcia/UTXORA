@@ -1,0 +1,147 @@
+{
+  "schema": "utxora-attack-case/1",
+  "id": "lab-datum_hijacking-double-satisfaction-2-p1",
+  "title": "Double-satisfaction on vault Deposit check",
+  "category": "double-satisfaction",
+  "invariant": "Each vault input consumed under Deposit must be matched by lovelace actually returned to the script for that input; the sum of returned value must cover the sum of spent vault inputs.",
+  "source": "finding",
+  "addedAt": "2026-12-12",
+  "target": {
+    "kind": "lab",
+    "validator": "datum_hijacking"
+  },
+  "expect": {
+    "vulnerable": "Confirmed",
+    "fixed": "Rejected"
+  },
+  "plan": {
+    "title": "Double-satisfaction on vault Deposit check",
+    "description": "The Deposit branch only checks that *some* output at the script address has value >= the current input's value, without tying that output to the specific input. When two vault UTxOs with the same address and equal value are spent together under Deposit, a single output that merely matches one input's value satisfies the list.any check for both inputs, letting the attacker keep the other input's lovelace entirely.",
+    "property": "Each vault input consumed under Deposit must be matched by lovelace actually returned to the script for that input; the sum of returned value must cover the sum of spent vault inputs.",
+    "params": [],
+    "tokens": [],
+    "control": [
+      {
+        "label": "control_lock",
+        "payer": "user",
+        "spend": [],
+        "referenceInputs": [],
+        "mint": [],
+        "outputs": [
+          {
+            "label": "control_vault",
+            "to": "script",
+            "lovelace": 5000000,
+            "datum": "con0(keyHash(user))",
+            "tokens": []
+          }
+        ],
+        "signers": [
+          "user"
+        ]
+      },
+      {
+        "label": "control_deposit",
+        "payer": "user",
+        "spend": [
+          {
+            "utxo": "control_vault",
+            "redeemer": "con0()"
+          }
+        ],
+        "referenceInputs": [],
+        "mint": [],
+        "outputs": [
+          {
+            "label": "control_vault_after",
+            "to": "script",
+            "lovelace": 6000000,
+            "datum": "con0(keyHash(user))",
+            "tokens": []
+          }
+        ],
+        "signers": [
+          "user"
+        ]
+      }
+    ],
+    "setup": [
+      {
+        "label": "vault1",
+        "payer": "user",
+        "spend": [],
+        "referenceInputs": [],
+        "mint": [],
+        "outputs": [
+          {
+            "label": "vault1",
+            "to": "script",
+            "lovelace": 10000000,
+            "datum": "con0(keyHash(user))",
+            "tokens": []
+          }
+        ],
+        "signers": [
+          "user"
+        ]
+      },
+      {
+        "label": "vault2",
+        "payer": "user",
+        "spend": [],
+        "referenceInputs": [],
+        "mint": [],
+        "outputs": [
+          {
+            "label": "vault2",
+            "to": "script",
+            "lovelace": 10000000,
+            "datum": "con0(keyHash(user))",
+            "tokens": []
+          }
+        ],
+        "signers": [
+          "user"
+        ]
+      }
+    ],
+    "attack": [
+      {
+        "label": "double_sat_deposit",
+        "payer": "attacker",
+        "spend": [
+          {
+            "utxo": "vault1",
+            "redeemer": "con0()"
+          },
+          {
+            "utxo": "vault2",
+            "redeemer": "con0()"
+          }
+        ],
+        "referenceInputs": [],
+        "mint": [],
+        "outputs": [
+          {
+            "label": "vault_merged",
+            "to": "script",
+            "lovelace": 10000000,
+            "datum": "con0(keyHash(user))",
+            "tokens": []
+          }
+        ],
+        "signers": [
+          "attacker"
+        ]
+      }
+    ],
+    "check": {
+      "spent": [
+        "vault1",
+        "vault2"
+      ],
+      "netOutOfScript": 9000000,
+      "paidTo": []
+    }
+  }
+}

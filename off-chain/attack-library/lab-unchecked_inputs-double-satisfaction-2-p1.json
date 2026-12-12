@@ -1,0 +1,152 @@
+{
+  "schema": "utxora-attack-case/1",
+  "id": "lab-unchecked_inputs-double-satisfaction-2-p1",
+  "title": "Double satisfaction via shared continuing-output check on identical-datum allowance UTxOs",
+  "category": "double-satisfaction",
+  "invariant": "Each spent script input's value must be preserved (minus its own allowance limit) by a dedicated matching continuing output; one output must not be able to cover the drawdown of multiple inputs.",
+  "source": "finding",
+  "addedAt": "2026-12-12",
+  "target": {
+    "kind": "lab",
+    "validator": "unchecked_inputs"
+  },
+  "expect": {
+    "vulnerable": "Confirmed",
+    "fixed": "Rejected"
+  },
+  "plan": {
+    "title": "Double satisfaction via shared continuing-output check on identical-datum allowance UTxOs",
+    "description": "The validator finds the *first* other script input with the same address ('checked') and only requires that SOME output in the transaction matches that input's address/datum with at least checked.value - limit lovelace. When two script UTxOs share the same datum (same spender/limit) are spent together, a single continuing output satisfies the predicate for both inputs, since 'checked' resolves to the same input for both validator runs. This lets the allowed spender drain the second UTxO entirely while only returning the minimally-required change implied by the first.",
+    "property": "Each spent script input's value must be preserved (minus its own allowance limit) by a dedicated matching continuing output; one output must not be able to cover the drawdown of multiple inputs.",
+    "params": [],
+    "tokens": [],
+    "control": [
+      {
+        "label": "lock_control",
+        "payer": "user",
+        "spend": [],
+        "referenceInputs": [],
+        "mint": [],
+        "outputs": [
+          {
+            "label": "lock_control",
+            "to": "script",
+            "lovelace": 10000000,
+            "datum": "con0(keyHash(attacker), int(3000000))",
+            "tokens": []
+          }
+        ],
+        "signers": [
+          "user"
+        ]
+      },
+      {
+        "label": "withdraw_control",
+        "payer": "attacker",
+        "spend": [
+          {
+            "utxo": "lock_control",
+            "redeemer": "int(0)"
+          }
+        ],
+        "referenceInputs": [],
+        "mint": [],
+        "outputs": [
+          {
+            "label": "lock_control_change",
+            "to": "script",
+            "lovelace": 7000000,
+            "datum": "con0(keyHash(attacker), int(3000000))",
+            "tokens": []
+          }
+        ],
+        "signers": [
+          "attacker"
+        ]
+      }
+    ],
+    "setup": [
+      {
+        "label": "lock1",
+        "payer": "user",
+        "spend": [],
+        "referenceInputs": [],
+        "mint": [],
+        "outputs": [
+          {
+            "label": "lock1",
+            "to": "script",
+            "lovelace": 10000000,
+            "datum": "con0(keyHash(attacker), int(8000000))",
+            "tokens": []
+          }
+        ],
+        "signers": [
+          "user"
+        ]
+      },
+      {
+        "label": "lock2",
+        "payer": "user",
+        "spend": [],
+        "referenceInputs": [],
+        "mint": [],
+        "outputs": [
+          {
+            "label": "lock2",
+            "to": "script",
+            "lovelace": 10000000,
+            "datum": "con0(keyHash(attacker), int(8000000))",
+            "tokens": []
+          }
+        ],
+        "signers": [
+          "user"
+        ]
+      }
+    ],
+    "attack": [
+      {
+        "label": "drain",
+        "payer": "attacker",
+        "spend": [
+          {
+            "utxo": "lock1",
+            "redeemer": "int(0)"
+          },
+          {
+            "utxo": "lock2",
+            "redeemer": "int(0)"
+          }
+        ],
+        "referenceInputs": [],
+        "mint": [],
+        "outputs": [
+          {
+            "label": "drain_change",
+            "to": "script",
+            "lovelace": 2000000,
+            "datum": "con0(keyHash(attacker), int(8000000))",
+            "tokens": []
+          }
+        ],
+        "signers": [
+          "attacker"
+        ]
+      }
+    ],
+    "check": {
+      "spent": [
+        "lock1",
+        "lock2"
+      ],
+      "netOutOfScript": 15000000,
+      "paidTo": [
+        {
+          "actor": "user",
+          "lessThan": 2000000
+        }
+      ]
+    }
+  }
+}

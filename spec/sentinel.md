@@ -181,6 +181,44 @@ the Researcher and Generator has not run, because the Researcher proposed no
 hypothesis for `vesting.ak`. Evaluation says what the validator accepts, not
 why it refuses: the rejections show a script failure, not which rule failed.
 
+## Attack library and regression
+
+`off-chain/attack-library/` keeps every attack Sentinel knows, one file per
+case (`<id>.json`, schema `utxora-attack-case/1`, `sentinel/attack-library.ts`).
+A case is an attack plan plus what must hold: its category, the invariant it
+tries to break, its source (`manual`, `researcher` or `finding`), and the
+verdict it must get. A vesting case expects `Rejected`; a lab case expects
+`Confirmed` on the vulnerable validator and `Rejected` on its fixed twin. The
+library loads strictly: an invalid plan, a wrong expectation or a file whose
+name is not its id is an error, never skipped.
+
+`just -f off-chain/Justfile regress [--preprod <payer>] [--lab] [--only id,...]`
+runs the library again against the current contract (the blueprint is rebuilt
+first, so a modified validator is the one attacked; it needs no deployment,
+because the script travels inside the transaction). `--preprod` runs the
+vesting cases, judged by Mesh and a Preprod node; `--lab` runs the lab cases on
+the local devnet. A target that was not asked for is **Skipped** and says so.
+
+Each case ends as one of:
+
+- **pass:** every verdict is the expected one.
+- **regression:** a verdict differs, for example an attack that was rejected
+  now works. The command exits with an error.
+- **error:** the case did not reach a verdict (a control that no longer works,
+  an unreachable node, an invalid plan). It is never counted as a pass.
+- **skipped:** not run in this invocation.
+
+Every run is appended to `reports/sentinel/regression.json` (the last 50), with
+the commit, whether `on-chain/` had uncommitted changes, the vesting script
+hash and the evaluators. Seeded 2026-12-12 with the eight vesting plans and the
+seven lab findings that were Confirmed on the vulnerable validator and Rejected
+on the fixed one. The five hand-written checks of the Preprod audit
+(`just sentinel-preprod`) stay in `preprod-audit.ts`: one of them needs a forged
+Settings UTxO, which the plan language cannot write.
+
+First run on Preprod, 2026-12-12: 8 vesting cases passed. The 7 lab cases were
+skipped (no devnet) and have not been re-run from the library yet.
+
 ## Agent 1: the Vulnerability Researcher
 
 `off-chain/src/sentinel/researcher.ts`. Reads an Aiken validator and the

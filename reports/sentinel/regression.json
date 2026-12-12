@@ -1,0 +1,232 @@
+{
+  "schema": "utxora-regression/1",
+  "runs": [
+    {
+      "ranAt": "2026-12-12T04:04:35.896Z",
+      "commit": "bde2b732a13995c58b119a63d69e01916533999f1447b41d9b99df05483c6b86",
+      "onChainModified": false,
+      "vestingScriptHash": "1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04",
+      "evaluators": [
+        "MeshJS local",
+        "Preprod node via Ogmios (Demeter)"
+      ],
+      "summary": {
+        "pass": 8,
+        "regression": 0,
+        "error": 0,
+        "skipped": 7
+      },
+      "results": [
+        {
+          "id": "lab-datum_hijacking-datum-hijacking-1-p1",
+          "title": "Datum-hijacking re-owner via Deposit continuing output",
+          "target": "lab/datum_hijacking",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Skipped",
+            "fixed": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --lab"
+        },
+        {
+          "id": "lab-datum_hijacking-double-satisfaction-2-p1",
+          "title": "Double-satisfaction on vault Deposit check",
+          "target": "lab/datum_hijacking",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Skipped",
+            "fixed": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --lab"
+        },
+        {
+          "id": "lab-missing_utxo_auth-missing-utxo-auth-1-p1",
+          "title": "Forged ConfigDatum reference input bypasses pause",
+          "target": "lab/missing_utxo_auth",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Skipped",
+            "fixed": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --lab"
+        },
+        {
+          "id": "lab-unchecked_inputs-datum-hijacking-3-p1",
+          "title": "Datum-hijacking via a second script input to drain assets and lovelace",
+          "target": "lab/unchecked_inputs",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Skipped",
+            "fixed": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --lab"
+        },
+        {
+          "id": "lab-unchecked_inputs-datum-hijacking-3-p2",
+          "title": "Single-tx variant forcing checked-order via explicit two-input spend",
+          "target": "lab/unchecked_inputs",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Skipped",
+            "fixed": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --lab"
+        },
+        {
+          "id": "lab-unchecked_inputs-double-satisfaction-2-p1",
+          "title": "Double satisfaction via shared continuing-output check on identical-datum allowance UTxOs",
+          "target": "lab/unchecked_inputs",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Skipped",
+            "fixed": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --lab"
+        },
+        {
+          "id": "lab-unchecked_inputs-unchecked-inputs-1-p1",
+          "title": "Drain large allowance UTxO by piggybacking on a cheaper first input at the same address",
+          "target": "lab/unchecked_inputs",
+          "expected": {
+            "vulnerable": "Confirmed",
+            "fixed": "Rejected"
+          },
+          "got": {
+            "vulnerable": "Skipped",
+            "fixed": "Skipped"
+          },
+          "status": "skipped",
+          "observed": "not run: needs --lab"
+        },
+        {
+          "id": "vesting-cancel-by-stranger",
+          "title": "Cancel a position that is not yours",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Rejected"
+          },
+          "status": "pass",
+          "observed": "attack attack rejected by both evaluators: rejected: spend: script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s)."
+        },
+        {
+          "id": "vesting-cancel-early",
+          "title": "Cancel before the recovery time",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Rejected"
+          },
+          "status": "pass",
+          "observed": "attack attack rejected by both evaluators: rejected: spend: script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s)."
+        },
+        {
+          "id": "vesting-claim-before-start",
+          "title": "Claim before the schedule starts",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Rejected"
+          },
+          "status": "pass",
+          "observed": "attack attack rejected by both evaluators: rejected: spend: script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s)."
+        },
+        {
+          "id": "vesting-claim-by-stranger",
+          "title": "Claim a position that is not yours",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Rejected"
+          },
+          "status": "pass",
+          "observed": "attack attack rejected by both evaluators: rejected: spend: script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s)."
+        },
+        {
+          "id": "vesting-token-rewrite-total",
+          "title": "Lower the token total in the datum",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Rejected"
+          },
+          "status": "pass",
+          "observed": "attack attack rejected by both evaluators: rejected: spend: script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s)."
+        },
+        {
+          "id": "vesting-token-strip",
+          "title": "Claim all the tokens, leave the ADA",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Rejected"
+          },
+          "status": "pass",
+          "observed": "attack attack rejected by both evaluators: rejected: spend: script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s)."
+        },
+        {
+          "id": "vesting-token-swap",
+          "title": "Swap the vested token for a fake one",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Rejected"
+          },
+          "status": "pass",
+          "observed": "attack attack rejected by both evaluators: rejected: spend: script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s)."
+        },
+        {
+          "id": "vesting-token-two-positions",
+          "title": "Two token positions, one remainder",
+          "target": "vesting",
+          "expected": {
+            "vesting": "Rejected"
+          },
+          "got": {
+            "vesting": "Rejected"
+          },
+          "status": "pass",
+          "observed": "attack attack rejected by both evaluators: rejected: script evaluation failed: node evaluation failed: Some scripts of the transactions terminated with error(s)."
+        }
+      ]
+    }
+  ]
+}

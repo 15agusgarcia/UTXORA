@@ -1,0 +1,153 @@
+{
+  "schema": "utxora-attack-case/1",
+  "id": "lab-datum_hijacking-datum-hijacking-1-p1",
+  "title": "Datum-hijacking re-owner via Deposit continuing output",
+  "category": "datum-hijacking",
+  "invariant": "A vault's funds and ownership must remain controlled only by the recorded owner; Deposit must not allow the owner (hence control) of the value to change.",
+  "source": "finding",
+  "addedAt": "2026-12-12",
+  "target": {
+    "kind": "lab",
+    "validator": "datum_hijacking"
+  },
+  "expect": {
+    "vulnerable": "Confirmed",
+    "fixed": "Rejected"
+  },
+  "plan": {
+    "title": "Datum-hijacking re-owner via Deposit continuing output",
+    "description": "The Deposit branch only checks that some output at the vault's own address carries at least as much lovelace as the spent input; it never checks that the continuing datum matches the original owner. An attacker spends the user's vault UTxO with the Deposit redeemer and writes a fresh continuing output to the same script address, equal lovelace, but with a VaultDatum whose owner field is the attacker's own key hash. Having replaced the owner in the datum, the attacker then spends that continuing output with the Withdraw redeemer, signs as attacker, and sends the funds to themselves, draining the user's vault.",
+    "property": "A vault's funds and ownership must remain controlled only by the recorded owner; Deposit must not allow the owner (hence control) of the value to change.",
+    "params": [],
+    "tokens": [],
+    "control": [
+      {
+        "label": "vault_control",
+        "payer": "user",
+        "spend": [],
+        "referenceInputs": [],
+        "mint": [],
+        "outputs": [
+          {
+            "label": "vault_control",
+            "to": "script",
+            "lovelace": 5000000,
+            "datum": "con0(keyHash(user))",
+            "tokens": []
+          }
+        ],
+        "signers": [
+          "user"
+        ]
+      },
+      {
+        "label": "user_deposit_control",
+        "payer": "user",
+        "spend": [
+          {
+            "utxo": "vault_control",
+            "redeemer": "con0()"
+          }
+        ],
+        "referenceInputs": [],
+        "mint": [],
+        "outputs": [
+          {
+            "label": "vault_control_out",
+            "to": "script",
+            "lovelace": 6000000,
+            "datum": "con0(keyHash(user))",
+            "tokens": []
+          }
+        ],
+        "signers": [
+          "user"
+        ]
+      }
+    ],
+    "setup": [
+      {
+        "label": "vault_victim",
+        "payer": "user",
+        "spend": [],
+        "referenceInputs": [],
+        "mint": [],
+        "outputs": [
+          {
+            "label": "vault_victim",
+            "to": "script",
+            "lovelace": 10000000,
+            "datum": "con0(keyHash(user))",
+            "tokens": []
+          }
+        ],
+        "signers": [
+          "user"
+        ]
+      }
+    ],
+    "attack": [
+      {
+        "label": "hijack_deposit",
+        "payer": "attacker",
+        "spend": [
+          {
+            "utxo": "vault_victim",
+            "redeemer": "con0()"
+          }
+        ],
+        "referenceInputs": [],
+        "mint": [],
+        "outputs": [
+          {
+            "label": "vault_hijacked",
+            "to": "script",
+            "lovelace": 10000000,
+            "datum": "con0(keyHash(attacker))",
+            "tokens": []
+          }
+        ],
+        "signers": [
+          "attacker"
+        ]
+      },
+      {
+        "label": "hijack_withdraw",
+        "payer": "attacker",
+        "spend": [
+          {
+            "utxo": "vault_hijacked",
+            "redeemer": "con1()"
+          }
+        ],
+        "referenceInputs": [],
+        "mint": [],
+        "outputs": [
+          {
+            "label": "stolen_funds",
+            "to": "attacker",
+            "lovelace": 9800000,
+            "datum": "con0()",
+            "tokens": []
+          }
+        ],
+        "signers": [
+          "attacker"
+        ]
+      }
+    ],
+    "check": {
+      "spent": [
+        "vault_victim",
+        "vault_hijacked"
+      ],
+      "netOutOfScript": 9000000,
+      "paidTo": [
+        {
+          "actor": "user",
+          "lessThan": 1
+        }
+      ]
+    }
+  }
+}

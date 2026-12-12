@@ -8,7 +8,7 @@
 //                                   Preprod node (Ogmios) and Mesh; nothing is
 //                                   signed or submitted. <payer> is an address
 //                                   with a few tADA for the fee drafts.
-//   attack --preprod <payer> --reference   the hand-written vesting plans, no model
+//   attack --preprod <payer> --reference   the vesting cases of the attack library, no model
 //
 // With no files, takes every reports/sentinel/research/vulnerable__*.json.
 // Plans go to reports/sentinel/attacks/<validator>.json. --execute (needs the
@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 
 import { config as loadDotenv } from "dotenv";
 
-import { VESTING_PREPROD_PLANS } from "./reference-plans.js";
+import { loadLibrary } from "./attack-library.js";
 import { engineFromName } from "./engine.js";
 import { validatePlan } from "./attack-plan.js";
 import { executePlan } from "./executor.js";
@@ -71,15 +71,15 @@ mkdirSync(OUT, { recursive: true });
 
 const generations: Generation[] = [];
 if (reference) {
-  for (const r of VESTING_PREPROD_PLANS) {
+  for (const r of loadLibrary(join(ROOT, "off-chain/attack-library")).filter((c) => c.target.kind === "vesting")) {
     generations.push({
       schema: "sentinel-attacks/1",
       hypothesis: {
         id: r.id,
-        category: "unchecked-inputs",
+        category: r.category ?? "unchecked-inputs",
         validator: "vesting",
         location: { file: "on-chain/validators/vesting.ak", startLine: 1, endLine: 1, excerpt: "" },
-        explanation: r.explanation,
+        explanation: r.invariant,
         conditions: [],
         origin: "catalog",
       },
@@ -94,7 +94,7 @@ if (reference) {
       usage: [],
     });
   }
-  console.log(`Loaded ${generations.length} hand-written plans for the vesting.`);
+  console.log(`Loaded ${generations.length} vesting cases from the attack library.`);
 } else if (saved) {
   for (const f of readdirSync(OUT).filter((f) => (preprod ? f.startsWith("preprod__") && f !== "preprod-results.json" : f.startsWith("vulnerable__")) && f.endsWith(".json")).sort()) {
     generations.push(...(JSON.parse(readFileSync(join(OUT, f), "utf-8")) as Generation[]));
