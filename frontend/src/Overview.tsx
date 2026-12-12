@@ -17,6 +17,10 @@ export function Overview({ onGo }: { onGo: (tab: string) => void }) {
   const tr = useT();
   return (
     <>
+      <div className="hero">
+        <img src="/hero.jpg" alt="" />
+      </div>
+
       <section>
         <h3>{tr("What is UTXORA?")}</h3>
         <p>
@@ -28,9 +32,11 @@ export function Overview({ onGo }: { onGo: (tab: string) => void }) {
       </section>
 
       <div className="split">
-        <section>
-          <h3>{tr("Operations")}</h3>
-          <p className="muted">{tr("Use the example contract: lock tADA for someone, and let them claim it as it vests.")}</p>
+        <section className="ops">
+          <div>
+            <h3>{tr("Operations")}</h3>
+            <p className="muted">{tr("Use the example contract: lock tADA for someone, and let them claim it as it vests.")}</p>
+          </div>
           <button className="primary" onClick={() => onGo("vesting")}>
             {tr("Start with Vesting →")}
           </button>

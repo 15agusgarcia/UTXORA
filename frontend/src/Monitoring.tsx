@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { TxBuilder } from "@meshsdk/core";
 import { monitor, pausableVestingScript, ProtocolSettings, type MonitorReport, type SettingsDeployment } from "utxora-off-chain";
 
-import { NETWORK, type Provider } from "./chain.js";
+import { NETWORK, orEmpty, type Provider } from "./chain.js";
 import { useT } from "./i18n.js";
 
 const EVERY_MS = 30_000;
@@ -44,7 +44,7 @@ export function Monitoring({ provider }: { provider: Provider }) {
         const script = pausableVestingScript(new TxBuilder({ network: NETWORK, provider }), settings.ref);
         // Cheap check first: did either address change since the last scan?
         const now = JSON.stringify(
-          (await Promise.all([provider.fetchAddressUTxOs(script.address), provider.fetchAddressUTxOs(settings.ref.address)])).map((us) =>
+          (await Promise.all([orEmpty(provider.fetchAddressUTxOs(script.address)), orEmpty(provider.fetchAddressUTxOs(settings.ref.address))])).map((us) =>
             us.map((u) => `${u.input.txHash}#${u.input.outputIndex}`).sort(),
           ),
         );
@@ -53,8 +53,8 @@ export function Monitoring({ provider }: { provider: Provider }) {
         if (!force && now === signature.current) return;
         setScanning(true);
         const [scriptTxs, settingsTxs] = await Promise.all([
-          provider.fetchAddressTxs(script.address),
-          provider.fetchAddressTxs(settings.ref.address),
+          orEmpty(provider.fetchAddressTxs(script.address)),
+          orEmpty(provider.fetchAddressTxs(settings.ref.address)),
         ]);
         setReport(monitor({ script, settings: { address: settings.ref.address, unit: settings.ref.policyId + settings.ref.tokenName }, scriptTxs, settingsTxs }));
         signature.current = now;

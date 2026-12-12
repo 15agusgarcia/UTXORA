@@ -7,7 +7,7 @@ import { TxBuilder } from "@meshsdk/core";
 import { bundledBlueprint, pausableVestingScript, ProtocolSettings, type SettingsDeployment } from "utxora-off-chain";
 
 import provenance from "../../reports/sentinel/provenance.json";
-import { NETWORK, type Provider } from "./chain.js";
+import { NETWORK, orEmpty, type Provider } from "./chain.js";
 import { useT } from "./i18n.js";
 
 const sha256 = async (text: string) =>
@@ -47,7 +47,7 @@ export function ScriptVerification({ provider }: { provider: Provider }) {
         const deployment = JSON.parse(raw) as SettingsDeployment;
         const settings = new ProtocolSettings({ provider, network: NETWORK, deployment, wallet: undefined as never });
         const script = pausableVestingScript(new TxBuilder({ network: NETWORK, provider }), settings.ref);
-        const utxos = await provider.fetchAddressUTxOs(script.address);
+        const utxos = await orEmpty(provider.fetchAddressUTxOs(script.address));
         setDeployed({ ok: true, title: script.hash, detail: `${script.address}|${utxos.length}` });
       } catch (e) {
         setDeployed({ ok: false, title: "", detail: e instanceof Error ? e.message : String(e) });

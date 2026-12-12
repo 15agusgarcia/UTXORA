@@ -121,3 +121,19 @@ export const nodeEvaluator: ((txCbor: string) => Promise<NodeVerdict>) | undefin
       return { ok: false, reason: `Ogmios ${e.code}: ${e.message}`, scriptRejected: false };
     }
   : undefined;
+
+
+/**
+ * Blockfrost answers 404 for an address that has never held anything (a
+ * deployed instance whose vesting script has not received funds yet). That is
+ * an empty history, not a failure; anything else is rethrown.
+ */
+export async function orEmpty<T>(read: Promise<T[]>): Promise<T[]> {
+  try {
+    return await read;
+  } catch (e) {
+    const text = e instanceof Error ? e.message : typeof e === "string" ? e : JSON.stringify(e);
+    if (/"status":\s*404|not been found|not found/i.test(text)) return [];
+    throw e;
+  }
+}

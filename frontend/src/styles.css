@@ -207,3 +207,20 @@ h4 { margin: 14px 0 6px; font-size: 13px; }
 .links li:first-child { border-top: 0; }
 button.link { margin: 0; padding: 0; border: 0; background: none; color: #c4b5fd; font-weight: 500; text-align: left; }
 button.link:hover { text-decoration: underline; }
+
+/* Overview cover: the blue image is turned violet to match the palette */
+.hero { position: relative; height: clamp(140px, 24vw, 240px); margin-bottom: 16px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--bg); }
+.hero img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; filter: hue-rotate(62deg) saturate(1.15) brightness(0.95); }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 55%, rgba(9, 11, 20, 0.55)); }
+
+/* Overview layout: operations on one row, the Security Center in two columns, so no card leaves a gap */
+.split { grid-template-columns: 1fr; }
+.ops { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.ops h3 { margin-bottom: 4px; }
+.ops p { margin: 0; }
+.ops button { margin: 0; }
+.links { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 28px; }
+.links li:nth-child(2) { border-top: 0; }
+@media (max-width: 760px) { .links { grid-template-columns: 1fr; } .links li:nth-child(2) { border-top: 1px solid var(--line); } }
+/* Sidebar footer: language switch on its own line, so the network name does not wrap */
+.sidebar .foot .lang { display: flex; width: fit-content; }

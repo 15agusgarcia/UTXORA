@@ -33,10 +33,17 @@ const when = (t?: number) => (t ? new Date(t).toISOString().replace("T", " ").sl
 const line = (e: MonitorEvent) =>
   `${when(e.time)}  ${e.kind.padEnd(8)} ${e.txHash.slice(0, 16)}…${e.lovelace > 0n ? `  ${Number(e.lovelace) / 1e6} tADA` : ""}`;
 
+// Blockfrost answers 404 for an address that never held anything: an empty history.
+const txsOf = (address: string) =>
+  provider.fetchAddressTxs(address).catch((e) => {
+    if (/"status(_code)?":\s*404|not been found|not found/i.test(e instanceof Error ? e.message : JSON.stringify(e))) return [];
+    throw e;
+  });
+
 const seen = new Set<string>();
 async function once(first: boolean) {
-  const scriptTxs = await provider.fetchAddressTxs(script.address);
-  const settingsTxs = await provider.fetchAddressTxs(settings.ref.address);
+  const scriptTxs = await txsOf(script.address);
+  const settingsTxs = await txsOf(settings.ref.address);
   const report = monitor({ script, settings: { address: settings.ref.address, unit }, scriptTxs, settingsTxs });
   if (first) console.log(`Vesting script ${script.address}\nSettings        ${settings.ref.address}\n${report.events.length} event(s), protocol ${report.paused === undefined ? "state unknown" : report.paused ? "PAUSED" : "live"}\n`);
   for (const e of report.events) {
