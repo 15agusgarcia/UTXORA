@@ -116,5 +116,9 @@ Checked 2026-12-11:
   submits it. The honest lock was allowed. All three tampered ones were
   blocked: another beneficiary in the datum; 2 ADA locked instead of 5; an
   extra 3 ADA output to a stranger.
-- **Not yet checked on Preprod:** the claim, cancel and node-evaluation paths.
-  They need an open position and a signature from the app.
+- **Not yet run on Preprod:** the claim and cancel paths. `gate-check
+  <address> --claim|--cancel [txHash#index]` (added in f7f97da, with `--tamper
+  recipient`) checks them on an open position of `<address>`, but none is open
+  now, and opening one needs a signature from the app. A cancel is only honest
+  after the position's recovery time. The node-evaluation path is covered by
+  the lock checks above.
