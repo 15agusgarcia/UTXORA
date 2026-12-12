@@ -192,3 +192,11 @@ dl.roles dt { color: var(--ink); font-weight: 500; }
 .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
 .lang button { margin: 0; border: 0; border-radius: 0; padding: 4px 12px; font-size: 12px; background: transparent; color: var(--muted); }
 .lang button[aria-pressed="true"] { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; }
+
+.nav-group { margin-bottom: 14px; }
+.nav-title { color: var(--muted); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; padding: 0 12px 6px; }
+.stat .value.small { font-size: 14px; word-break: break-all; }
+.plain { list-style: none; padding: 0; margin: 0 0 12px; }
+.plain li { padding: 4px 0; }
+h4 { margin: 14px 0 6px; font-size: 13px; }
+.sidebar { overflow-y: auto; }

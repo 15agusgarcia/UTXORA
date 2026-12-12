@@ -4,18 +4,39 @@ import { CHAIN_SOURCE, connectWallet, createProvider, installedWallets, type Wal
 import { useLang } from "./i18n.js";
 import { Overview } from "./Overview.js";
 import { Security } from "./Security.js";
+import { Engine, GateInfo, Reports, Soon } from "./SecurityCenter.js";
 import { Vesting } from "./Vesting.js";
 
 const WALLET_KEY = "utxora.wallet";
 
+// Every page: its group in the sidebar, its title and its one-line purpose.
+const TABS = [
+  { id: "home", group: "ops", title: "Overview", about: "Lock funds for someone and release them over time, with a contract that defends itself." },
+  { id: "vesting", group: "ops", title: "Vesting", about: "Pausable vesting on Cardano Preprod, checked by the Security Gate." },
+  { id: "engine", group: "sec", title: "AI Security Engine", about: "Audits run by several AI agents that attack the contract and prove their findings." },
+  { id: "simulator", group: "sec", title: "Attack Simulator", about: "Attacks reproduced as real transactions, and whether the validator accepted them." },
+  { id: "gate", group: "sec", title: "Security Gate", about: "The checks that protect every transaction before you sign it." },
+  { id: "reports", group: "sec", title: "Security Reports", about: "Vulnerabilities, impact, evidence and fixes, verified by running them again." },
+  { id: "certificates", group: "sec", title: "Audit Certificates", about: "A signed record of what was audited and the results." },
+  { id: "provenance", group: "sec", title: "Script Verification", about: "Proof that the audited code is the script deployed on Preprod." },
+  { id: "monitoring", group: "sec", title: "Sentinel Monitoring", about: "Sentinel watching the deployed contract for changes and suspicious transactions." },
+] as const;
+type Tab = (typeof TABS)[number]["id"];
+const GROUPS = [
+  { id: "ops", title: "Operations" },
+  { id: "sec", title: "Security Center" },
+] as const;
+
 export function App() {
   const { lang, setLang, tr } = useLang();
-  type Tab = "home" | "vesting" | "security";
-  const fromHash = (): Tab =>
-    location.hash === "#security" ? "security" : location.hash === "#vesting" ? "vesting" : "home";
+  const fromHash = (): Tab => {
+    const h = location.hash.slice(1);
+    return (TABS.find((t) => t.id === h)?.id ?? "home") as Tab;
+  };
   const [tab, setTab] = useState<Tab>(fromHash);
   // How many steps we are from the first view, kept in history.state so Back
   // is shown only when there is somewhere in this app to go back to.
+  const current = TABS.find((t) => t.id === tab)!;
   const [roles, setRoles] = useState<string[]>([]);
   const [depth, setDepth] = useState<number>(() => history.state?.depth ?? 0);
 
@@ -86,15 +107,16 @@ export function App() {
           </h1>
         </div>
         <nav>
-          <button aria-pressed={tab === "home"} onClick={() => go("home")}>
-            {tr("Overview")}
-          </button>
-          <button aria-pressed={tab === "vesting"} onClick={() => go("vesting")}>
-            Vesting
-          </button>
-          <button aria-pressed={tab === "security"} onClick={() => go("security")}>
-            {tr("Security report")}
-          </button>
+          {GROUPS.map((g) => (
+            <div key={g.id} className="nav-group">
+              <div className="nav-title">{tr(g.title)}</div>
+              {TABS.filter((t) => t.group === g.id).map((t) => (
+                <button key={t.id} aria-pressed={tab === t.id} onClick={() => go(t.id)}>
+                  {tr(t.title)}
+                </button>
+              ))}
+            </div>
+          ))}
         </nav>
         <div className="foot">
           <div className="lang" role="group" aria-label={tr("Language")}>
@@ -113,14 +135,8 @@ export function App() {
                 {tr("← Back")}
               </button>
             )}
-            <h2>{tab === "security" ? tr("Security report") : tab === "home" ? tr("Overview") : "Vesting"}</h2>
-            <p>
-              {tab === "security"
-                ? tr("Attacks run by Sentinel against the validators.")
-                : tab === "home"
-                  ? tr("Lock funds for someone and release them over time, with a contract that defends itself.")
-                  : tr("Pausable vesting on Cardano Preprod, checked by the Security Gate.")}
-            </p>
+            <h2>{tr(current.title)}</h2>
+            <p>{tr(current.about)}</p>
           </div>
           <div className="wallet">
             <span className="chip">
@@ -168,8 +184,20 @@ export function App() {
 
         {tab === "home" ? (
           <Overview onStart={() => go("vesting")} />
-        ) : tab === "security" ? (
+        ) : tab === "engine" ? (
+          <Engine />
+        ) : tab === "simulator" ? (
           <Security />
+        ) : tab === "gate" ? (
+          <GateInfo />
+        ) : tab === "reports" ? (
+          <Reports />
+        ) : tab === "certificates" ? (
+          <Soon title="Audit Certificates" what="A signed certificate of each audit: which contract was analysed, which tests ran and their results, with its hash ready to be recorded on Cardano." />
+        ) : tab === "provenance" ? (
+          <Soon title="Script Verification" what="Links the source code, the build and the script deployed on Preprod, so you can check that what was audited is what runs." />
+        ) : tab === "monitoring" ? (
+          <Soon title="Sentinel Monitoring" what="Events detected on the chain, state changes, suspicious transactions and alerts for the deployed contract." />
         ) : wallet ? (
           <Vesting provider={provider} wallet={wallet} onRoles={setRoles} />
         ) : (
