@@ -204,6 +204,26 @@ export function Reports() {
   const count = (l: string) => report.findings.filter((f) => f.severity.level === l).length;
   return (
     <>
+      <section>
+        <h3>{tr("What is being attacked")}</h3>
+        <article>
+          <p>
+            <span className="verdict warn">{tr("Lab")}</span> <strong>{tr("Practice contracts, vulnerable on purpose")}</strong>
+          </p>
+          <p className="muted">
+            {tr("Four small contracts built with known flaws, each with a fixed twin. Sentinel's agents attack them on a local devnet to prove they find real flaws and that the fixes work. The findings and charts below come from these. They are not about your vesting.")}
+          </p>
+        </article>
+        <article>
+          <p>
+            <span className="verdict good">{tr("Your contract")}</span> <strong>{tr("UTXORA vesting, deployed on Preprod")}</strong>
+          </p>
+          <p className="muted">
+            {tr("The real contract. It is attacked at the bottom of this page, where a Preprod node judges each attack. Every attack should be rejected: a Confirmed one would be a bug in UTXORA.")}
+          </p>
+        </article>
+      </section>
+      <h3>{tr("Lab results")}</h3>
       <div className="stats">
         <div className="stat">
           <div className="label">{tr("Findings")}</div>
@@ -248,9 +268,9 @@ export function Reports() {
         ))}
       </section>
       <section>
-        <h3>{tr("Other attacks")}</h3>
+        <h3>{tr("Other lab attacks")}</h3>
         <p className="muted">
-          {tr("Attacks that did not become a confirmed finding, with the verdict after the Security Verifier.")}
+          {tr("Lab attacks that did not become a confirmed finding, with the verdict after the Security Verifier.")}
         </p>
         {report.audit.map((a) => (
           <article key={a.id}>

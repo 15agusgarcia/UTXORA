@@ -13,7 +13,9 @@ export function NodeEvaluation() {
   const ok = preprod.results.filter((r) => GOOD.includes(r.verdict)).length;
   return (
     <section>
-      <h3>{tr("Node evaluation on Preprod")}</h3>
+      <h3>
+        {tr("Your contract: node evaluation on Preprod")} <span className="verdict good">{tr("Your contract")}</span>
+      </h3>
       <p className="muted">
         {tr("Each attack is judged twice: by Mesh's local evaluator and by a Preprod node through Ogmios. Nothing is signed or submitted, and no funds are locked.")}
       </p>
