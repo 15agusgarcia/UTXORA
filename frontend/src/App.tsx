@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { CHAIN_SOURCE, connectWallet, createProvider, installedWallets, type Wallet } from "./chain.js";
 import { useLang } from "./i18n.js";
+import { Icon, type IconName } from "./Icon.js";
 import { Overview } from "./Overview.js";
 import { Security } from "./Security.js";
 import { Monitoring } from "./Monitoring.js";
@@ -14,15 +15,15 @@ const WALLET_KEY = "utxora.wallet";
 
 // Every page: its group in the sidebar, its title and its one-line purpose.
 const TABS = [
-  { id: "home", group: "ops", title: "Overview", about: "Lock funds for someone and release them over time, with a contract that defends itself." },
-  { id: "vesting", group: "ops", title: "Vesting", about: "Pausable vesting on Cardano Preprod, checked by the Security Gate." },
-  { id: "engine", group: "sec", title: "AI Security Engine", about: "Audits run by several AI agents that attack the contract and prove their findings." },
-  { id: "simulator", group: "sec", title: "Attack Simulator", about: "Attacks reproduced as real transactions, and whether the validator accepted them." },
-  { id: "gate", group: "sec", title: "Security Gate", about: "The checks that protect every transaction before you sign it." },
-  { id: "reports", group: "sec", title: "Security Reports", about: "Vulnerabilities, impact, evidence and fixes, verified by running them again." },
-  { id: "certificates", group: "sec", title: "Audit Certificates", about: "A signed record of what was audited and the results." },
-  { id: "provenance", group: "sec", title: "Script Verification", about: "Proof that the audited code is the script deployed on Preprod." },
-  { id: "monitoring", group: "sec", title: "Sentinel Monitoring", about: "Sentinel watching the deployed contract for changes and suspicious transactions." },
+  { id: "home", icon: "home", group: "ops", title: "Overview", about: "Lock funds for someone and release them over time, with a contract that defends itself." },
+  { id: "vesting", icon: "vault", group: "ops", title: "Vesting", about: "Pausable vesting on Cardano Preprod, checked by the Security Gate." },
+  { id: "engine", icon: "engine", group: "sec", title: "AI Security Engine", about: "Audits run by several AI agents that attack the contract and prove their findings." },
+  { id: "simulator", icon: "simulator", group: "sec", title: "Attack Simulator", about: "Attacks reproduced as real transactions, and whether the validator accepted them." },
+  { id: "gate", icon: "gate", group: "sec", title: "Security Gate", about: "The checks that protect every transaction before you sign it." },
+  { id: "reports", icon: "reports", group: "sec", title: "Security Reports", about: "Vulnerabilities, impact, evidence and fixes, verified by running them again." },
+  { id: "certificates", icon: "certificates", group: "sec", title: "Audit Certificates", about: "A signed record of what was audited and the results." },
+  { id: "provenance", icon: "provenance", group: "sec", title: "Script Verification", about: "Proof that the audited code is the script deployed on Preprod." },
+  { id: "monitoring", icon: "monitoring", group: "sec", title: "Sentinel Monitoring", about: "Sentinel watching the deployed contract for changes and suspicious transactions." },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 const GROUPS = [
@@ -115,6 +116,7 @@ export function App() {
               <div className="nav-title">{tr(g.title)}</div>
               {TABS.filter((t) => t.group === g.id).map((t) => (
                 <button key={t.id} aria-pressed={tab === t.id} onClick={() => go(t.id)}>
+                  <Icon name={t.icon as IconName} />
                   {tr(t.title)}
                 </button>
               ))}
@@ -138,7 +140,7 @@ export function App() {
                 {tr("← Back")}
               </button>
             )}
-            <h2>{tr(current.title)}</h2>
+            <h2 className="page-title"><span className="title-icon"><Icon name={current.icon as IconName} size={20} /></span>{tr(current.title)}</h2>
             <p>{tr(current.about)}</p>
           </div>
           <div className="wallet">

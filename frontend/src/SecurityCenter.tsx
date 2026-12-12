@@ -4,26 +4,107 @@
 
 import run from "../../reports/sentinel/agents/run.json";
 import report from "../../reports/sentinel/agents/security-report.json";
+import { Icon } from "./Icon.js";
 import { useT } from "./i18n.js";
 
 const SEVERITY: Record<string, string> = { critical: "bad", high: "warn", medium: "warn", low: "good" };
 
 type Finding = (typeof report.findings)[number];
 
+export const AGENTS = [
+  {
+    n: 1,
+    icon: "researcher",
+    name: "Vulnerability Researcher",
+    ai: true,
+    what: "Reads the validator's source and proposes where it could be broken. It works blind: it is not told the known flaws.",
+  },
+  {
+    n: 2,
+    icon: "generator",
+    name: "Attack Generator",
+    ai: true,
+    what: "Turns each hypothesis into a concrete attack: the transactions an attacker would build.",
+  },
+  {
+    n: 3,
+    icon: "builder",
+    name: "Transaction Builder",
+    ai: false,
+    what: "Builds those transactions and runs them against the real validator, next to an honest control. No AI runs here, so the verdict cannot be argued.",
+  },
+  {
+    n: 4,
+    icon: "verifier",
+    name: "Security Verifier",
+    ai: true,
+    what: "Reviews each verdict and can only make it more cautious, never raise it, when the evidence does not hold up.",
+  },
+  {
+    n: 5,
+    icon: "remediation",
+    name: "Remediation & Regression",
+    ai: true,
+    what: "Proposes a patch, then runs every attack again to prove it is rejected and that honest use still works.",
+  },
+] as const;
+
+// What each agent did in the last run, counted from the run's own record.
+function lastRun() {
+  const r = run as any;
+  const sum = (xs: any[], f: (x: any) => number) => xs.reduce((n, x) => n + f(x), 0);
+  return {
+    1: { validators: r.research.length, hypotheses: sum(r.research, (x) => x.hypotheses?.length ?? 0) },
+    2: { plans: sum(r.generations, (x) => x.plans.length) },
+    3: { executed: r.attempts.length },
+    4: { lowered: r.attempts.filter((a: any) => a.executed.vulnerable.verdict !== a.final.vulnerable.verdict).length },
+    5: { patches: r.remediations.length, findings: sum(r.remediations, (x) => x.findings.length) },
+  };
+}
+
 export function Engine() {
   const tr = useT();
-  const agents = [
-    ["1. Researcher", "Reads the validator's source and proposes where it could be broken. It works blind: it is not told the known flaws."],
-    ["2. Attack Generator", "Turns each hypothesis into a concrete attack: the transactions an attacker would build."],
-    ["3. Executor", "Runs the attack against the real validator, next to an honest control transaction."],
-    ["4. Security Verifier", "Reviews each verdict and lowers it when the evidence does not hold up."],
-    ["5. Remediation", "Proposes a patch, then runs the attack again to prove it is rejected and honest use still works."],
-  ];
+  const last = lastRun();
+  const did: Record<number, string> = {
+    1: tr("{validators} validators studied, {hypotheses} hypotheses proposed.", last[1]),
+    2: tr("{plans} attack plans written.", last[2]),
+    3: tr("{executed} attacks executed.", last[3]),
+    4: tr("{lowered} verdicts made more cautious.", last[4]),
+    5: tr("{patches} patches proposed for {findings} findings.", last[5]),
+  };
   return (
     <>
       <p className="muted">
-        {tr("Several specialised AI agents audit the contracts in sequence. Each one's output is the next one's input, and every verdict comes from running the attack, never from the agent's opinion.")}
+        {tr("Five specialised agents audit the contracts in sequence, coordinated by an Orchestrator. Each one's output is the next one's input, and every verdict comes from running the attack, never from an agent's opinion.")}
       </p>
+
+      <section className="orchestrator">
+        <span className="agent-icon"><Icon name="orchestrator" size={22} /></span>
+        <div>
+          <strong>{tr("Orchestrator")}</strong>
+          <span className="muted">
+            {tr("Runs the five agents in order and passes structured data, never free text, from one to the next. It never judges a contract itself. A stage that fails is recorded, and never stops the run.")}
+          </span>
+        </div>
+      </section>
+
+      <ol className="agents">
+        {AGENTS.map((a) => (
+          <li key={a.n}>
+            <div className="agent-head">
+              <span className="agent-icon"><Icon name={a.icon} size={22} /></span>
+              <div>
+                <div className="agent-n">{tr("Agent {n}", { n: a.n })}</div>
+                <strong>{tr(a.name)}</strong>
+              </div>
+              <span className={`badge ${a.ai ? "role" : ""}`}>{a.ai ? "AI" : tr("Deterministic")}</span>
+            </div>
+            <p className="muted">{tr(a.what)}</p>
+            <p className="agent-did">{did[a.n]}</p>
+          </li>
+        ))}
+      </ol>
+
       <div className="stats">
         <div className="stat">
           <div className="label">{tr("Model")}</div>
@@ -44,21 +125,9 @@ export function Engine() {
           <div className="value">{run.blind ? tr("Yes") : tr("No")}</div>
         </div>
       </div>
-      <section>
-        <h3>{tr("The pipeline")}</h3>
-        <ol className="steps pipeline">
-          {agents.map(([name, what]) => (
-            <li key={name} className="current">
-              <strong>{tr(name)}</strong>
-              <span>{tr(what)}</span>
-            </li>
-          ))}
-        </ol>
-        <p className="muted">
-          {tr("Last run")}: {new Date(run.startedAt).toLocaleString()} → {new Date(run.finishedAt).toLocaleString()} ·{" "}
-          {run.engine}
-        </p>
-      </section>
+      <p className="muted">
+        {tr("Last run")}: {new Date(run.startedAt).toLocaleString()} → {new Date(run.finishedAt).toLocaleString()} · {run.engine}
+      </p>
     </>
   );
 }
@@ -72,6 +141,11 @@ function FindingCard({ f }: { f: Finding }) {
         <span className={`verdict ${SEVERITY[level] ?? ""}`}>{level}</span> <strong>{f.title}</strong>
       </p>
       <p className="muted">{f.impact.consequences}</p>
+      <p className="credits">
+        <span><Icon name="researcher" size={14} /> {tr("Found by")} {tr("Vulnerability Researcher")}</span>
+        <span><Icon name="verifier" size={14} /> {tr("Verified by")} {tr("Security Verifier")}</span>
+        <span><Icon name="remediation" size={14} /> {tr("Fix by")} {tr("Remediation & Regression")}</span>
+      </p>
       <details>
         <summary>{tr("Details")}</summary>
         <dl>

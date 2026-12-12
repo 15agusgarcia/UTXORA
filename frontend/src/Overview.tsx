@@ -1,16 +1,18 @@
 // The idea of the project in plain words: what UTXORA is, where each part
 // lives, and (folded away) an example, the roles and what to type in the form.
 
+import { Icon, type IconName } from "./Icon.js";
 import { useT } from "./i18n.js";
+import { AGENTS } from "./SecurityCenter.js";
 
 const SECURITY = [
-  ["engine", "AI Security Engine", "AI agents attack the contract and prove each finding by running it."],
-  ["simulator", "Attack Simulator", "Attacks as real transactions: did the validator accept or reject them?"],
-  ["reports", "Security Reports", "Findings with severity, evidence and a fix that is verified by running it again."],
-  ["gate", "Security Gate", "Checks every transaction against the rules before your wallet signs it."],
-  ["certificates", "Audit Certificates", "A signed record of the audit. Its hash can be recorded on Cardano."],
-  ["provenance", "Script Verification", "Proof that the audited code is the script that is deployed."],
-  ["monitoring", "Sentinel Monitoring", "Watches the live contract and raises an alert when a rule breaks."],
+  ["engine", "engine", "AI Security Engine", "AI agents attack the contract and prove each finding by running it."],
+  ["simulator", "simulator", "Attack Simulator", "Attacks as real transactions: did the validator accept or reject them?"],
+  ["reports", "reports", "Security Reports", "Findings with severity, evidence and a fix that is verified by running it again."],
+  ["gate", "gate", "Security Gate", "Checks every transaction against the rules before your wallet signs it."],
+  ["certificates", "certificates", "Audit Certificates", "A signed record of the audit. Its hash can be recorded on Cardano."],
+  ["provenance", "provenance", "Script Verification", "Proof that the audited code is the script that is deployed."],
+  ["monitoring", "monitoring", "Sentinel Monitoring", "Watches the live contract and raises an alert when a rule breaks."],
 ] as const;
 
 export function Overview({ onGo }: { onGo: (tab: string) => void }) {
@@ -31,6 +33,23 @@ export function Overview({ onGo }: { onGo: (tab: string) => void }) {
         </p>
       </section>
 
+      <section>
+        <h3>{tr("A team of AI agents")}</h3>
+        <p className="muted">
+          {tr("Five agents work in sequence, coordinated by an Orchestrator. One finds weaknesses, one attacks, one runs the attack for real, one checks the evidence and one proposes the fix.")}
+        </p>
+        <ol className="agent-strip">
+          {AGENTS.map((a) => (
+            <li key={a.n}>
+              <span className="agent-icon"><Icon name={a.icon} size={20} /></span>
+              <span className="agent-n">{tr("Agent {n}", { n: a.n })}</span>
+              <strong>{tr(a.name)}</strong>
+            </li>
+          ))}
+        </ol>
+        <button className="link" onClick={() => onGo("engine")}>{tr("Meet the agents →")}</button>
+      </section>
+
       <div className="split">
         <section className="ops">
           <div>
@@ -44,9 +63,9 @@ export function Overview({ onGo }: { onGo: (tab: string) => void }) {
         <section>
           <h3>{tr("Security Center")}</h3>
           <ul className="plain links">
-            {SECURITY.map(([id, title, what]) => (
+            {SECURITY.map(([id, icon, title, what]) => (
               <li key={id}>
-                <button className="link" onClick={() => onGo(id)}>{tr(title)}</button>
+                <button className="link" onClick={() => onGo(id)}><Icon name={icon as IconName} size={16} />{tr(title)}</button>
                 <span className="muted">{tr(what)}</span>
               </li>
             ))}
