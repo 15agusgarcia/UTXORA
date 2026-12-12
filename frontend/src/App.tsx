@@ -7,6 +7,7 @@ import { Overview } from "./Overview.js";
 import { Security } from "./Security.js";
 import { Monitoring } from "./Monitoring.js";
 import { ScriptVerification } from "./ScriptVerification.js";
+import { ScanRepo } from "./ScanRepo.js";
 import { AttackLibrary } from "./AttackLibrary.js";
 import { AuditCertificates } from "./AuditCertificates.js";
 import { Engine, GateInfo, Reports, Soon } from "./SecurityCenter.js";
@@ -22,6 +23,7 @@ const TABS = [
   { id: "simulator", icon: "simulator", group: "sec", title: "Attack Simulator", about: "Attacks reproduced as real transactions, and whether the validator accepted them." },
   { id: "gate", icon: "gate", group: "sec", title: "Security Gate", about: "The checks that protect every transaction before you sign it." },
   { id: "reports", icon: "reports", group: "sec", title: "Security Reports", about: "Vulnerabilities, impact, evidence and fixes, verified by running them again." },
+  { id: "scan", icon: "import", group: "sec", title: "Scan a Repository", about: "Paste a GitHub link and Sentinel reads its Aiken validators for suspicious spots." },
   { id: "library", icon: "library", group: "sec", title: "Attack Library", about: "Every attack UTXORA knows, replayed against each new version so a fixed flaw cannot come back." },
   { id: "certificates", icon: "certificates", group: "sec", title: "Audit Certificates", about: "A signed record of what was audited and the results." },
   { id: "provenance", icon: "provenance", group: "sec", title: "Script Verification", about: "Proof that the audited code is the script deployed on Preprod." },
@@ -199,6 +201,8 @@ export function App() {
           <GateInfo />
         ) : tab === "reports" ? (
           <Reports />
+        ) : tab === "scan" ? (
+          <ScanRepo />
         ) : tab === "library" ? (
           <AttackLibrary />
         ) : tab === "certificates" ? (

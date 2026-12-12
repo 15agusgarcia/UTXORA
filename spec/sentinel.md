@@ -588,6 +588,32 @@ not executed.
    report.md, research/}`. Each hypothesis links to its lines at the
    analysed commit.
 
+### From the app
+
+The Security Center page "Scan a Repository" runs the same thing from a link.
+The scan API lives only in the local Vite server (`frontend/vite.config.ts`,
+dev and preview), not in the built site, so a public deployment has no scan:
+the page then says it needs the local server. The API:
+
+- answers only this machine: the peer must be loopback, the `Host` must be
+  `localhost` or `127.0.0.1`, and an `Origin` header, if sent, must be the
+  server's own, so another website cannot call it;
+- accepts a `POST` only with the header `x-utxora: scan`, and only a
+  `https://github.com/<owner>/<repo>[/tree/<ref>[/<path>]]` link, checked
+  again by `repo-cli.ts`'s strict parser;
+- runs one scan at a time, as `tsx repo-cli.ts <url> --max N` with no shell,
+  killed after 20 minutes;
+- never takes `--allow-unlicensed`: a repository without a recognised license
+  stops, and analysing it stays a deliberate command-line choice;
+- returns summaries only for slugs of the form `<owner>__<repo>` that exist
+  under `reports/sentinel/external/`.
+
+The page shows the engine that will be used (the Claude API if
+`ANTHROPIC_API_KEY` is set, else the user's Claude Code session), the live log,
+and the hypotheses with a link to their lines at the analysed commit, each
+marked "Not executed". Results are fetched from the API and never bundled, so
+they are not in the built site.
+
 ### Responsible use
 
 The output is unverified hypotheses about third-party, often live, protocols.
