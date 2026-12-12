@@ -308,10 +308,10 @@ export function ScanRepo() {
         <>
           {viewing ? (
             <>
+              <Result summary={viewing} />
               <p>
                 <button onClick={() => setViewing(undefined)}>← {tr("Back to earlier scans")}</button>
               </p>
-              <Result summary={viewing} />
             </>
           ) : (
             <section>
