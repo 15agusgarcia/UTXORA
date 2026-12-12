@@ -155,7 +155,9 @@ function FindingCard({ f }: { f: Finding }) {
   return (
     <article>
       <p>
-        <span className={`verdict ${SEVERITY[level] ?? ""}`}>{level}</span> <strong>{f.title}</strong>
+        <span className={`verdict ${SEVERITY[level] ?? ""}`}>{level}</span>{" "}
+        <span className="verdict warn" title={tr("A practice contract, vulnerable on purpose. Not your vesting.")}>{tr("Lab")}</span>{" "}
+        <code>{f.identification.validator.replace("vulnerable/", "")}</code> <strong>{f.title}</strong>
       </p>
       <p className="muted">{f.impact.consequences}</p>
       <p className="credits">
@@ -297,6 +299,9 @@ export function Reports() {
       {page === "findings" && (
         <section>
           <h3>{tr("Findings")}</h3>
+          <p className="muted">
+            {tr("Every finding here is in a Lab contract, vulnerable on purpose, and not in your vesting. Your contract is in the Your contract page.")}
+          </p>
           {report.findings.map((f) => (
             <FindingCard key={f.id} f={f} />
           ))}
@@ -314,7 +319,7 @@ export function Reports() {
           {report.audit.map((a) => (
             <article key={a.id}>
               <p>
-                <span className="verdict warn">{a.execution.verdict}</span> <strong>{a.title}</strong>
+                <span className="verdict warn">{a.execution.verdict}</span> <span className="verdict warn">{tr("Lab")}</span> <strong>{a.title}</strong>
               </p>
               <p className="muted">{a.execution.observed}</p>
             </article>

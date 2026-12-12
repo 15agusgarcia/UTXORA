@@ -76,7 +76,9 @@ export function Fixes() {
         ))}
       </div>
       <section>
-        <h3>{current.validator}</h3>
+        <h3>
+          {current.validator} <span className="verdict warn">{tr("Lab")}</span>
+        </h3>
         <p>
           <span className={`verdict ${current.summary.fixesConfirmed && current.built ? "good" : "warn"}`}>
             {current.summary.fixesConfirmed ? tr("Fix verified") : tr("Fix not verified")}
