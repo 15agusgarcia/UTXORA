@@ -4,6 +4,7 @@ import { CHAIN_SOURCE, connectWallet, createProvider, installedWallets, type Wal
 import { useLang } from "./i18n.js";
 import { Overview } from "./Overview.js";
 import { Security } from "./Security.js";
+import { Monitoring } from "./Monitoring.js";
 import { ScriptVerification } from "./ScriptVerification.js";
 import { AuditCertificates } from "./AuditCertificates.js";
 import { Engine, GateInfo, Reports, Soon } from "./SecurityCenter.js";
@@ -199,7 +200,7 @@ export function App() {
         ) : tab === "provenance" ? (
           <ScriptVerification provider={provider} />
         ) : tab === "monitoring" ? (
-          <Soon title="Sentinel Monitoring" what="Events detected on the chain, state changes, suspicious transactions and alerts for the deployed contract." />
+          <Monitoring provider={provider} />
         ) : wallet ? (
           <Vesting provider={provider} wallet={wallet} onRoles={setRoles} />
         ) : (

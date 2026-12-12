@@ -570,3 +570,46 @@ Sentinel reports. It has a `body`, the `hash` of that body and an Ed25519
 the holder of the key issued it, not who the holder is. Regenerate it after any
 change to the evidence; an old certificate stays valid for the evidence it
 names.
+
+## Monitoring
+
+`off-chain/src/monitor.ts` reads what already happened on the vesting script and
+on its Settings (the pause switch) and flags what breaks a rule of
+`spec/vesting.md`. The same code runs in the frontend (Sentinel Monitoring page,
+every 30 s: a cheap check of both addresses' UTxOs, and a full scan only when
+they change) and in the CLI (`just -f off-chain/Justfile monitor [--watch]`,
+Preprod through Demeter, read-only).
+
+Each transaction is classified (lock, claim, cancel, spend, pause, unpause,
+proposal) and these are raised:
+
+| Alert | Severity | Rule |
+|---|---|---|
+| Spent while the protocol was paused | critical | invariant 1, from the Settings datum history |
+| More than what had vested left the script | critical | the remainder, before the recovery time |
+| A continuing output has a different datum | critical | the datum must not change |
+| Funds sent to an address that is not a party of the lock | warn | may be a fee payer's change |
+| Funds sent to the script without a valid datum | warn | nobody can claim them |
+
+- **Provider shapes.** Blockfrost returns inputs and outputs in its own raw
+  shape, with reference inputs and collateral mixed in; the monitor reads both
+  that and Mesh's `UTxO`, and only counts as spent what a successful
+  transaction really spends.
+- **Block time, not the validity start.** The remainder is checked at the
+  block's time. The validator uses the transaction's validity start, which is
+  earlier, so the monitor can miss a marginal case but cannot raise a false one.
+- **Cannot see signatures.** A spend without the right signature is refused by
+  the validator and never reaches the chain; the monitor only reads what is
+  already there.
+
+Checked 2026-12-12:
+
+- **Unit tests:** 9 tests on hand-made history: honest lock, claim and cancel
+  raise nothing; each alert above fires, and only when it should (the paused
+  spend, before and after the pause); a failed script is ignored; Blockfrost's
+  raw shape is read.
+- **Preprod:** on the real instance, 13 events (2 locks, 2 claims, 1 cancel, 4
+  proposals, 2 pauses, 2 unpauses) classified, and no alerts. The paused claim
+  and cancel tests were rejected by the validator, so they are not on the chain.
+- **Not checked:** an alert on the real chain, since no rule has been broken
+  there. The detection is only exercised by the unit tests.

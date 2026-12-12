@@ -153,3 +153,9 @@ provenance: _install
 # key in ../.sentinel/keys/ the first time (git-ignored; keep it private).
 audit-certificate: _install
     node scripts/audit-certificate.mjs
+
+# Sentinel Monitoring on the deployed instance in Preprod (via Demeter): the
+# history of the vesting script and its pause switch, and what breaks a rule.
+# Needs settings.json (the frontend's "Technical data"). --watch keeps polling.
+monitor *args: _install
+    npx tsx src/monitor-cli.ts {{args}}
