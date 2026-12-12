@@ -26,7 +26,7 @@ import {
 
 import { findSettingsUtxo } from "../contract.js";
 import { createProvider, demeterBlockfrostUrl, loadDemeterPorts, loadDeployment } from "../node.js";
-import { OgmiosEvaluator, ogmiosEndpoint, scriptRejection } from "../ogmios.js";
+import { OgmiosEvaluator, ogmiosEndpoint } from "../ogmios.js";
 import { chainTime, ProtocolSettings, protocolSettingsData } from "../settings.js";
 import {
   claimParts,
@@ -37,11 +37,10 @@ import {
   type VestingScript,
 } from "../vesting.js";
 import type { Category } from "./model.js";
+import { evaluateParts } from "./preprod-executor.js";
 
 const ADA = 1_000_000n;
 const NETWORK = "preprod" as const;
-
-type Outcome = { result: "accepted" | "rejected" | "error"; detail: string };
 
 type Check = {
   id: string;
@@ -167,22 +166,6 @@ const CHECKS: Check[] = [
   },
 ];
 
-async function evaluate(
-  builder: TxBuilder,
-  parts: PartEntry[],
-  known: UTxO[],
-  payer: string,
-): Promise<Outcome> {
-  try {
-    await builder.build(parts, { payer, knownUtxos: known });
-    return { result: "accepted", detail: "" };
-  } catch (error) {
-    const rejection = scriptRejection(error);
-    if (rejection) return { result: "rejected", detail: rejection };
-    return { result: "error", detail: error instanceof Error ? error.message : String(error) };
-  }
-}
-
 async function main(): Promise<void> {
   const payer = process.argv[2];
   if (!payer) throw new Error("usage: sentinel-preprod <payerAddress>  (an address with a few tADA)");
@@ -213,8 +196,8 @@ async function main(): Promise<void> {
     // Each check reads the chain's time afresh, so its validity range starts in the past.
     const ctx: Ctx = { script, settingsUtxo, payerKeyHash, now: await chainTime(provider) };
     const { parts, known } = check.build(ctx);
-    const byLocal = await evaluate(local, parts, known, payer);
-    const byNode = await evaluate(node, parts, known, payer);
+    const byLocal = await evaluateParts(local, parts, known, payer);
+    const byNode = await evaluateParts(node, parts, known, payer);
     // A control on a paused protocol is expected to fail: the pause freezes claims.
     const expected = check.expect === "accepted" && state.paused ? "rejected" : check.expect;
     const verdict =

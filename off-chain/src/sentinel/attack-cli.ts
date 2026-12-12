@@ -3,6 +3,11 @@
 //
 //   attack [--engine api|claude-code] [--model id] [--execute] [research.json ...]
 //   attack --saved --execute        run the plans already in reports/sentinel/attacks/
+//   attack --preprod <payer> [--saved] [research.json ...]
+//                                   plans for the deployed vesting, judged by a
+//                                   Preprod node (Ogmios) and Mesh; nothing is
+//                                   signed or submitted. <payer> is an address
+//                                   with a few tADA for the fee drafts.
 //
 // With no files, takes every reports/sentinel/research/vulnerable__*.json.
 // Plans go to reports/sentinel/attacks/<validator>.json. --execute (needs the
@@ -36,13 +41,16 @@ const option = (name: string) => {
 };
 const engineName = option("--engine");
 const model = option("--model");
+const preprodPayer = option("--preprod");
+const preprod = preprodPayer !== undefined;
 const execute = args.includes("--execute");
 const saved = args.includes("--saved");
 const files = args.filter((a) => !a.startsWith("--"));
+const isLabFile = (f: string) => /^(vulnerable|fixed)__/.test(f);
 const inputs = files.length
   ? files
   : readdirSync(RESEARCH)
-      .filter((f) => f.startsWith("vulnerable__") && f.endsWith(".json"))
+      .filter((f) => f.endsWith(".json") && f !== "research-eval.json" && (preprod ? !isLabFile(f) : f.startsWith("vulnerable__")))
       .sort()
       .map((f) => join(RESEARCH, f));
 
@@ -54,7 +62,7 @@ mkdirSync(OUT, { recursive: true });
 
 const generations: Generation[] = [];
 if (saved) {
-  for (const f of readdirSync(OUT).filter((f) => f.startsWith("vulnerable__") && f.endsWith(".json")).sort()) {
+  for (const f of readdirSync(OUT).filter((f) => (preprod ? f.startsWith("preprod__") && f !== "preprod-results.json" : f.startsWith("vulnerable__")) && f.endsWith(".json")).sort()) {
     generations.push(...(JSON.parse(readFileSync(join(OUT, f), "utf-8")) as Generation[]));
   }
   console.log(`Loaded ${generations.length} saved generations.`);
@@ -71,6 +79,7 @@ for (const file of saved ? [] : inputs) {
           hypothesis,
           blind: research.blind,
           model,
+          ...(preprod ? { target: "preprod" as const } : {}),
         });
       } catch (error) {
         console.error(`${hypothesis.id}: ${(error as Error).message}`);
@@ -80,7 +89,7 @@ for (const file of saved ? [] : inputs) {
   );
   const done = results.filter((g): g is Generation => g !== undefined);
   generations.push(...done);
-  writeFileSync(join(OUT, `${research.validator.replace(/\//g, "__")}.json`), JSON.stringify(done, null, 2) + "\n");
+  writeFileSync(join(OUT, `${preprod ? "preprod__" : ""}${research.validator.replace(/\//g, "__")}.json`), JSON.stringify(done, null, 2) + "\n");
   for (const g of done) {
     console.log(`\n${g.hypothesis.id}${g.retried ? " (retried)" : ""}`);
     for (const p of g.plans) {
@@ -88,6 +97,39 @@ for (const file of saved ? [] : inputs) {
       for (const problem of p.problems) console.log(`          ${problem}`);
     }
   }
+}
+
+if (preprod) {
+  const { connectPreprod, evaluatePlanOnPreprod } = await import("./preprod-executor.js");
+  const target = await connectPreprod(preprodPayer!);
+  console.log(`\nPreprod: vesting ${target.script.hash}, protocol ${target.protocolPaused ? "PAUSED" : "live"}, node via Ogmios (${target.ogmiosSource})`);
+  const rows = [];
+  for (const g of generations) {
+    for (const [i, { plan, problems }] of g.plans.entries()) {
+      if (problems.length) continue;
+      const result = await evaluatePlanOnPreprod(target, plan);
+      rows.push({ hypothesisId: g.hypothesis.id, category: g.hypothesis.category, plan: i + 1, title: plan.title, ...result });
+      console.log(`  ${g.hypothesis.id} #${i + 1}: ${result.verdict.padEnd(15)} ${plan.title}`);
+      if (result.verdict !== "Rejected") console.log(`      ${result.observed.slice(0, 300)}`);
+    }
+  }
+  writeFileSync(
+    join(OUT, "preprod-results.json"),
+    JSON.stringify(
+      {
+        executedAt: new Date().toISOString(),
+        environment: "Cardano Preprod via Demeter",
+        note: "Nothing was signed or submitted. Outputs a plan creates are hypothetical; the Settings UTxO is real. Confirmed means both evaluators accept the attack.",
+        vestingScriptHash: target.script.hash,
+        protocolPaused: target.protocolPaused,
+        results: rows,
+      },
+      (_, v) => (typeof v === "bigint" ? v.toString() : v),
+      2,
+    ) + "\n",
+  );
+  console.log("\nWrote reports/sentinel/attacks/preprod-results.json");
+  process.exit(rows.some((r) => r.verdict === "Confirmed") ? 1 : 0);
 }
 
 if (!execute) process.exit(0);

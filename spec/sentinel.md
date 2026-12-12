@@ -126,6 +126,39 @@ Preprod") and, when `preprod-results.json` exists, as a section of
 `security-report.md` written by `just sentinel-report`. The report's JSON
 schema is unchanged.
 
+### Generated plans on Preprod
+
+`just -f off-chain/Justfile attack --preprod <payer> [--saved]` evaluates the
+Attack Generator's plans for the deployed vesting, with the same two
+evaluators (`preprod-executor.ts`). Nothing is signed or submitted. First run
+`research on-chain/validators/vesting.ak`; plans go to
+`reports/sentinel/attacks/preprod__*.json` and results to
+`reports/sentinel/attacks/preprod-results.json`.
+
+How a plan differs from a lab plan:
+
+- The script is the deployed one: `params` stays empty. The real Settings UTxO
+  is the output `settings`, which a plan can only reference.
+- Outputs created by the plan are hypothetical UTxOs. The control is evaluated
+  (both evaluators must accept it); setup transactions are not, they only
+  create outputs.
+- "attacker" is the payer's key, who funds fee and collateral. "user" and
+  "admin" are fixed keys nobody holds. Minting is not evaluated: a plan that
+  mints is an Execution Error.
+- Plans can say `validFromNow` (the transaction is valid from the chain's
+  current time) and write times as `time(offsetMs)`. Both also work on the lab
+  devnet.
+
+Verdicts: **Rejected** when both evaluators refuse the attack; **Confirmed**
+when both accept it and the plan's check holds, which is a bug in UTXORA, found
+by evaluation and not by a transaction on chain; **Inconclusive** when both
+accept it but the check does not hold; **Execution Error** when the control is
+refused, an evaluator fails for a reason other than a script, or the evaluators
+disagree. Unit tests cover these rules with stub builders, and check that the
+plan language writes the vesting datum and redeemers exactly as the off-chain
+code does. **Not yet run:** this path against Preprod (it needs a payer address
+with tADA and a model run for the Researcher and Generator).
+
 ## Agent 1: the Vulnerability Researcher
 
 `off-chain/src/sentinel/researcher.ts`. Reads an Aiken validator and the

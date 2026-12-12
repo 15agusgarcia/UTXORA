@@ -106,6 +106,8 @@ research-eval *args: _install
 # Agent 2, the Attack Generator: turn the Researcher's hypotheses into attack
 # plans; --execute runs them on the devnet against the vulnerable and fixed lab
 # validators. e.g. just attack --engine claude-code --model claude-sonnet-5-5 --execute
+# With --preprod <payer>, plans for the deployed vesting are judged by a Preprod
+# node (Ogmios) and Mesh instead; nothing is signed or submitted.
 attack *args: _install
     @npm run --silent bundle-blueprint
     npx tsx src/sentinel/attack-cli.ts {{args}}

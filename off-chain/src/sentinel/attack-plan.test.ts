@@ -12,6 +12,7 @@ const ctx = {
   outputIndex: () => 1,
   policyId: () => "11".repeat(28),
   assetName: () => "434f4e464947",
+  time: (offset: number) => 1_000_000 + offset,
 };
 
 describe("data expressions", () => {
@@ -103,5 +104,30 @@ describe("describePlan", () => {
     expect(d.scriptInputs).toBe(1);
     expect(d.datum).toBe("con0(keyHash(attacker))");
     expect(d.redeemer).toBe("con0(); con1()");
+  });
+});
+
+describe("time and validity", () => {
+  it("reads the chain's time plus an offset", () => {
+    expect(toData("int(1)", ctx)).toBe(1n);
+    expect(toData("con0(time(-600000), time(1800000))", ctx)).toEqual({ alternative: 0, fields: [400_000n, 2_800_000n] });
+  });
+
+  it("refers to no output or token", () => {
+    expect(refsOf("time(5)")).toEqual({ actors: [], outputs: [], tokens: [] });
+  });
+
+  it("rejects a time offset that is not an integer", () => {
+    expect(() => toData("time(soon)", ctx)).toThrow();
+  });
+
+  it("lets a plan read an existing output but not spend it", () => {
+    const base = DATUM_HIJACKING_PLAN as AttackPlan;
+    const tx = { ...base.attack[0]!, referenceInputs: ["settings"], spend: [] };
+    const plan = { ...base, attack: [tx] };
+    expect(validatePlan(plan).join()).toContain('reference input "settings"');
+    expect(validatePlan(plan, { existing: ["settings"] }).join()).not.toContain("settings");
+    const spends = { ...base, attack: [{ ...tx, spend: [{ utxo: "settings", redeemer: "con0()" }] }] };
+    expect(validatePlan(spends, { existing: ["settings"] }).join()).toContain("only the payer's outputs can be spent");
   });
 });

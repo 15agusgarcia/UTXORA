@@ -33,6 +33,10 @@ const TxPlan = z.object({
     }),
   ),
   signers: z.array(z.enum(ACTORS)).describe("Required signers; only the payer can sign."),
+  validFromNow: z
+    .boolean()
+    .optional()
+    .describe("The transaction is valid from the chain's current time (needed when the validator reads the validity range)."),
 });
 export type TxPlan = z.infer<typeof TxPlan>;
 
@@ -68,6 +72,8 @@ export type DataContext = {
   outputIndex(output: string): number;
   policyId(token: string): string;
   assetName(token: string): string;
+  /** The chain's current time in POSIX ms, plus `offsetMs`. */
+  time(offsetMs: number): number;
 };
 
 /** Labels and actors an expression refers to, for validation before a run. */
@@ -80,7 +86,7 @@ type Node =
   | { kind: "bytes"; hex: string }
   | { kind: "ref"; fn: string; arg: string };
 
-const REF_FNS = ["keyHash", "txHash", "outputIndex", "outRef", "policyId", "assetName"] as const;
+const REF_FNS = ["keyHash", "txHash", "outputIndex", "outRef", "policyId", "assetName", "time"] as const;
 
 /**
  * Plutus data, written as:
@@ -88,6 +94,7 @@ const REF_FNS = ["keyHash", "txHash", "outputIndex", "outRef", "policyId", "asse
  *   true / false    Aiken Bool (con1 / con0)   none / some(e)  Aiken Option
  *   keyHash(user)   txHash(o)   outputIndex(o)   outRef(o) = con0(txHash, index)
  *   policyId(t)     assetName(t)
+ *   time(-600000)   the chain's current time (POSIX ms) plus an offset, as an int
  */
 export function parseExpr(text: string): Node {
   let i = 0;
@@ -173,7 +180,7 @@ export function refsOf(text: string): DataRefs {
     else if (n.kind === "ref") {
       if (n.fn === "keyHash") refs.actors.push(n.arg);
       else if (n.fn === "policyId" || n.fn === "assetName") refs.tokens.push(n.arg);
-      else refs.outputs.push(n.arg);
+      else if (n.fn !== "time") refs.outputs.push(n.arg);
     }
   };
   walk(parseExpr(text));
@@ -201,6 +208,10 @@ export function toData(text: string, ctx: DataContext): Data {
             return BigInt(ctx.outputIndex(n.arg));
           case "outRef":
             return mConStr(0, [ctx.txHash(n.arg), BigInt(ctx.outputIndex(n.arg))]);
+          case "time": {
+            if (!/^-?[0-9]+$/.test(n.arg)) throw new Error(`time(${n.arg}) is not an integer offset in ms`);
+            return BigInt(ctx.time(Number(n.arg)));
+          }
           case "policyId":
             return ctx.policyId(n.arg);
           default:
@@ -217,12 +228,15 @@ export function toData(text: string, ctx: DataContext): Data {
  * Everything checkable before a run. Returns the problems; empty means the
  * plan can be executed.
  */
-export function validatePlan(plan: AttackPlan): string[] {
+export function validatePlan(plan: AttackPlan, options: { existing?: string[] } = {}): string[] {
   const problems: string[] = [];
   const tokens = new Set(plan.tokens.map((t) => t.label));
   const minted = new Set<string>();
   /** Output labels created so far, with who holds them. */
-  const outputs = new Map<string, string>();
+  const outputs = new Map<string, string>(
+    // Outputs that exist before the plan (on Preprod, the protocol's Settings UTxO): readable, never spendable.
+    (options.existing ?? []).map((label) => [label, "existing"] as const),
+  );
   const txLabels = new Set<string>();
 
   const checkExpr = (where: string, text: string) => {

@@ -16,6 +16,7 @@ import {
   spend,
   stringToHex,
   type UTxO,
+  validity,
 } from "@meshsdk/core";
 
 import {
@@ -28,6 +29,7 @@ import {
   type TxPlan,
   validatePlan,
 } from "./attack-plan.js";
+import { chainTime } from "../settings.js";
 import { type Actor, type Finding, type Lab, labScript, outputAt, send, totalLovelace, type Variant, verify } from "./lab.js";
 
 export type PlanResult = Finding & { scriptHash: string; metrics?: AttackMetrics };
@@ -67,7 +69,9 @@ export async function executePlan(
   const tokenNames = new Map(plan.tokens.map((t) => [t.label, stringToHex(`${t.name}${suffix}`.slice(0, 32))]));
 
   const utxos = new Map<string, UTxO>();
+  const now = await chainTime(lab.provider);
   const ctx: DataContext = {
+    time: (offset) => now + offset,
     keyHash: (a) => actors[a].keyHash,
     txHash: (o) => need(o).input.txHash,
     outputIndex: (o) => need(o).input.outputIndex,
@@ -134,6 +138,7 @@ export async function executePlan(
       }
     }
     for (const s of tx.signers) parts.push(guard.pubKey({ keyHash: actors[s].keyHash }));
+    if (tx.validFromNow) parts.push(validity({ from: await chainTime(lab.provider) }));
 
     const hash = await send(lab, actors[tx.payer], parts);
     // Explicit outputs keep their order, so output i is the i-th listed.
