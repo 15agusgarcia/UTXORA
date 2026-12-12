@@ -289,6 +289,7 @@ const ES: Record<string, string> = {
   "Open Hypotheses to read each one. They are suspicions: nothing was executed.": "Abre Hipótesis para leer cada una. Son sospechas: no se ejecutó nada.",
   "Back to earlier scans": "Volver a los escaneos anteriores",
   "Open": "Abrir",
+  "Result for": "Resultado de",
   "Summary": "Resumen", "Corrected code": "Código corregido", "Copy patch": "Copiar parche", "Copied": "Copiado",
   "Fix verified": "Corrección verificada", "Fix not verified": "Corrección no verificada", "compiles": "compila", "tests": "tests",
   "No fixes have been proposed yet.": "Todavía no se propuso ninguna corrección.",

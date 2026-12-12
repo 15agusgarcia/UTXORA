@@ -59,9 +59,18 @@ function Result({ summary }: { summary: Summary }) {
   const firstSentence = (text: string) => text.split(/(?<=\.)\s/)[0]!;
   return (
     <>
-      <h3 className="scan-title">
-        {summary.repository} <span className="verdict warn">{tr("Not executed")}</span>
-      </h3>
+      <div className="scan-head">
+        <span className="muted">{tr("Result for")}</span>
+        <h3>
+          {SAFE.test(summary.repository) ? (
+            <a href={`https://github.com/${summary.repository}`} target="_blank" rel="noreferrer noopener">{summary.repository}</a>
+          ) : (
+            summary.repository
+          )}
+        </h3>
+        <span className="verdict warn">{tr("Not executed")}</span>
+      </div>
+
       <div className="subnav" role="tablist">
         <button role="tab" aria-selected={tab === "summary"} onClick={() => setTab("summary")}>{tr("Summary")}</button>
         <button role="tab" aria-selected={tab === "hypotheses"} onClick={() => setTab("hypotheses")}>

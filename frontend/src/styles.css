@@ -354,3 +354,6 @@ pre.diff .hunk { color: #67e8f9; }
 .scan-hyp { background: var(--card-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 0 0 8px; }
 .scan-hyp summary { color: var(--ink); cursor: pointer; } .scan-hyp summary .muted { font-size: 13px; }
 .scan-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .scan-row p { margin: 0; }
+.scan-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 16px 0 14px; padding: 12px 16px; border-left: 4px solid #22d3ee; background: var(--card); border-radius: 0 10px 10px 0; }
+.scan-head .muted { flex-basis: 100%; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+.scan-head h3 { margin: 0; font-size: 20px; } .scan-head h3 a { color: var(--ink); text-decoration: none; } .scan-head h3 a:hover { text-decoration: underline; }
