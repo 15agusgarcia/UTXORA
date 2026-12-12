@@ -8,6 +8,7 @@
 //                                   Preprod node (Ogmios) and Mesh; nothing is
 //                                   signed or submitted. <payer> is an address
 //                                   with a few tADA for the fee drafts.
+//   attack --preprod <payer> --reference   the hand-written vesting plans, no model
 //
 // With no files, takes every reports/sentinel/research/vulnerable__*.json.
 // Plans go to reports/sentinel/attacks/<validator>.json. --execute (needs the
@@ -21,7 +22,9 @@ import { fileURLToPath } from "node:url";
 
 import { config as loadDotenv } from "dotenv";
 
+import { VESTING_PREPROD_PLANS } from "./reference-plans.js";
 import { engineFromName } from "./engine.js";
+import { validatePlan } from "./attack-plan.js";
 import { executePlan } from "./executor.js";
 import { generate, type Generation } from "./generator.js";
 import { createLab, type Variant } from "./lab.js";
@@ -45,6 +48,7 @@ const preprodPayer = option("--preprod");
 const preprod = preprodPayer !== undefined;
 const execute = args.includes("--execute");
 const saved = args.includes("--saved");
+const reference = args.includes("--reference");
 const files = args.filter((a) => !a.startsWith("--"));
 const isLabFile = (f: string) => /^(vulnerable|fixed)__/.test(f);
 const inputs = files.length
@@ -54,20 +58,50 @@ const inputs = files.length
       .sort()
       .map((f) => join(RESEARCH, f));
 
-const engine = await engineFromName(engineName);
-console.log(`Engine: ${engine.name}, model ${model ?? "default"}`);
+if (reference && !preprod) {
+  console.error("--reference needs --preprod <payer>");
+  process.exit(2);
+}
+// With --reference no model runs: the plans are the hand-written ones.
+const engine = reference ? undefined! : await engineFromName(engineName);
+if (!reference) console.log(`Engine: ${engine.name}, model ${model ?? "default"}`);
 mkdirSync(OUT, { recursive: true });
 
 // ------------------------------- Generate ------------------------------------
 
 const generations: Generation[] = [];
-if (saved) {
+if (reference) {
+  for (const r of VESTING_PREPROD_PLANS) {
+    generations.push({
+      schema: "sentinel-attacks/1",
+      hypothesis: {
+        id: r.id,
+        category: "unchecked-inputs",
+        validator: "vesting",
+        location: { file: "on-chain/validators/vesting.ak", startLine: 1, endLine: 1, excerpt: "" },
+        explanation: r.explanation,
+        conditions: [],
+        origin: "catalog",
+      },
+      validatorFile: "on-chain/validators/vesting.ak",
+      blind: false,
+      engine: "hand-written",
+      model: "none",
+      generatedAt: new Date().toISOString(),
+      plans: [{ plan: r.plan, problems: validatePlan(r.plan, { existing: ["settings"] }) }],
+      retried: false,
+      notes: "",
+      usage: [],
+    });
+  }
+  console.log(`Loaded ${generations.length} hand-written plans for the vesting.`);
+} else if (saved) {
   for (const f of readdirSync(OUT).filter((f) => (preprod ? f.startsWith("preprod__") && f !== "preprod-results.json" : f.startsWith("vulnerable__")) && f.endsWith(".json")).sort()) {
     generations.push(...(JSON.parse(readFileSync(join(OUT, f), "utf-8")) as Generation[]));
   }
   console.log(`Loaded ${generations.length} saved generations.`);
 }
-for (const file of saved ? [] : inputs) {
+for (const file of saved || reference ? [] : inputs) {
   const research = JSON.parse(readFileSync(file, "utf-8")) as Research;
   const results = await Promise.all(
     research.hypotheses.map(async (hypothesis) => {

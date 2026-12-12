@@ -156,7 +156,15 @@ accept it but the check does not hold; **Execution Error** when the control is
 refused, an evaluator fails for a reason other than a script, or the evaluators
 disagree. Unit tests cover these rules with stub builders, and check that the
 plan language writes the vesting datum and redeemers exactly as the off-chain
-code does. **Not yet run:** this path against Preprod (it needs a payer address
+code does.
+
+The Researcher found no hypothesis in `vesting.ak` (2026-12-12, one run). To
+exercise this path anyway, `attack --preprod <payer> --reference` runs four
+hand-written plans (`VESTING_PREPROD_PLANS`, no model involved): a cancel
+before `recovery_time`, a cancel by someone who is not the locker, a claim by
+someone who is not the beneficiary, and a claim before the schedule starts.
+Each has an honest control (a mature position claimed or cancelled by its own
+party) and is expected to be Rejected. **Not yet run:** this path against Preprod (it needs a payer address
 with tADA and a model run for the Researcher and Generator).
 
 ## Agent 1: the Vulnerability Researcher

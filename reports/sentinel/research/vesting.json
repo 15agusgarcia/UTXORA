@@ -1,0 +1,86 @@
+{
+  "schema": "sentinel-research/1",
+  "validator": "vesting",
+  "validatorFile": "on-chain/validators/vesting.ak",
+  "blind": false,
+  "engine": "Claude Code (subscription)",
+  "model": "claude-opus-5-5",
+  "generatedAt": "2026-12-12T03:01:34.896Z",
+  "files": [
+    {
+      "path": "on-chain/validators/vesting.ak",
+      "sha256": "0c6554f7366d7274fe7f19af31867580fcb399c5755fda22211f4e54dc644279"
+    },
+    {
+      "path": "on-chain/build/packages/input-output-hk-contracts-library-aiken/lib/contracts_library/vesting/linear.ak",
+      "sha256": "8fdb217b3659f35bfecae50654e03119dd7eca168b3c8d3dca3ae73144afca70"
+    },
+    {
+      "path": "on-chain/build/packages/input-output-hk-contracts-library-aiken/lib/contracts_library/vesting/types.ak",
+      "sha256": "913d44f9561c9f4364984a78d1425194da6fdf10f59ddb1b7d52794ab857ed17"
+    },
+    {
+      "path": "on-chain/lib/helpers.ak",
+      "sha256": "5da9ed0e63e20ed09336348a85265ffe46b2db5d5bfe08472454bcb4bd0df743"
+    },
+    {
+      "path": "on-chain/lib/protocol_settings.ak",
+      "sha256": "9774ee4ceb2467711d73d982cd4a48159181427cefb9b42d65efe940337d6593"
+    },
+    {
+      "path": "on-chain/lib/sentinel/fixtures.ak",
+      "sha256": "252efe5e6593062b4a852102ea2e7ba8084ee1145f0d45577a5c81dfc4aec0a9"
+    },
+    {
+      "path": "on-chain/build/packages/input-output-hk-contracts-library-aiken/lib/contracts_library/authorization.ak",
+      "sha256": "136005777fa1447a08e2db417b9efb748b9dbcd4281b41dcd864839326707057"
+    },
+    {
+      "path": "on-chain/build/packages/input-output-hk-contracts-library-aiken/lib/contracts_library/settings/types.ak",
+      "sha256": "eef49cd4bdd2093fff9a1b1b92ce2c41a60520fac9fc3ba8416cc775d2ce840b"
+    },
+    {
+      "path": "on-chain/build/packages/input-output-hk-contracts-library-aiken/lib/contracts_library/settings/utils.ak",
+      "sha256": "f9736b8340faf608235266db284418462426a10ae5ce9fa262e3b17b628f4013"
+    }
+  ],
+  "stopReason": "tool_use",
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 18334,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2654,
+    "output_tokens_details": {
+      "thinking_tokens": 1206
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 18334,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2654,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 18334,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 18334
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null,
+    "equivalentApiCostUsd": 0.19976
+  },
+  "hypotheses": [],
+  "dropped": [],
+  "notes": "No hypotheses: no concrete weakness found in any of the four classes. missing-utxo-auth: the settings UTxO is found by its token (has_nft_strict with the policy and name from the validator's parameters), not by datum shape or position. Faking it would require minting the settings token. The pause is checked before both Claim and Cancel. datum-hijacking: on Claim, continuing outputs must be at the spent input's full address with exactly its inline datum, so beneficiary, locker, amounts and dates cannot be changed. The own input must have an inline datum. start_time < end_time is checked on both actions, end_time < recovery_time on Cancel, and the asset list (strictly ordered keys, non-negative totals) on Claim. double-satisfaction: k = number of inputs sharing the address and datum. At least k continuing outputs are required and each must hold the full unvested amount on its own, which stops one output covering several positions and stops merges. Positions with different datums or addresses are checked separately. Cancel, and a Claim at or after end_time, need no continuing output, so nothing can be shared. unchecked-inputs: Claim uses the input found from own_ref. Continuing outputs may hold only ada and the listed assets, and no reference script. 'now' is the finite lower bound of the validity range, which cannot be later than the real time, so a builder cannot claim early. Cancel requires the range to start after recovery_time. Beneficiary and locker are authorized through is_authorized (signature or withdraw-0). Design choices, not reported: ada not listed in the schedule can be claimed freely; the amount left behind uses the datum's totals, not the value actually locked; a malformed schedule leaves funds stuck. All of this assumes settings_policy is the genuine settings minting policy, which these files do not show."
+}
