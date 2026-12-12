@@ -175,15 +175,48 @@ export function ScanRepo() {
             <h3>
               {summary.repository} <span className="verdict warn">{tr("Not executed")}</span>
             </h3>
-            <p className="muted">
-              {tr("Scanned")} {new Date(summary.analyzedAt).toLocaleString()} · {tr("Commit")} <code>{summary.commit.slice(0, 8)}</code> · {tr("License")} {summary.license.id ?? summary.license.kind} ·{" "}
-              {summary.projects.reduce((n, p) => n + p.validators.length, 0)} {tr("validators found")} · {summary.research.length} {tr("read")} ·{" "}
-              <strong>{total}</strong> {tr("hypotheses")}
-            </p>
+            <div className="scan-facts">
+              <div>
+                <span className="muted">{tr("Scanned")}</span>
+                <strong>{new Date(summary.analyzedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</strong>
+              </div>
+              <div>
+                <span className="muted">{tr("Commit")}</span>
+                <strong>
+                  <code>{summary.commit.slice(0, 8)}</code>
+                </strong>
+              </div>
+              <div>
+                <span className="muted">{tr("License")}</span>
+                <strong>{summary.license.id ?? summary.license.kind}</strong>
+              </div>
+              <div>
+                <span className="muted">{tr("Validators read")}</span>
+                <strong>
+                  {summary.research.length} / {summary.projects.reduce((n, p) => n + p.validators.length, 0)}
+                </strong>
+              </div>
+              <div>
+                <span className="muted">{tr("Hypotheses")}</span>
+                <strong>{total}</strong>
+              </div>
+            </div>
             {summary.errors.map((e) => (
               <p key={e} className="error">{e}</p>
             ))}
-            {summary.skipped.length > 0 && <p className="muted">{tr("Not read")}: {summary.skipped.join("; ")}</p>}
+            {summary.skipped.length > 0 && (
+              <details>
+                <summary>{tr("{n} validators were not read", { n: summary.skipped.length })}</summary>
+                <p className="muted">{tr("Only the number of validators you chose was read. Scan again with a higher number to read these.")}</p>
+                <ul className="scan-skipped">
+                  {summary.skipped.map((entry) => (
+                    <li key={entry}>
+                      <code>{entry.split(": ")[0]}</code>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </section>
           {summary.research.map((r) => (
             <section key={r.validatorFile}>
