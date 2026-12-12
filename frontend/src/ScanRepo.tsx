@@ -176,7 +176,7 @@ export function ScanRepo() {
               {summary.repository} <span className="verdict warn">{tr("Not executed")}</span>
             </h3>
             <p className="muted">
-              {tr("Commit")} <code>{summary.commit.slice(0, 8)}</code> · {tr("License")} {summary.license.id ?? summary.license.kind} ·{" "}
+              {tr("Scanned")} {new Date(summary.analyzedAt).toLocaleString()} · {tr("Commit")} <code>{summary.commit.slice(0, 8)}</code> · {tr("License")} {summary.license.id ?? summary.license.kind} ·{" "}
               {summary.projects.reduce((n, p) => n + p.validators.length, 0)} {tr("validators found")} · {summary.research.length} {tr("read")} ·{" "}
               <strong>{total}</strong> {tr("hypotheses")}
             </p>

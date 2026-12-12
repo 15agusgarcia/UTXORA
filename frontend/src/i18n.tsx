@@ -278,6 +278,7 @@ const ES: Record<string, string> = {
   "high": "alta",
   "medium": "media",
   "low": "baja",
+  "Scanned": "Escaneado",
   "Summary": "Resumen", "Corrected code": "Código corregido", "Copy patch": "Copiar parche", "Copied": "Copiado",
   "Fix verified": "Corrección verificada", "Fix not verified": "Corrección no verificada", "compiles": "compila", "tests": "tests",
   "No fixes have been proposed yet.": "Todavía no se propuso ninguna corrección.",
