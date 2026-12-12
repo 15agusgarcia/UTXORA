@@ -1,0 +1,203 @@
+{
+  "schema": "utxora-provenance/1",
+  "generatedAt": "2026-12-12T00:38:15.903Z",
+  "repository": {
+    "commit": "4a70e818445b0a3c3c87a40ae4e32aa48e7d02eb4bf387c6627acc18ac32bde8",
+    "onChainModified": false
+  },
+  "compiler": {
+    "name": "Aiken",
+    "version": "v1.1.24+bacbeb3",
+    "plutus": "v3"
+  },
+  "source": {
+    "treeSha256": "e08df934c22f8576ccc45c2a3c8994e162ebe05d8cf6ef9304bb1242657aa4a2",
+    "files": [
+      {
+        "path": "on-chain/validators/fixed/datum_hijacking.ak",
+        "sha256": "202c89c67f2ad848109c2ff4d0f949dfa0ce19ee3f21bb73d4549c2a8d5f60b1"
+      },
+      {
+        "path": "on-chain/validators/fixed/double_satisfaction.ak",
+        "sha256": "9d5ad166291db93c9d7f501d9c4f12ba420bb4c1984efd304fb48f95c960243e"
+      },
+      {
+        "path": "on-chain/validators/fixed/missing_utxo_auth.ak",
+        "sha256": "81e77f3ad35d80d102e570098b2d5309c873e6aa26e8bba6de9430e61dd2804f"
+      },
+      {
+        "path": "on-chain/validators/fixed/unchecked_inputs.ak",
+        "sha256": "43ef858e7b27e2b7cb19b1b1bc6c4de020cf783d48d444a904951da449a1b249"
+      },
+      {
+        "path": "on-chain/validators/giftcard.ak",
+        "sha256": "c1786437151480cf835dcd885149b0798e662c94ce37afc8e4c252925ff6c1dd"
+      },
+      {
+        "path": "on-chain/validators/vesting.ak",
+        "sha256": "0c6554f7366d7274fe7f19af31867580fcb399c5755fda22211f4e54dc644279"
+      },
+      {
+        "path": "on-chain/validators/vulnerable/datum_hijacking.ak",
+        "sha256": "0b3b7bf9d279c6adc60c9f76f3ee854c9533d436937431f070be76a60845ff2f"
+      },
+      {
+        "path": "on-chain/validators/vulnerable/double_satisfaction.ak",
+        "sha256": "d2d4a8f60bfff2cd81a0ad9c76141a06c1f585157e3f4764d1a91d7a9fe37d8e"
+      },
+      {
+        "path": "on-chain/validators/vulnerable/missing_utxo_auth.ak",
+        "sha256": "f6b9cff916a8ef810eb6a9730762d623d1411a0930c09067f8be80747df5e2e2"
+      },
+      {
+        "path": "on-chain/validators/vulnerable/unchecked_inputs.ak",
+        "sha256": "0d41352f7ab539cc8590b82fe6765720bf8e7c40c1c4469a6076e3dc5894609f"
+      },
+      {
+        "path": "on-chain/lib/helpers.ak",
+        "sha256": "5da9ed0e63e20ed09336348a85265ffe46b2db5d5bfe08472454bcb4bd0df743"
+      },
+      {
+        "path": "on-chain/lib/protocol_settings.ak",
+        "sha256": "9774ee4ceb2467711d73d982cd4a48159181427cefb9b42d65efe940337d6593"
+      },
+      {
+        "path": "on-chain/lib/sentinel/fixtures.ak",
+        "sha256": "252efe5e6593062b4a852102ea2e7ba8084ee1145f0d45577a5c81dfc4aec0a9"
+      },
+      {
+        "path": "on-chain/lib/sentinel/types.ak",
+        "sha256": "defff504a7fdf12e3cc4a4b95e0602e82ce5b2bf169649b350b625f2ca2824ee"
+      },
+      {
+        "path": "on-chain/aiken.toml",
+        "sha256": "e1d020d852d5db8724c2ae03f784064bd3b038c65dd692ba50e7771cc9c1d0d1"
+      },
+      {
+        "path": "on-chain/aiken.lock",
+        "sha256": "fa3f46ca6ea34786463bfb894bcd8a655741b01db84448f7c8f9be0d5c0d2f0e"
+      }
+    ]
+  },
+  "blueprint": {
+    "sha256": "09706b979eb5a9d8b4ca15d0dbe3ceb7875f4841b469a0ff9bbc40b9c77d4001",
+    "validators": [
+      {
+        "title": "fixed/datum_hijacking.datum_hijacking.spend",
+        "hash": "95086ecef593b4aa5365b6a3c4a132f78a98df086a6ab773f553f81e",
+        "compiledCodeSha256": "070793a8643dd56047e868f00b8a1133d3548fb526cc4630924dc39de94c44c9"
+      },
+      {
+        "title": "fixed/datum_hijacking.datum_hijacking.else",
+        "hash": "95086ecef593b4aa5365b6a3c4a132f78a98df086a6ab773f553f81e",
+        "compiledCodeSha256": "070793a8643dd56047e868f00b8a1133d3548fb526cc4630924dc39de94c44c9"
+      },
+      {
+        "title": "fixed/double_satisfaction.double_satisfaction.spend",
+        "hash": "384a6a4e25e545167684bf90dbfd86de065be7547de1e7cbe11dab43",
+        "compiledCodeSha256": "47fe3438507bc39815c7c2bdefd136ff8ea9f10b82a0ea9e629f4f04e890c5f6"
+      },
+      {
+        "title": "fixed/double_satisfaction.double_satisfaction.else",
+        "hash": "384a6a4e25e545167684bf90dbfd86de065be7547de1e7cbe11dab43",
+        "compiledCodeSha256": "47fe3438507bc39815c7c2bdefd136ff8ea9f10b82a0ea9e629f4f04e890c5f6"
+      },
+      {
+        "title": "fixed/missing_utxo_auth.missing_utxo_auth.spend",
+        "hash": "98ee3a48b9c6c73fc55b54fff5771484e53c7dcb75c9e4dc476c5949",
+        "compiledCodeSha256": "8eae0e7d129448c69a3657992dcaf6d78ee6bdab2b01c232bbe391fefac56d15"
+      },
+      {
+        "title": "fixed/missing_utxo_auth.missing_utxo_auth.else",
+        "hash": "98ee3a48b9c6c73fc55b54fff5771484e53c7dcb75c9e4dc476c5949",
+        "compiledCodeSha256": "8eae0e7d129448c69a3657992dcaf6d78ee6bdab2b01c232bbe391fefac56d15"
+      },
+      {
+        "title": "fixed/unchecked_inputs.unchecked_inputs.spend",
+        "hash": "76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d",
+        "compiledCodeSha256": "3aec846d3db5bac73d6c6aef6390d4095cc959513997c54b2d32cc085bd53eab"
+      },
+      {
+        "title": "fixed/unchecked_inputs.unchecked_inputs.else",
+        "hash": "76f46bb4990fd194c97192183ea94621f8832a8c01f28ea3aff20a5d",
+        "compiledCodeSha256": "3aec846d3db5bac73d6c6aef6390d4095cc959513997c54b2d32cc085bd53eab"
+      },
+      {
+        "title": "giftcard.gift_card.mint",
+        "hash": "876dbae38b2798316a0e0286c927477721d3cf0d8d035069a1964779",
+        "compiledCodeSha256": "1a319e0a6aea29194c428f5f5bf1e62ae36b2f061e607d3e62ffa7a60a8e87d8"
+      },
+      {
+        "title": "giftcard.gift_card.else",
+        "hash": "876dbae38b2798316a0e0286c927477721d3cf0d8d035069a1964779",
+        "compiledCodeSha256": "1a319e0a6aea29194c428f5f5bf1e62ae36b2f061e607d3e62ffa7a60a8e87d8"
+      },
+      {
+        "title": "giftcard.redeem.spend",
+        "hash": "f214370adac93600cf279fb5894a404ef5ee9cd07ffb6166b5bcd103",
+        "compiledCodeSha256": "44bb09f03607e164f019408aa6e0e73887fc82914b42ba23a9c53458355b59e0"
+      },
+      {
+        "title": "giftcard.redeem.else",
+        "hash": "f214370adac93600cf279fb5894a404ef5ee9cd07ffb6166b5bcd103",
+        "compiledCodeSha256": "44bb09f03607e164f019408aa6e0e73887fc82914b42ba23a9c53458355b59e0"
+      },
+      {
+        "title": "vesting.pausable_vesting.spend",
+        "hash": "101e62770343520a9b883f70c3cba9be11efebe224673be4551675f0",
+        "compiledCodeSha256": "b247856684bfbd09bd84638234f943e59b97036e2b7f7237e3d40b8ab703cc68"
+      },
+      {
+        "title": "vesting.pausable_vesting.else",
+        "hash": "101e62770343520a9b883f70c3cba9be11efebe224673be4551675f0",
+        "compiledCodeSha256": "b247856684bfbd09bd84638234f943e59b97036e2b7f7237e3d40b8ab703cc68"
+      },
+      {
+        "title": "vulnerable/datum_hijacking.datum_hijacking.spend",
+        "hash": "d893c1348e09d18793139dd46957c69576a1f7cca33f17fe7b29e2b1",
+        "compiledCodeSha256": "ba4e183e16b508f8f239d8b17af881165f491b679799867bea49eaa14a6ed632"
+      },
+      {
+        "title": "vulnerable/datum_hijacking.datum_hijacking.else",
+        "hash": "d893c1348e09d18793139dd46957c69576a1f7cca33f17fe7b29e2b1",
+        "compiledCodeSha256": "ba4e183e16b508f8f239d8b17af881165f491b679799867bea49eaa14a6ed632"
+      },
+      {
+        "title": "vulnerable/double_satisfaction.double_satisfaction.spend",
+        "hash": "46bbfc6d726df5e1858f95b9520957ee9b299cf53b766fc919da74f1",
+        "compiledCodeSha256": "5a87b44f05e713d98f74ee1684af99982c6194aae51f128cd85e5c58ff2ca7cb"
+      },
+      {
+        "title": "vulnerable/double_satisfaction.double_satisfaction.else",
+        "hash": "46bbfc6d726df5e1858f95b9520957ee9b299cf53b766fc919da74f1",
+        "compiledCodeSha256": "5a87b44f05e713d98f74ee1684af99982c6194aae51f128cd85e5c58ff2ca7cb"
+      },
+      {
+        "title": "vulnerable/missing_utxo_auth.missing_utxo_auth.spend",
+        "hash": "b3ac0e76917acc59388617b2479a5ca61a4cab0654dac8f42566d7d2",
+        "compiledCodeSha256": "d6041967c746befeb8d545c7e5faaaced356518647648277a3e99deb9313a2f2"
+      },
+      {
+        "title": "vulnerable/missing_utxo_auth.missing_utxo_auth.else",
+        "hash": "b3ac0e76917acc59388617b2479a5ca61a4cab0654dac8f42566d7d2",
+        "compiledCodeSha256": "d6041967c746befeb8d545c7e5faaaced356518647648277a3e99deb9313a2f2"
+      },
+      {
+        "title": "vulnerable/unchecked_inputs.unchecked_inputs.spend",
+        "hash": "b98bc70a33b5f86c339dab7f809d175800c84501bcdf363e2ac9360d",
+        "compiledCodeSha256": "93fd53be2695c50fde9fa9f3ca01ec8dfca757127c452c2c9072b7f3bcf7108e"
+      },
+      {
+        "title": "vulnerable/unchecked_inputs.unchecked_inputs.else",
+        "hash": "b98bc70a33b5f86c339dab7f809d175800c84501bcdf363e2ac9360d",
+        "compiledCodeSha256": "93fd53be2695c50fde9fa9f3ca01ec8dfca757127c452c2c9072b7f3bcf7108e"
+      }
+    ]
+  },
+  "deployedValidator": "vesting.pausable_vesting.spend",
+  "reproducibleBuild": {
+    "checked": true,
+    "identical": true,
+    "validators": 22
+  }
+}

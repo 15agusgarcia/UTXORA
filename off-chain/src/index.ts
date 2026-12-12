@@ -11,3 +11,4 @@ export * from "./contract.js";
 export * from "./settings.js";
 export * from "./vesting.js";
 export * from "./gate.js";
+export { bundledBlueprint } from "./blueprint.generated.js";

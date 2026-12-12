@@ -513,3 +513,26 @@ The run found 3 hypotheses in 3 validators. Two limits showed:
 - **Relations.** `order.ak` delegates its checks to a stake script in another
   file. The Researcher only follows `use` imports, not the relations between
   validators, so it couldn't judge that logic, and said so.
+
+## Script provenance (Script Verification)
+
+`just -f off-chain/Justfile provenance` writes `reports/sentinel/provenance.json`,
+the chain of evidence from the source to the compiled script:
+
+1. **Source.** The sha-256 of every `.ak` file, `aiken.toml` and `aiken.lock` of
+   `on-chain/`, and one combined hash of the tree; the git commit, and whether
+   `on-chain/` had uncommitted changes.
+2. **Reproducible build.** The project is copied to a scratch directory and
+   built again with `aiken build`; the script hashes must equal the blueprint's.
+   If the build cannot run, the record says so instead of claiming a result.
+3. **Blueprint.** Each validator's hash and the sha-256 of its compiled code.
+
+The frontend's Script Verification page repeats in the browser what it can:
+it hashes the compiled code bundled in the app and compares it with the record,
+and derives the address of the user's deployed instance (the vesting script with
+that instance's Settings reference applied). The vesting script's final hash is
+per deployment, so the record holds the base code, not that hash.
+
+**Not proved:** that the source did not change after the record was made, nor
+that a given on-chain transaction deployed this script. Regenerate the record
+and compare.

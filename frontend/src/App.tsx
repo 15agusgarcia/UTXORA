@@ -4,6 +4,7 @@ import { CHAIN_SOURCE, connectWallet, createProvider, installedWallets, type Wal
 import { useLang } from "./i18n.js";
 import { Overview } from "./Overview.js";
 import { Security } from "./Security.js";
+import { ScriptVerification } from "./ScriptVerification.js";
 import { Engine, GateInfo, Reports, Soon } from "./SecurityCenter.js";
 import { Vesting } from "./Vesting.js";
 
@@ -195,7 +196,7 @@ export function App() {
         ) : tab === "certificates" ? (
           <Soon title="Audit Certificates" what="A signed certificate of each audit: which contract was analysed, which tests ran and their results, with its hash ready to be recorded on Cardano." />
         ) : tab === "provenance" ? (
-          <Soon title="Script Verification" what="Links the source code, the build and the script deployed on Preprod, so you can check that what was audited is what runs." />
+          <ScriptVerification provider={provider} />
         ) : tab === "monitoring" ? (
           <Soon title="Sentinel Monitoring" what="Events detected on the chain, state changes, suspicious transactions and alerts for the deployed contract." />
         ) : wallet ? (

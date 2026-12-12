@@ -141,3 +141,9 @@ sentinel-repo url *args: _install
 # from what was asked, and the Gate must block it.
 gate-check address *args: _install
     npx tsx src/gate-cli.ts {{quote(address)}} {{args}}
+
+# Record where the compiled scripts come from: source hashes, compiler,
+# blueprint hashes and a reproducible-build check. Writes
+# ../reports/sentinel/provenance.json (the Script Verification page reads it).
+provenance: _install
+    node scripts/provenance.mjs
