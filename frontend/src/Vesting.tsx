@@ -49,6 +49,7 @@ export function Vesting({
   const [readError, setReadError] = useState("");
   const [busy, setBusy] = useState(false);
   const [gateResult, setGateResult] = useState<{ label: string; result: GateResult }>();
+  const [showLock, setShowLock] = useState(false);
   const [beneficiary, setBeneficiary] = useState("");
   const [amount, setAmount] = useState("10");
   const [minutes, setMinutes] = useState("60");
@@ -234,7 +235,8 @@ export function Vesting({
   return (
     <>
       <section className="guide">
-        <h3>How it works</h3>
+        <details open={!deployment}>
+        <summary>How it works</summary>
         <ol className="steps">
           <li className={deployment ? "done" : "current"}>
             <strong>Deploy the protocol</strong>
@@ -253,6 +255,7 @@ export function Vesting({
           Before your wallet is asked to sign, the <strong>Security Gate</strong> checks the transaction against the
           protocol's rules. If something is off, it is blocked and never reaches your wallet.
         </p>
+        </details>
       </section>
 
       <div className="stats">
@@ -281,12 +284,12 @@ export function Vesting({
 
       <section>
         <h2>1. Protocol</h2>
-        <p className="muted">
-          The contract that holds the locked funds and the pause switch. While it is paused, nobody can claim or
-          cancel.
-        </p>
         {!deployment || !settings || !script ? (
           <>
+            <p className="muted">
+              The contract that holds the locked funds and the pause switch. While it is paused, nobody can claim or
+              cancel.
+            </p>
             <p>Nothing deployed yet. Deploying makes your wallet the administrator, the only one who can pause.</p>
             <button className="primary" disabled={!wallet || busy} onClick={launch}>
               Deploy protocol
@@ -294,16 +297,6 @@ export function Vesting({
           </>
         ) : (
           <>
-            <dl>
-              <dt>Contract address</dt>
-              <dd><code>{script.address}</code></dd>
-              <dt>Contract hash</dt>
-              <dd><code>{script.hash}</code></dd>
-              <dt>Pause switch ID</dt>
-              <dd><code>{settings.ref.policyId}</code></dd>
-              <dt>Status</dt>
-              <dd>{paused === undefined ? "reading…" : paused ? "Paused" : "Live"}</dd>
-            </dl>
             <button onClick={() => void refresh()}>Refresh</button>
             {isAdmin && !pending && paused !== undefined && (
               <button
@@ -326,14 +319,28 @@ export function Vesting({
               </button>
             )}
             <details>
-              <summary>Technical data (public, share it to use this instance elsewhere)</summary>
+              <summary>Technical data</summary>
+              <dl>
+                <dt>Contract address</dt>
+                <dd><code>{script.address}</code></dd>
+                <dt>Contract hash</dt>
+                <dd><code>{script.hash}</code></dd>
+                <dt>Pause switch ID</dt>
+                <dd><code>{settings.ref.policyId}</code></dd>
+              </dl>
+              <p className="muted">Public data of this instance; share it to use the same one elsewhere.</p>
               <pre>{JSON.stringify(deployment, null, 2)}</pre>
             </details>
           </>
         )}
       </section>
 
-      {script && (
+      {script && !showLock && positions.length > 0 && (
+        <button className="primary" onClick={() => setShowLock(true)}>
+          + New lock
+        </button>
+      )}
+      {script && (showLock || positions.length === 0) && (
         <section>
           <h2>2. Lock funds</h2>
           <p className="muted">
@@ -341,19 +348,19 @@ export function Vesting({
           </p>
           <div className="fields">
           <label>
-            Who receives the funds (address; leave empty for yourself)
+            <span className="lbl">Beneficiary<small>Address of who can claim the funds (addr_test1…). Empty: yourself.</small></span>
             <input value={beneficiary} onChange={(e) => setBeneficiary(e.target.value)} />
           </label>
           <label>
-            How much (tADA, minimum 2)
+            <span className="lbl">Amount (tADA)<small>Total to lock, at least 2. Example: 10.</small></span>
             <input type="number" min="2" value={amount} onChange={(e) => setAmount(e.target.value)} />
           </label>
           <label>
-            Released gradually over (minutes)
+            <span className="lbl">Vesting time (minutes)<small>Until everything is available. 60 = 1 hour.</small></span>
             <input type="number" min="1" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
           </label>
           <label>
-            You can recover what is left after (minutes past the end; 1440 = 24 h)
+            <span className="lbl">Recovery time (minutes)<small>After the end, you can take back what is unclaimed. 1440 = 24 h.</small></span>
             <input type="number" min="1" value={recovery} onChange={(e) => setRecovery(e.target.value)} />
           </label>
           </div>

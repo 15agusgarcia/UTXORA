@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { CHAIN_SOURCE, connectWallet, createProvider, installedWallets, type Wallet } from "./chain.js";
+import { Overview } from "./Overview.js";
 import { Security } from "./Security.js";
 import { Vesting } from "./Vesting.js";
 
 const WALLET_KEY = "utxora.wallet";
 
 export function App() {
-  type Tab = "vesting" | "security";
-  const fromHash = (): Tab => (location.hash === "#security" ? "security" : "vesting");
+  type Tab = "home" | "vesting" | "security";
+  const fromHash = (): Tab =>
+    location.hash === "#security" ? "security" : location.hash === "#vesting" ? "vesting" : "home";
   const [tab, setTab] = useState<Tab>(fromHash);
   // How many steps we are from the first view, kept in history.state so Back
   // is shown only when there is somewhere in this app to go back to.
@@ -82,6 +84,9 @@ export function App() {
           </h1>
         </div>
         <nav>
+          <button aria-pressed={tab === "home"} onClick={() => go("home")}>
+            Overview
+          </button>
           <button aria-pressed={tab === "vesting"} onClick={() => go("vesting")}>
             Vesting
           </button>
@@ -95,16 +100,18 @@ export function App() {
       <main className="content">
         <div className="topbar">
           <div>
-            {depth > 0 && tab !== "vesting" && (
+            {depth > 0 && tab !== "home" && (
               <button className="back" onClick={() => history.back()}>
                 ← Back
               </button>
             )}
-            <h2>{tab === "security" ? "Security report" : "Vesting"}</h2>
+            <h2>{tab === "security" ? "Security report" : tab === "home" ? "Overview" : "Vesting"}</h2>
             <p>
               {tab === "security"
                 ? "Attacks run by Sentinel against the validators."
-                : "Pausable vesting on Cardano Preprod, checked by the Security Gate."}
+                : tab === "home"
+                  ? "Lock funds for someone and release them over time, with a contract that defends itself."
+                  : "Pausable vesting on Cardano Preprod, checked by the Security Gate."}
             </p>
           </div>
           <div className="wallet">
@@ -151,7 +158,9 @@ export function App() {
           </section>
         )}
 
-        {tab === "security" ? (
+        {tab === "home" ? (
+          <Overview onStart={() => go("vesting")} />
+        ) : tab === "security" ? (
           <Security />
         ) : wallet ? (
           <Vesting provider={provider} wallet={wallet} onRoles={setRoles} />
