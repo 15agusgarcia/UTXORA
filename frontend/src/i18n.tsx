@@ -45,6 +45,13 @@ const ES: Record<string, string> = {
   "Propose pause": "Proponer pausa",
   "Propose unpause": "Proponer reanudar",
   // Security Center
+  "Locked: deploy the protocol in step 1 first.": "Bloqueado: primero desplegá el protocolo en el paso 1.",
+  "Locked: you need a protocol and at least one lock first.": "Bloqueado: primero necesitás un protocolo y al menos un bloqueo.",
+  "The amount must be at least 2 tADA.": "El monto debe ser de al menos 2 tADA.",
+  "The vesting time must be at least 1 minute.": "El tiempo de vesting debe ser de al menos 1 minuto.",
+  "The recovery time must be at least 1 minute.": "El tiempo de recuperación debe ser de al menos 1 minuto.",
+  "The beneficiary must be a wallet address, not a script.": "El beneficiario debe ser una dirección de wallet, no un script.",
+  "The beneficiary is not a valid address.": "El beneficiario no es una dirección válida.",
   "What is UTXORA?": "¿Qué es UTXORA?",
   "A continuous security platform for Cardano smart contracts. Instead of auditing a contract once, UTXORA keeps attacking it, verifies the result and watches it once it is live.": "Una plataforma de seguridad continua para contratos inteligentes de Cardano. En vez de auditar un contrato una sola vez, UTXORA lo sigue atacando, verifica el resultado y lo vigila cuando ya está en producción.",
   "It comes with a working example so you can see all of it in action: a vesting contract, which locks money for someone and releases it little by little, like a salary or a grant paid over time.": "Viene con un ejemplo funcionando para que veas todo en acción: un contrato de vesting, que bloquea plata para alguien y la libera de a poco, como un sueldo o una beca que se paga con el tiempo.",

@@ -224,6 +224,22 @@ export function Vesting({
 
   const isAdmin = wallet && deployment?.authKeyHash === wallet.keyHash;
 
+  // What is wrong with the lock form right now, if anything: the Lock button
+  // stays disabled until it is empty, and says why.
+  const problem = (() => {
+    if (!(Number(amount) >= 2)) return "The amount must be at least 2 tADA.";
+    if (!(Number(minutes) >= 1)) return "The vesting time must be at least 1 minute.";
+    if (!(Number(recovery) >= 1)) return "The recovery time must be at least 1 minute.";
+    if (beneficiary.trim()) {
+      try {
+        if (!deserializeAddress(beneficiary.trim()).pubKeyHash) return "The beneficiary must be a wallet address, not a script.";
+      } catch {
+        return "The beneficiary is not a valid address.";
+      }
+    }
+    return "";
+  })();
+
   // Tell the header what this wallet is here: admin, beneficiary and/or locker.
   const roleKey = [
     isAdmin ? "Administrator" : "",
@@ -341,13 +357,14 @@ export function Vesting({
           {tr("+ New lock")}
         </button>
       )}
-      {script && (showLock || positions.length === 0) && (
-        <section>
-          <h2>{tr("2. Lock funds")}</h2>
+      {(!script || showLock || positions.length === 0) && (
+        <section className={script ? "" : "step locked"}>
+          <h2>{script ? "" : "🔒 "}{tr("2. Lock funds")}</h2>
+          {!script && <p className="step-note">{tr("Locked: deploy the protocol in step 1 first.")}</p>}
           <p className="muted">
             {tr("The tADA go into the contract. The beneficiary can claim them gradually until the end of the vesting time.")}
           </p>
-          <div className="fields">
+          <fieldset className="fields" disabled={!script || busy}>
           <label>
             <span className="lbl">{tr("Beneficiary")}<small>{tr("Address of who can claim the funds (addr_test1…). Empty: yourself.")}</small></span>
             <input value={beneficiary} onChange={(e) => setBeneficiary(e.target.value)} />
@@ -364,9 +381,10 @@ export function Vesting({
             <span className="lbl">{tr("Recovery time (minutes)")}<small>{tr("After the end, you can take back what is unclaimed. 1440 = 24 h.")}</small></span>
             <input type="number" min="1" value={recovery} onChange={(e) => setRecovery(e.target.value)} />
           </label>
-          </div>
+          </fieldset>
+          {script && problem && <p className="error">{tr(problem)}</p>}
           <div className="actions">
-            <button className="primary" disabled={!wallet || busy} onClick={lock}>
+            <button className="primary" disabled={!wallet || busy || !script || !!problem} onClick={lock}>
               {tr("Lock")}
             </button>
           </div>
@@ -377,6 +395,12 @@ export function Vesting({
       {gateResult && <GatePanel label={gateResult.label} result={gateResult.result} />}
       {readError && <p className="status">{readError}</p>}
 
+      {!script && (
+        <section className="step locked">
+          <h2>🔒 {tr("3. Your locks")}</h2>
+          <p className="step-note">{tr("Locked: you need a protocol and at least one lock first.")}</p>
+        </section>
+      )}
       {script && (
         <section>
           <h2>{tr("3. Your locks")}</h2>

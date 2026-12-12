@@ -224,3 +224,9 @@ button.link:hover { text-decoration: underline; }
 @media (max-width: 760px) { .links { grid-template-columns: 1fr; } .links li:nth-child(2) { border-top: 1px solid var(--line); } }
 /* Sidebar footer: language switch on its own line, so the network name does not wrap */
 .sidebar .foot .lang { display: flex; width: fit-content; }
+
+/* Steps that cannot be used yet: visible, so the order is clear, but disabled */
+.step.locked { opacity: 0.55; border-style: dashed; }
+.step-note { margin: 0 0 10px; color: var(--high); font-size: 13px; }
+fieldset.fields { border: 0; padding: 0; margin: 0; min-width: 0; }
+fieldset.fields:disabled input { opacity: 0.6; cursor: not-allowed; }
