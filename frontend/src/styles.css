@@ -297,3 +297,42 @@ pre.diff { overflow-x: auto; font-size: 12.5px; line-height: 1.5; }
 pre.diff .add { color: #4ade80; background: rgba(74, 222, 128, 0.08); display: inline-block; width: 100%; }
 pre.diff .del { color: #f87171; background: rgba(248, 113, 113, 0.08); display: inline-block; width: 100%; }
 pre.diff .hunk { color: #67e8f9; }
+
+/* Attack Library: deliberately louder than the other pages */
+.lib-hero { display: flex; gap: 28px; align-items: center; padding: 26px 30px; margin: 0 0 16px; border-radius: 14px; border: 1px solid rgba(139, 92, 246, 0.5);
+  background: radial-gradient(circle at 12% 20%, rgba(139, 92, 246, 0.35), transparent 55%), radial-gradient(circle at 90% 90%, rgba(34, 211, 238, 0.22), transparent 50%), var(--card);
+  box-shadow: 0 0 40px rgba(139, 92, 246, 0.18); }
+.lib-count { font-size: 84px; font-weight: 800; line-height: 1; letter-spacing: -0.04em; background: linear-gradient(135deg, #c4b5fd, #22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lib-hero h3 { margin: 0 0 4px; font-size: 22px; }
+.lib-hero p { margin: 0 0 12px; color: #c9cde0; max-width: 62ch; }
+.lib-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.lib-chips span { border: 1px solid var(--line); background: rgba(9, 11, 20, 0.55); border-radius: 999px; padding: 4px 12px; font-size: 12.5px; color: var(--muted); }
+.lib-chips strong { color: var(--ink); font-size: 15px; }
+.lib-chips .good { border-color: rgba(16, 185, 129, 0.6); } .lib-chips .good strong { color: var(--success); }
+.lib-chips .bad { border-color: rgba(239, 68, 68, 0.7); } .lib-chips .bad strong { color: var(--critical); }
+.lib-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 0 0 16px; }
+.lib-step { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: #c4b5fd; }
+.lib-step strong { color: var(--ink); } .lib-step .muted { font-size: 12.5px; }
+.lib-step .n { position: absolute; top: 10px; right: 12px; font-size: 22px; font-weight: 800; color: rgba(139, 92, 246, 0.3); }
+.lib-step:not(:last-child)::after { content: "→"; position: absolute; right: -12px; top: 50%; color: var(--muted); z-index: 1; }
+.lib-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; margin: 12px 0; }
+.tile { aspect-ratio: 1; border-radius: 8px; border: 1px solid var(--line); font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--ink); background: var(--card-2); padding: 0; }
+.tile.pass { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.7); color: #6ee7b7; box-shadow: 0 0 12px rgba(16, 185, 129, 0.2); }
+.tile.regression { background: rgba(239, 68, 68, 0.25); border-color: var(--critical); color: #fca5a5; animation: pulse 1.2s infinite; }
+.tile.error { background: rgba(245, 158, 11, 0.2); border-color: var(--high); color: #fcd34d; }
+.tile.skipped, .tile.never { color: var(--muted); border-style: dashed; }
+.tile.lab { border-radius: 50%; }
+.tile.on { outline: 2px solid #c4b5fd; outline-offset: 2px; }
+.tile:hover { transform: translateY(-2px); }
+.lib-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.lib-legend .tile { width: 16px; height: 16px; aspect-ratio: auto; cursor: default; animation: none; }
+.lib-case { border-left: 3px solid var(--line); }
+.lib-case.pass { border-left-color: var(--success); } .lib-case.regression { border-left-color: var(--critical); } .lib-case.error { border-left-color: var(--high); }
+.lib-case.on { box-shadow: 0 0 0 1px #c4b5fd, 0 0 22px rgba(139, 92, 246, 0.35); }
+.subnav .sep { width: 1px; background: var(--line); margin: 0 4px; }
+.lib-runs { width: 100%; border-collapse: collapse; font-size: 13px; }
+.lib-runs th, .lib-runs td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.lib-runs th { color: var(--muted); font-weight: 500; }
+.lib-runs .ok { color: var(--success); font-weight: 700; } .lib-runs .bad { color: var(--critical); font-weight: 700; } .lib-runs .warn { color: var(--high); }
+@keyframes pulse { 50% { box-shadow: 0 0 14px rgba(239, 68, 68, 0.7); } }
+@media (max-width: 700px) { .lib-hero { flex-direction: column; align-items: flex-start; } .lib-step:not(:last-child)::after { display: none; } }

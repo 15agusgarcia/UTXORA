@@ -9,6 +9,7 @@ const SECURITY = [
   ["engine", "engine", "AI Security Engine", "AI agents attack the contract and prove each finding by running it."],
   ["simulator", "simulator", "Attack Simulator", "Attacks as real transactions: did the validator accept or reject them?"],
   ["reports", "reports", "Security Reports", "Findings with severity, evidence and a fix that is verified by running it again."],
+  ["library", "library", "Attack Library", "Every attack UTXORA knows, replayed on each new version so a fixed flaw cannot come back."],
   ["gate", "gate", "Security Gate", "Checks every transaction against the rules before your wallet signs it."],
   ["certificates", "certificates", "Audit Certificates", "A signed record of the audit. Its hash can be recorded on Cardano."],
   ["provenance", "provenance", "Script Verification", "Proof that the audited code is the script that is deployed."],
