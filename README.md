@@ -12,6 +12,45 @@ The hosted app is static: your browser talks to Koios Preprod directly. Two thin
 
 > **What this is not.** It is not an audit and it does not prove the contract is secure. It shows that the attacks we know are rejected, and keeps checking that they stay rejected. See [Limits](#limits-read-this).
 
+## Team
+
+- **Agustina García** ([@15agusgarcia](https://github.com/15agusgarcia))
+
+## Deployed on Preprod
+
+Everything below runs on **Cardano Preprod** (a test network, no real value).
+
+| What | Value |
+|------|-------|
+| Vesting validator (`vesting.pausable_vesting.spend`), script hash | `1368ee61c9446a444b78a282ad1ed8959b99988ff5962f97ac13eb04` |
+| Vesting script address | `addr_test1wqfk3mnpe9zx53zt0z3g9tg7mz2ehxvc3l6evtuh4sf7kpquxuy6a` |
+| Settings UTxO (the pause switch, from contracts-library) | `a3fb8264b6ae1e6534e2e433a4bd8979d90dc36cd29147c776bda44e50d7dc5e#0` |
+| Settings seed UTxO (`frontend/src/deployment.json`) | `7a07d65431003c3460e546f368565517da7d5ba8f7f959bf990441fa052f987f#0` |
+| Minting policies | None deployed on Preprod. The vesting holds plain ADA and any token a locker adds; the `gift_card` policy of the scaffold example only runs in tests. |
+
+The script hash comes from `reports/sentinel/preprod-results.json`, and the address is that hash as an enterprise script address on the test network. The script is parameterised by the Settings policy, so its hash differs from the unparameterised one in `reports/sentinel/provenance.json`. Check both on a Preprod explorer.
+
+## Business model (pitch)
+
+**Who pays.** Teams that ship Cardano smart contracts and cannot afford to re-audit on every release.
+
+**What they pay for.** Sentinel as a service: the attack library running against their contract on every change, continuous monitoring once it is live, and a signed audit certificate they can show their users.
+
+**How it earns.**
+
+1. *Subscription per monitored contract.* A free tier for open-source projects on Preprod; paid tiers for mainnet monitoring and alerts.
+2. *Audit certificates.* A fee per signed, reproducible certificate (hashes of the source, compiled script and attacks run), cheaper than a manual audit and refreshed on each release.
+3. *Vesting as the showcase product.* UTXORA's vesting is a real use case (salaries, grants, team token unlocks) that proves the platform on a contract it protects itself. A small optional fee on vesting positions can fund the monitoring.
+4. *Shared attack library.* Every attack learned improves every customer's checks, which is what makes it worth paying for over a one-off audit.
+
+**Why it can work.** One audit is a snapshot, but contracts change and old bugs come back. Selling the *continuous* part gives recurring revenue and a reason to stay.
+
+**What is not proven.** These are our hypotheses: no customers, prices or revenue yet. See [Limits](#limits-read-this).
+
+## Credits and pre-existing parts
+
+The project was scaffolded with [`cardano-init`](https://github.com/input-output-hk/cardano-init) and uses IOG's [contracts-library](https://github.com/input-output-hk/contracts-library) (Settings and pause), [Aiken](https://aiken-lang.org), [MeshJS](https://meshjs.dev) and [Yaci DevKit](https://devkit.yaci.xyz). The gift card in the scaffold is the template's worked example. The vesting validator, Sentinel, the Security Gate, the attack library and the app are new work for this hackathon.
+
 ## Contents
 
 1. [The problem](#the-problem)
