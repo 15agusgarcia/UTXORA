@@ -51,6 +51,28 @@ The script hash comes from `reports/sentinel/preprod-results.json`, and the addr
 
 The project was scaffolded with [`cardano-init`](https://github.com/input-output-hk/cardano-init) and uses IOG's [contracts-library](https://github.com/input-output-hk/contracts-library) (Settings and pause), [Aiken](https://aiken-lang.org), [MeshJS](https://meshjs.dev) and [Yaci DevKit](https://devkit.yaci.xyz). The gift card in the scaffold is the template's worked example. The vesting validator, Sentinel, the Security Gate, the attack library and the app are new work for this hackathon.
 
+## Hosted app vs local app
+
+The hosted app (GitHub Pages) is static, so two features only exist when you run the app on your own machine. This is by design, not a bug: both need secrets (a Preprod node key, an AI key) that must never be shipped to a public website.
+
+| Feature | Hosted app | Local app |
+|---------|------------|-----------|
+| Vesting with a CIP-30 wallet, Security Gate checks | Yes | Yes |
+| Security Reports, Attack Library, Script Verification, Audit Certificates | Yes | Yes |
+| Gate: evaluation by a real Preprod node (Ogmios) | No, the other Gate checks still run | Yes, with Demeter ports in `.env.demeter` |
+| Scan a Repository | No | Yes, answers only to this machine |
+
+**Run the local app** (Node 22+, [Aiken](https://aiken-lang.org), [`just`](https://just.systems)):
+
+```bash
+just build       # on-chain first, so the blueprint exists
+just frontend    # the app on http://localhost:5173
+```
+
+It works without keys, reading Preprod through Koios (see `frontend/.env.example`). Add a Demeter `.env.demeter` (see `off-chain/.env.example`) to turn on the node evaluation. Scan a Repository needs `ANTHROPIC_API_KEY` or Claude Code installed.
+
+**Evidence that both work** is saved in the repository, so you can check it without running anything: the attacks judged by a Preprod node are in [`reports/sentinel/preprod-results.json`](reports/sentinel/preprod-results.json), and the Gate's results on Preprod are described in [Results so far](#results-so-far).
+
 ## Contents
 
 1. [The problem](#the-problem)
