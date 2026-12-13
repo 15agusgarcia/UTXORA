@@ -22,7 +22,7 @@ export function Overview({ onGo }: { onGo: (tab: string) => void }) {
   return (
     <>
       <div className="hero">
-        <img src="/hero.jpg" alt="" />
+        <img src={`${import.meta.env.BASE_URL}hero.jpg`} alt="" />
       </div>
 
       <section>

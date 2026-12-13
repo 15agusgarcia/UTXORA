@@ -6,6 +6,10 @@ UTXORA locks funds for someone and releases them little by little, like a salary
 
 Built for the Cardano hackathon. It runs on **Preprod**.
 
+**Live app: https://15agusgarcia.github.io/UTXORA/**
+
+The hosted app is static: your browser talks to Koios Preprod directly. Two things need the local app instead: the Gate's node evaluation (the other Gate checks still run) and *Scan a Repository*.
+
 > **What this is not.** It is not an audit and it does not prove the contract is secure. It shows that the attacks we know are rejected, and keeps checking that they stay rejected. See [Limits](#limits-read-this).
 
 ## Contents
@@ -105,7 +109,7 @@ All of this is reproducible with the commands above; the evidence is in [`report
 - **The pause on Preprod:** a claim and a cancel were both refused by the validator itself while the protocol was paused, and accepted before and after.
 - **The Gate:** 13 unit tests on hand-made transactions, and on Preprod an honest lock passed while three tampered ones (another beneficiary, less locked, an extra output to a stranger) were blocked.
 - **The attack library:** 15 cases (8 vesting, 7 lab), all passing. An early run flagged two lab cases as regressions; they were not. Their attack only works about half of the time, because the chain decides the order of the inputs. The library now retries that kind of case without ever being lenient with the fixed validator. The history keeps both runs.
-- **Tests:** 161 pass.
+- **Tests:** 172 pass.
 
 ## Limits (read this)
 
@@ -142,6 +146,7 @@ Everything runs through [`just`](https://just.systems). The top level aggregates
 | Build everything | `just build` |
 | Run every test | `just test` |
 | The app | `just frontend` |
+| Build the hosted site | `just -f frontend/Justfile pages` |
 | Deploy the pause switch (Settings) | `just -f off-chain/Justfile settings-init` |
 | Pause / unpause | `just -f off-chain/Justfile pause` / `unpause` |
 | Run the whole agent pipeline | `just -f off-chain/Justfile sentinel-agents --engine claude-code` |

@@ -15,6 +15,7 @@ export const NETWORK = "preprod" as const;
 
 declare const __CHAIN_SOURCE__: "demeter" | "koios";
 declare const __OGMIOS__: boolean;
+declare const __HOSTED__: boolean;
 
 /** Which provider the dev server proxies: a Demeter port when configured, else Koios. */
 export const CHAIN_SOURCE = __CHAIN_SOURCE__;
@@ -22,6 +23,9 @@ export const CHAIN_SOURCE = __CHAIN_SOURCE__;
 export type Provider = BlockfrostProvider | KoiosProvider;
 
 export function createProvider(token: string): Provider {
+  // The hosted site has no server: the browser calls Koios directly. Mesh
+  // sends no Authorization header when no token is given.
+  if (__HOSTED__) return token.trim() ? new KoiosProvider(NETWORK, token.trim()) : new KoiosProvider(NETWORK);
   // Demeter's Blockfrost API through the server proxy, which adds the key.
   if (CHAIN_SOURCE === "demeter") return new BlockfrostProvider("/blockfrost");
   // A base URL plus a token works at runtime but is not in Mesh's types. The

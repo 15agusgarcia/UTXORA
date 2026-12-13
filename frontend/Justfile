@@ -12,6 +12,11 @@ build: _install
 test: _install
     @npm run --silent typecheck
 
+# The hosted site (GitHub Pages), written to dist/.
+pages: _install
+    @npm run --silent typecheck
+    @npm run --silent build -- --mode pages
+
 dev: _install
     npm run dev
 

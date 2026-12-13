@@ -9,6 +9,10 @@ import { nodePolyfills } from "vite-plugin-node-polyfills";
 import wasm from "vite-plugin-wasm";
 
 export default defineConfig(({ mode }) => {
+  // `vite build --mode pages` makes the hosted site (GitHub Pages): static
+  // files only, so no proxy, no keys, no node evaluation and no scan API. The
+  // browser calls Koios Preprod itself.
+  const hosted = mode === "pages";
   // No VITE_ prefix: the token stays in this server and never reaches the bundle.
   const serverToken = (loadEnv(mode, process.cwd(), "").KOIOS_TOKEN ?? "").trim();
 
@@ -68,9 +72,12 @@ export default defineConfig(({ mode }) => {
   return {
     // Not secrets: only which services the app should use.
     define: {
-      __CHAIN_SOURCE__: JSON.stringify(demeter ? "demeter" : "koios"),
-      __OGMIOS__: JSON.stringify(Boolean(ogmios)),
+      __CHAIN_SOURCE__: JSON.stringify(demeter && !hosted ? "demeter" : "koios"),
+      __OGMIOS__: JSON.stringify(Boolean(ogmios) && !hosted),
+      __HOSTED__: JSON.stringify(hosted),
     },
+    // GitHub Pages serves a project site under the repository name.
+    base: hosted ? "/UTXORA/" : "/",
     plugins: [react(), wasm(), nodePolyfills(), scanApi()],
     // The off-chain package is linked from ../off-chain: keep one copy of these.
     resolve: { dedupe: ["@meshsdk/core", "@contracts-library/meshjs"] },
